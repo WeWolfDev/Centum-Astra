@@ -18,21 +18,13 @@ export async function loadGroupModules(group) {
   return { modules: modulos.data, enabled: habilitados.data.map(fila => fila.module_id) };
 }
 
+/**
+ * Bajas y altas en una sola transacción de la base (#68): si una alta falla,
+ * el grupo conserva los módulos que tenía. Sin cambios, no escribe.
+ */
 export async function setGroupModules(group, actuales, nuevos) {
-  const retirar = actuales.filter(id => !nuevos.includes(id));
-  const agregar = nuevos.filter(id => !actuales.includes(id));
-  if (retirar.length > 0) {
-    const { error } = await supabase
-      .from('group_modules')
-      .delete()
-      .eq('group_id', group.id)
-      .in('module_id', retirar);
-    if (error) throw new Error(SAVE_ERROR);
-  }
-  if (agregar.length > 0) {
-    const { error } = await supabase
-      .from('group_modules')
-      .insert(agregar.map(module_id => ({ group_id: group.id, module_id, course_id: group.courseId })));
-    if (error) throw new Error(SAVE_ERROR);
-  }
+  const sinCambios = actuales.length === nuevos.length && nuevos.every(id => actuales.includes(id));
+  if (sinCambios) return;
+  const { error } = await supabase.rpc('set_group_modules', { target_group: group.id, module_ids: nuevos });
+  if (error) throw new Error(SAVE_ERROR);
 }
