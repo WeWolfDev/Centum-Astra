@@ -12,6 +12,7 @@ import EstadoCarga from '../../components/rediseno/EstadoCarga';
 import EstadoVacio from '../../components/rediseno/EstadoVacio';
 import Pastilla from '../../components/rediseno/Pastilla';
 import StatCard from '../../components/rediseno/StatCard';
+import EstrellasAlumno from './EstrellasAlumno';
 import TarjetasAreas from './TarjetasAreas';
 
 const ULTIMAS_CALIFICACIONES = 5;
@@ -44,6 +45,8 @@ export default function InicioAlumno({ setActiveSection }) {
         <h1 className="m-0 font-display font-bold text-3xl md:text-4xl tracking-tight text-white">Hola, {nombreCorto}</h1>
         <Boton variant="secundario" onClick={() => setActiveSection('modules')}>Ir a mis módulos</Boton>
       </header>
+
+      <EstrellasAlumno />
 
       <EstadoCarga cargando={resultados.cargando} error={resultados.error} onReintentar={resultados.recargar} />
       {resultados.datos && (

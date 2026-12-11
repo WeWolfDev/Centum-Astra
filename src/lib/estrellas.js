@@ -56,3 +56,13 @@ export function racha(registros, hoy) {
   }
   return dias;
 }
+
+/** Total, racha y si ya ganó hoy: lo mismo que devuelve my_stars en la base. */
+export function resumen(registros, hoy) {
+  const hoyTexto = fechaLocal(hoy);
+  return {
+    total: registros.length,
+    racha: racha(registros, hoy),
+    ganadaHoy: registros.some(r => r.fecha === hoyTexto),
+  };
+}

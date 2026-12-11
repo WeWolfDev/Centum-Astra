@@ -9,6 +9,7 @@ const fake = vi.hoisted(() => ({
   getStudentStats: vi.fn(),
   listStudentResults: vi.fn(),
   listStudentModuleQuizStats: vi.fn(),
+  getMyStars: vi.fn(),
 }));
 
 vi.mock('../../lib/supabaseClient', () => ({ isSupabaseConfigured: true, supabase: null }));
@@ -17,6 +18,7 @@ vi.mock('../../lib/materialService', async () => {
   const real = await vi.importActual('../../lib/materialService');
   return { ...real, listMaterialCourses: fake.listMaterialCourses };
 });
+vi.mock('../../lib/estrellasService', () => ({ getMyStars: fake.getMyStars }));
 vi.mock('../../lib/statsService', () => ({
   getStudentStats: fake.getStudentStats,
   listStudentResults: fake.listStudentResults,
@@ -41,6 +43,7 @@ beforeEach(() => {
   fake.getStudentStats.mockResolvedValue(SIN_RESULTADOS);
   fake.listStudentResults.mockResolvedValue([]);
   fake.listStudentModuleQuizStats.mockResolvedValue([]);
+  fake.getMyStars.mockResolvedValue({ total: 0, racha: 0, ganadaHoy: false });
 });
 
 function conResultados() {
@@ -131,5 +134,24 @@ describe('Inicio con datos reales', () => {
     conResultados();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Reintentar' }));
     expect(await screen.findByText('75 %')).toBeInTheDocument();
+  });
+});
+
+describe('Estrellas en Inicio (#57)', () => {
+  test('muestra una estrella con el total y la racha que calcula la base', async () => {
+    fake.getMyStars.mockResolvedValue({ total: 12, racha: 4, ganadaHoy: false });
+    render(<StudentDashboard setActiveSection={() => {}} />);
+    const estrellas = await screen.findByRole('region', { name: 'Tus estrellas' });
+    expect(estrellas).toHaveTextContent('×12');
+    expect(estrellas).toHaveTextContent('Racha de 4 días');
+    expect(estrellas).toHaveTextContent('Practica hoy para no perderla.');
+  });
+
+  test('si no se pueden cargar, permite reintentar', async () => {
+    fake.getMyStars.mockRejectedValueOnce(new Error('No pudimos cargar tus estrellas. Intenta de nuevo.'));
+    render(<StudentDashboard setActiveSection={() => {}} />);
+    expect(await screen.findByText('No pudimos cargar tus estrellas. Intenta de nuevo.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(await screen.findByRole('region', { name: 'Tus estrellas' })).toHaveTextContent('×0');
   });
 });

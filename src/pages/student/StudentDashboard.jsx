@@ -15,7 +15,8 @@ import { mockModules, mockSimuladorPreguntas } from '../../data/mockData';
 import { historialSimuladorEjemplo } from '../../data/simuladorEjemplo';
 import { isSupabaseConfigured } from '../../lib/supabaseClient';
 import AvisoDatosEjemplo from '../../components/rediseno/AvisoDatosEjemplo';
-import ColeccionEstrellas from '../../components/rediseno/ColeccionEstrellas';
+import ContadorEstrellas from '../../components/rediseno/ContadorEstrellas';
+import { resumen } from '../../lib/estrellas';
 import useEstrellasDemo from '../../hooks/useEstrellasDemo';
 import {
   ESCALA_PUNTAJE,
@@ -86,7 +87,7 @@ function InicioEjemplo({ setActiveSection }) {
         Tu puntaje y su evolución todavía no salen de tus simuladores; se calcularán con tus resultados reales.
       </AvisoDatosEjemplo>
 
-      <ColeccionEstrellas registros={estrellas} />
+      <ContadorEstrellas {...resumen(estrellas, new Date())} />
 
       <PuntajeHero
         puntaje={puntajeActual}
