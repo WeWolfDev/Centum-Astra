@@ -9,6 +9,7 @@ const titlesByRole = {
     modules:   'Módulos',
     videos:    'Videoteca',
     exam:      'Simuladores y quizzes',
+    payments:  'Pagos',
   },
   teacher: {
     dashboard: 'Mis alumnos',
