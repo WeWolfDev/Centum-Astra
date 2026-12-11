@@ -1,0 +1,81 @@
+name: Validar Supabase
+
+# Validación de la base (#39), compartida por el CI de los PR (pr.yml) y por el
+# despliegue de migraciones (supabase-desplegar.yml): aplica todas las
+# migraciones en una base vacía, corre las pruebas pgTAP y busca errores en
+# las funciones SQL. Si falla, el PR no se puede mergear y el despliegue no corre.
+
+on:
+  workflow_call:
+    inputs:
+      base:
+        description: 'Rama base del PR para revisar el orden de las migraciones (vacío: no se revisa)'
+        type: string
+        default: ''
+      siempre:
+        description: 'Levantar la base aunque el PR no toque supabase/'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    name: Migraciones y pruebas de la base
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # El orden de las migraciones se compara contra la rama base
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Revisar si cambió supabase/
+        id: cambios
+        env:
+          BASE: ${{ inputs.base }}
+          SIEMPRE: ${{ inputs.siempre }}
+        run: |
+          if [ "$SIEMPRE" = "true" ] || [ -z "$BASE" ]; then
+            echo "validar=true" >> "$GITHUB_OUTPUT"
+          elif git diff --quiet "origin/$BASE...HEAD" -- supabase/; then
+            echo "validar=false" >> "$GITHUB_OUTPUT"
+            echo "El PR no toca supabase/: no hace falta levantar la base."
+          else
+            echo "validar=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node.js
+        if: inputs.base != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Orden de las migraciones
+        if: inputs.base != ''
+        env:
+          BASE: ${{ inputs.base }}
+        run: node scripts/migraciones/index.mjs "origin/$BASE"
+
+      - name: Instalar Supabase CLI
+        if: steps.cambios.outputs.validar == 'true'
+        uses: supabase/setup-cli@v1
+        with:
+          # La versión con la que se verificaron las pruebas (supabase/README.md)
+          version: 2.122.0
+
+      - name: Levantar la base y aplicar todas las migraciones
+        if: steps.cambios.outputs.validar == 'true'
+        run: supabase db start
+
+      - name: Pruebas pgTAP
+        if: steps.cambios.outputs.validar == 'true'
+        run: supabase test db
+
+      - name: Errores en funciones SQL
+        if: steps.cambios.outputs.validar == 'true'
+        run: supabase db lint --level error --fail-on error

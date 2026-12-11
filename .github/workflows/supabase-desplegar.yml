@@ -1,0 +1,86 @@
+name: Desplegar migraciones de Supabase
+
+# Aplica las migraciones y la función admin-users a staging o producción (#39).
+# Solo se lanza a mano desde main: nunca corre en un PR. Antes de tocar el
+# ambiente repite la validación completa, y el ambiente "production" de GitHub
+# pide la aprobación de sus revisores antes de entregar los secretos.
+# Proceso completo en docs/MIGRACIONES.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ambiente:
+        description: 'Ambiente de destino'
+        type: choice
+        options:
+          - staging
+          - production
+        required: true
+      solo_revisar:
+        description: 'Solo mostrar qué migraciones se aplicarían, sin aplicarlas'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Un despliegue a la vez por ambiente; el siguiente espera, no cancela.
+concurrency:
+  group: supabase-desplegar-${{ inputs.ambiente }}
+  cancel-in-progress: false
+
+jobs:
+  validar:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/supabase-validar.yml
+    with:
+      siempre: true
+
+  desplegar:
+    name: Aplicar en ${{ inputs.ambiente }}
+    needs: validar
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.ambiente }}
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Revisar la configuración del ambiente
+        run: |
+          faltan=""
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || faltan="$faltan SUPABASE_ACCESS_TOKEN"
+          [ -n "$SUPABASE_DB_PASSWORD" ] || faltan="$faltan SUPABASE_DB_PASSWORD"
+          [ -n "$SUPABASE_PROJECT_REF" ] || faltan="$faltan SUPABASE_PROJECT_REF"
+          if [ -n "$faltan" ]; then
+            echo "Faltan en el ambiente ${{ inputs.ambiente }} de GitHub:$faltan (ver docs/MIGRACIONES.md)."
+            exit 1
+          fi
+
+      - name: Instalar Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.0
+
+      - name: Enlazar el proyecto
+        run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
+
+      # Sin --include-all: una migración fuera de orden detiene el despliegue.
+      - name: Migraciones pendientes
+        run: supabase db push --dry-run
+
+      - name: Aplicar migraciones
+        if: ${{ !inputs.solo_revisar }}
+        run: supabase db push
+
+      - name: Publicar la función admin-users
+        if: ${{ !inputs.solo_revisar }}
+        run: supabase functions deploy admin-users
