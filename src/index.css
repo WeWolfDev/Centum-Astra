@@ -68,16 +68,17 @@
     --c-gold-glow: 30 64 175;
     --c-on-peligro: 255 255 255;
     --c-peligro: 185 28 28;
-    --c-exito: 4 120 87;
-    --c-advertencia: 180 83 9;
+    /* Estados y materias: ≥ 4.5:1 también como texto de una Pastilla (fondo
+       del mismo color al 10 %) sobre marfil y beige (contraste.test.js). */
+    --c-exito: 6 95 70;
+    --c-advertencia: 146 64 14;
     --c-info: 29 78 216;
     --c-violeta: 126 34 206;
-    /* Materias y área médica: ≥ 5:1 sobre blanco y marfil */
-    --c-materia-turquesa: 15 118 110;
+    --c-materia-turquesa: 17 94 89;
     --c-materia-morado: 126 34 206;
-    --c-materia-verde: 4 120 87;
-    --c-materia-cian: 14 116 144;
-    --c-clinico: 15 118 110;
+    --c-materia-verde: 6 95 70;
+    --c-materia-cian: 21 94 117;
+    --c-clinico: 17 94 89;
     --c-clinico-tinta: 4 47 46;
     --c-clinico-fondo: 240 253 250;
     --c-halo: 245 200 66;
@@ -214,6 +215,12 @@
   :root[data-theme='light'] .ring-white\/15 {
     border-color: rgb(var(--c-ink) / 0.22);
     --tw-ring-color: rgb(var(--c-ink) / 0.22);
+  }
+  /* El texto tenue (text-white/60) es el ink-mute de DESIGN.md: al 60 % no
+     llega a 4.5:1 sobre marfil, así que en claro sube al 68 %. */
+  :root[data-theme='light'] .text-white\/60,
+  :root[data-theme='light'] .placeholder\:text-white\/60::placeholder {
+    color: rgb(var(--c-ink) / 0.68);
   }
   :root[data-theme='light'] .border-white\/20,
   :root[data-theme='light'] .border-white\/25 {

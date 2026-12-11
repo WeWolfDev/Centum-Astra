@@ -33,19 +33,19 @@ colors:
     border-input: "#8c8470"
     ink: "#0c1d45"
     ink-secondary: "#3b4766"
-    ink-mute: "#5c6680"
+    ink-mute: "rgba(12,29,69,0.68)"
     gold: "#1d4ed8"
     gold-soft: "rgba(29,78,216,0.10)"
     danger: "#b91c1c"
-    success: "#047857"
-    warning: "#b45309"
+    success: "#065f46"
+    warning: "#92400e"
     info: "#1d4ed8"
   subjects:
-    turquesa: { dark: "#5eead4", light: "#0f766e" }
+    turquesa: { dark: "#5eead4", light: "#115e59" }
     morado:   { dark: "#d8b4fe", light: "#7e22ce" }
-    verde:    { dark: "#6ee7b7", light: "#047857" }
-    cian:     { dark: "#67e8f9", light: "#0e7490" }
-    clinico:  { dark: "#1de9b6", light: "#0f766e" }
+    verde:    { dark: "#6ee7b7", light: "#065f46" }
+    cian:     { dark: "#67e8f9", light: "#155e75" }
+    clinico:  { dark: "#1de9b6", light: "#115e59" }
   both:
     gold-fill: "#f5c842"
     on-gold: "#030a1a"
@@ -106,16 +106,18 @@ El **bloque de firma** (simulador EXANI-II y cifras principales) es navy en oscu
 |---|---|---|---|
 | `ink` | `#ffffff` | `#0c1d45` | 15.5:1 |
 | `ink-secondary` | `#cbd5e1` | `#3b4766` | 8.7:1 |
-| `ink-mute` | blanco 60 % | `#5c6680` | 5.4:1 |
+| `ink-mute` | blanco 60 % | navy 68 % (`text-white/60`) | 4.5:1 |
 
 `ink-mute` es el texto más tenue permitido. Nada por debajo de eso, ni siquiera en pies de página.
+
+En claro, cada estado y materia también se lee como texto de una `Pastilla` (su fondo es el mismo color al 10 %) con al menos 4.5:1. `src/lib/contraste.test.js` lo comprueba con los valores de `src/index.css`.
 
 ### Estados
 | Estado | Oscuro | Claro |
 |---|---|---|
 | Error | `#f87171` | `#b91c1c` (6.1:1) |
-| Éxito | `#34d399` | `#047857` (5.2:1) |
-| Aviso | `#fbbf24` | `#b45309` (4.7:1) |
+| Éxito | `#34d399` | `#065f46` (7.7:1) |
+| Aviso | `#fbbf24` | `#92400e` (7.1:1) |
 | Información | `#93c5fd` | `#1d4ed8` (6.3:1) |
 
 Los estados siempre llevan icono o texto además del color (RNF-U-20).
@@ -125,11 +127,11 @@ Los colores por materia van **solo en etiquetas de texto** (`Pastilla`), nunca e
 
 | Token | Oscuro | Claro (contraste sobre blanco) |
 |---|---|---|
-| `materia-turquesa` | `#5eead4` | `#0f766e` (5.5:1) |
+| `materia-turquesa` | `#5eead4` | `#115e59` (7.6:1) |
 | `materia-morado` | `#d8b4fe` | `#7e22ce` (7.0:1) |
-| `materia-verde` | `#6ee7b7` | `#047857` (5.5:1) |
-| `materia-cian` | `#67e8f9` | `#0e7490` (5.4:1) |
-| `clinico` (Pre-medicina) | `#1de9b6` | `#0f766e` (5.5:1) |
+| `materia-verde` | `#6ee7b7` | `#065f46` (7.7:1) |
+| `materia-cian` | `#67e8f9` | `#155e75` (7.3:1) |
+| `clinico` (Pre-medicina) | `#1de9b6` | `#115e59` (7.6:1) |
 
 En el área médica, `clinico-tinta` es el texto (`#e0faf6` / `#042f2e`) y `clinico-fondo` el panel (`#041e1b` / `#f0fdfa`).
 
