@@ -33,6 +33,14 @@ supabase migration new nombre_del_cambio
 
 Las migraciones deben probarse con `supabase db reset` antes de enlazar o
 publicar un proyecto remoto. El esquema local no contiene datos reales.
+El CI vuelve a validarlas en cada PR, y solo el flujo de GitHub las aplica a
+staging y producción: reglas y secuencia en `docs/MIGRACIONES.md`.
+
+Antes de abrir el PR, revisa el orden contra `main`:
+
+```bash
+node scripts/migraciones/index.mjs origin/main
+```
 
 ## Usuarios de prueba
 

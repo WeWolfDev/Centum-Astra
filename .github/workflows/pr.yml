@@ -47,3 +47,10 @@ jobs:
         uses: SonarSource/sonarqube-scan-action@v8
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  supabase:
+    name: Supabase
+    uses: ./.github/workflows/supabase-validar.yml
+    with:
+      # Vacío en el push a main: ahí se valida siempre la base completa
+      base: ${{ github.base_ref }}

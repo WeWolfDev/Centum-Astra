@@ -14,7 +14,9 @@ El plan Free admite dos proyectos activos por organización: Wewolf ya tiene des
 ## Crear un ambiente
 
 1. Crea el proyecto en el panel de Supabase y guarda la contraseña de la base en el gestor de secretos del equipo.
-2. Enlaza el repositorio y publica el esquema, la configuración y la función:
+2. Enlaza el repositorio y publica el esquema, la configuración y la función.
+   Esto es solo para crear el ambiente; los cambios de esquema posteriores se
+   aplican con el flujo de GitHub descrito en `docs/MIGRACIONES.md`:
 
    ```bash
    supabase link --project-ref <ref-del-proyecto>
