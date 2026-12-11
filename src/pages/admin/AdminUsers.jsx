@@ -17,6 +17,9 @@ import { cn } from '../../lib/utils';
 import EstadoGrupos from './EstadoGrupos';
 import ModalAreasAlumno from './ModalAreasAlumno';
 import ModalModulosGrupo from './ModalModulosGrupo';
+import ModalFirmaAlumno from './ModalFirmaAlumno';
+import PendientesAcceso, { ModalPublicarTerminos } from './PendientesAcceso';
+import { publishTerms, saveStudentConsent } from '../../lib/terminosService';
 import { Aviso } from '../../components/rediseno/Aviso';
 import Boton from '../../components/rediseno/Boton';
 import EstadoVacio from '../../components/rediseno/EstadoVacio';
@@ -316,6 +319,9 @@ function AccionesFila({ usuario, esPropia, onAbrir }) {
       {usuario.role === 'student' && (
         <Boton size="sm" variant="secundario" onClick={() => onAbrir('areas', usuario)}>Áreas</Boton>
       )}
+      {usuario.role === 'student' && (
+        <Boton size="sm" variant="secundario" onClick={() => onAbrir('firma', usuario)}>Términos</Boton>
+      )}
       {!esPropia && usuario.status === 'active' && (
         <Boton size="sm" variant="secundario" onClick={() => onAbrir('suspend', usuario)}>Suspender</Boton>
       )}
@@ -347,6 +353,7 @@ export default function AdminUsers() {
   const [errorDialogo, setErrorDialogo] = useState('');
   const [guardando, setGuardando] = useState(false);
   const [aviso, setAviso] = useState('');
+  const [revisionPendientes, setRevisionPendientes] = useState(0);
 
   function cambiarBusqueda(texto) {
     setBusqueda(texto);
@@ -373,6 +380,7 @@ export default function AdminUsers() {
       await accion();
       setDialogo(null);
       setAviso(mensajeExito);
+      setRevisionPendientes(r => r + 1);
       await recargar();
     } catch (e) {
       setErrorDialogo(e.message);
@@ -405,6 +413,14 @@ export default function AdminUsers() {
 
   function guardarAreas(actuales, nuevas) {
     void ejecutar(() => setStudentAreas(dialogo.usuario.id, actuales, nuevas), 'Áreas actualizadas.');
+  }
+
+  function guardarFirma(cambios) {
+    void ejecutar(() => saveStudentConsent(dialogo.usuario.id, cambios), 'Términos del alumno actualizados.');
+  }
+
+  function publicarTerminos(texto) {
+    void ejecutar(() => publishTerms(texto), 'Términos publicados.');
   }
 
   const propsDialogo = { guardando, error: errorDialogo, onCerrar: cerrar };
@@ -467,6 +483,12 @@ export default function AdminUsers() {
         <Paginacion page={pagina} pageSize={PAGE_SIZE} total={total} disabled={cargando} onCambiar={setPagina} />
       </Tarjeta>
 
+      <PendientesAcceso
+        revision={revisionPendientes}
+        onPublicar={terminos => abrir('publicar', terminos)}
+        onAbrirFirma={cuenta => abrir('firma', cuenta)}
+      />
+
       {dialogo?.tipo === 'cuenta' && (
         <ModalCuenta usuario={dialogo.usuario} esPropia={dialogo.usuario?.id === user?.id} onGuardar={guardarCuenta} {...propsDialogo} />
       )}
@@ -478,6 +500,12 @@ export default function AdminUsers() {
       )}
       {dialogo?.tipo === 'modulos' && (
         <ModalModulosGrupo grupos={grupos} cargandoGrupos={cargandoGrupos} errorGrupos={errorGrupos} claseSelect={CLASE_SELECT} onGuardar={guardarModulos} {...propsDialogo} />
+      )}
+      {dialogo?.tipo === 'firma' && (
+        <ModalFirmaAlumno usuario={dialogo.usuario} onGuardar={guardarFirma} {...propsDialogo} />
+      )}
+      {dialogo?.tipo === 'publicar' && (
+        <ModalPublicarTerminos actuales={dialogo.usuario} onGuardar={publicarTerminos} {...propsDialogo} />
       )}
       {dialogo && ACCIONES_ESTADO[dialogo.tipo] && (
         <ModalEstado accion={dialogo.tipo} usuario={dialogo.usuario} onConfirmar={confirmarEstado} {...propsDialogo} />

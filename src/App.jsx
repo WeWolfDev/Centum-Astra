@@ -8,6 +8,7 @@ import Header from './components/layout/Header';
 
 import LandingPage from './pages/landing/LandingPage';
 import Login from './pages/auth/Login';
+import PuertaAcceso from './pages/auth/PuertaAcceso';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminCursos from './pages/admin/AdminCursos';
 import TeacherDashboard from './pages/teacher/TeacherDashboard';
@@ -99,50 +100,52 @@ function AppContent() {
   }
 
   return (
-    <div className="flex min-h-screen relative">
-      {/* Mobile overlay — closes sidebar on tap outside */}
-      {isMobile && sidebarOpen && (
-        <div
-          onClick={() => setSidebarOpen(false)}
-          style={{
-            position: 'fixed', inset: 0, zIndex: 45,
-            background: 'rgba(0,0,0,0.65)',
-            backdropFilter: 'blur(4px)',
-            WebkitBackdropFilter: 'blur(4px)',
-          }}
-        />
-      )}
+    <PuertaAcceso key={user.id}>
+      <div className="flex min-h-screen relative">
+        {/* Mobile overlay — closes sidebar on tap outside */}
+        {isMobile && sidebarOpen && (
+          <div
+            onClick={() => setSidebarOpen(false)}
+            style={{
+              position: 'fixed', inset: 0, zIndex: 45,
+              background: 'rgba(0,0,0,0.65)',
+              backdropFilter: 'blur(4px)',
+              WebkitBackdropFilter: 'blur(4px)',
+            }}
+          />
+        )}
 
-      <Sidebar
-        activeSection={activeSection}
-        setActiveSection={handleNavigation}
-        isOpen={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-        isMobile={isMobile}
-      />
-
-      <div className="flex-1 flex flex-col relative z-10 min-w-0">
-        <Header
+        <Sidebar
           activeSection={activeSection}
-          onMenuToggle={() => setSidebarOpen(p => !p)}
+          setActiveSection={handleNavigation}
+          isOpen={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
           isMobile={isMobile}
         />
-        <main className="flex-1 overflow-hidden">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeSection + user.role}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
-              className="h-full"
-            >
-              {renderSection()}
-            </motion.div>
-          </AnimatePresence>
-        </main>
+
+        <div className="flex-1 flex flex-col relative z-10 min-w-0">
+          <Header
+            activeSection={activeSection}
+            onMenuToggle={() => setSidebarOpen(p => !p)}
+            isMobile={isMobile}
+          />
+          <main className="flex-1 overflow-hidden">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeSection + user.role}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.2 }}
+                className="h-full"
+              >
+                {renderSection()}
+              </motion.div>
+            </AnimatePresence>
+          </main>
+        </div>
       </div>
-    </div>
+    </PuertaAcceso>
   );
 }
 

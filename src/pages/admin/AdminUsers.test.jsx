@@ -12,6 +12,11 @@ const fake = vi.hoisted(() => ({
   setUserGroups: vi.fn(),
   loadStudentAreas: vi.fn(),
   setStudentAreas: vi.fn(),
+  getCurrentTerms: vi.fn(),
+  listAccessPending: vi.fn(),
+  publishTerms: vi.fn(),
+  getStudentConsent: vi.fn(),
+  saveStudentConsent: vi.fn(),
 }));
 
 vi.mock('../../lib/usersService', async () => {
@@ -22,6 +27,17 @@ vi.mock('../../lib/areasExtraService', () => ({
   loadStudentAreas: fake.loadStudentAreas,
   setStudentAreas: fake.setStudentAreas,
 }));
+vi.mock('../../lib/terminosService', async () => {
+  const real = await vi.importActual('../../lib/terminosService');
+  return {
+    ...real,
+    getCurrentTerms: fake.getCurrentTerms,
+    listAccessPending: fake.listAccessPending,
+    publishTerms: fake.publishTerms,
+    getStudentConsent: fake.getStudentConsent,
+    saveStudentConsent: fake.saveStudentConsent,
+  };
+});
 vi.mock('../../lib/supabaseClient', () => ({ supabase: {} }));
 vi.mock('../../lib/statsService', () => ({
   getStatsOverview: vi.fn().mockResolvedValue(null),
@@ -51,6 +67,11 @@ beforeEach(() => {
     extra: [],
   });
   fake.setStudentAreas.mockResolvedValue();
+  fake.getCurrentTerms.mockResolvedValue(null);
+  fake.listAccessPending.mockResolvedValue([]);
+  fake.publishTerms.mockResolvedValue();
+  fake.getStudentConsent.mockResolvedValue({ esMenor: false, firma: null });
+  fake.saveStudentConsent.mockResolvedValue();
 });
 
 afterEach(cleanup);
@@ -62,7 +83,7 @@ function filaDe(nombre) {
 describe('AdminUsers', () => {
   test('lista las cuentas y no muestra datos de pagos', async () => {
     render(<AdminUsers />);
-    expect(screen.getByRole('status')).toHaveTextContent('Cargando');
+    expect(screen.getAllByRole('status')[0]).toHaveTextContent('Cargando');
     expect(await screen.findByText('Ana García')).toBeInTheDocument();
     expect(screen.queryByText('Aprobar')).not.toBeInTheDocument();
     expect(screen.queryByText(/pago/i)).not.toBeInTheDocument();
@@ -71,6 +92,7 @@ describe('AdminUsers', () => {
   test('muestra el error y permite reintentar', async () => {
     fake.listUsers.mockRejectedValueOnce(new Error('No pudimos cargar la información.'));
     render(<AdminUsers />);
+    expect(await screen.findByText('Todas las cuentas activas pueden entrar.')).toBeInTheDocument();
     expect(await screen.findByText('No pudimos cargar la información.')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
     expect(await screen.findByText('Ana García')).toBeInTheDocument();
@@ -222,6 +244,80 @@ describe('AdminUsers', () => {
     expect(dialogo.queryByLabelText('Motivo')).not.toBeInTheDocument();
     await userEvent.click(dialogo.getByRole('button', { name: 'Reactivar' }));
     await waitFor(() => expect(fake.runAdminAction).toHaveBeenCalledWith('reactivate', { userId: 't1' }));
+  });
+});
+
+describe('AdminUsers: términos y firmas (#62)', () => {
+  const ARCHIVO = new File(['%PDF'], 'firma.pdf', { type: 'application/pdf' });
+
+  test('publica la primera versión de los términos', async () => {
+    render(<AdminUsers />);
+    expect(await screen.findByText(/Aún no hay términos publicados/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Publicar términos' }));
+    const dialogo = within(await screen.findByRole('dialog'));
+    await userEvent.type(dialogo.getByLabelText('Texto de los términos'), 'Reglas de uso');
+    await userEvent.click(dialogo.getByRole('button', { name: 'Publicar' }));
+    await waitFor(() => expect(fake.publishTerms).toHaveBeenCalledWith('Reglas de uso'));
+    expect(await screen.findByText('Términos publicados.')).toBeInTheDocument();
+    expect(fake.listAccessPending).toHaveBeenCalledTimes(2);
+  });
+
+  test('una versión nueva parte del texto vigente y no se publica sin cambios', async () => {
+    fake.getCurrentTerms.mockResolvedValue({ id: 'v1', version: 1, texto: 'Reglas', publicadaEl: '2026-12-01T12:00:00Z' });
+    render(<AdminUsers />);
+    expect(await screen.findByText(/Versión 1, publicada el/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Publicar versión nueva' }));
+    const dialogo = within(await screen.findByRole('dialog'));
+    expect(dialogo.getByLabelText('Texto de los términos')).toHaveValue('Reglas');
+    expect(dialogo.getByRole('button', { name: 'Publicar' })).toBeDisabled();
+  });
+
+  test('lista a quién le falta aceptar o la firma del tutor', async () => {
+    fake.listAccessPending.mockResolvedValue([
+      { id: 'a1', name: 'Ana García', email: 'ana@x.mx', role: 'student', esMenor: true, terminosPendientes: false, firmaPendiente: true },
+      { id: 't1', name: 'Luis Pérez', email: 'luis@x.mx', role: 'teacher', esMenor: false, terminosPendientes: true, firmaPendiente: false },
+    ]);
+    render(<AdminUsers />);
+    const lista = within(await screen.findByRole('list', { name: 'Cuentas con algo pendiente' }));
+    const ana = within(lista.getByText('Ana García').closest('li'));
+    expect(ana.getByText('Falta la firma del tutor')).toBeInTheDocument();
+    const luis = within(lista.getByText('Luis Pérez').closest('li'));
+    expect(luis.getByText('Falta aceptar términos')).toBeInTheDocument();
+    expect(luis.queryByRole('button', { name: 'Términos' })).not.toBeInTheDocument();
+    await userEvent.click(ana.getByRole('button', { name: 'Términos' }));
+    expect(await screen.findByRole('dialog', { name: 'Términos de Ana García' })).toBeInTheDocument();
+  });
+
+  test('marca al alumno como menor y sube la firma del tutor', async () => {
+    render(<AdminUsers />);
+    await screen.findByText('Ana García');
+    expect(within(filaDe('Luis Pérez')).queryByRole('button', { name: 'Términos' })).not.toBeInTheDocument();
+    await userEvent.click(within(filaDe('Ana García')).getByRole('button', { name: 'Términos' }));
+    const dialogo = within(await screen.findByRole('dialog'));
+    expect(dialogo.getByRole('button', { name: 'Guardar' })).toBeDisabled();
+    await userEvent.click(await dialogo.findByLabelText(/Es menor de edad/));
+    expect(dialogo.getByText(/Todavía no hay firma registrada/)).toBeInTheDocument();
+    await userEvent.upload(dialogo.getByLabelText(/Subir el documento firmado/), ARCHIVO);
+    await userEvent.click(dialogo.getByRole('button', { name: 'Guardar' }));
+    await waitFor(() => expect(fake.saveStudentConsent).toHaveBeenCalledWith('a1', {
+      antes: { esMenor: false, firma: null },
+      esMenor: true,
+      archivo: ARCHIVO,
+    }));
+    expect(await screen.findByText('Términos del alumno actualizados.')).toBeInTheDocument();
+  });
+
+  test('rechaza un documento que no es PDF ni imagen', async () => {
+    fake.getStudentConsent.mockResolvedValue({ esMenor: true, firma: { ruta: 'a1/1.pdf', registradaEl: '2026-12-01T12:00:00Z' } });
+    render(<AdminUsers />);
+    await screen.findByText('Ana García');
+    await userEvent.click(within(filaDe('Ana García')).getByRole('button', { name: 'Términos' }));
+    const dialogo = within(await screen.findByRole('dialog'));
+    expect(await dialogo.findByText(/Firma registrada el/)).toBeInTheDocument();
+    const texto = new File(['hola'], 'firma.txt', { type: 'text/plain' });
+    await userEvent.upload(dialogo.getByLabelText(/Reemplazar el documento firmado/), texto, { applyAccept: false });
+    expect(dialogo.getByRole('alert')).toHaveTextContent('El documento debe ser PDF, JPG, PNG o WebP.');
+    expect(dialogo.getByRole('button', { name: 'Guardar' })).toBeDisabled();
   });
 });
 
