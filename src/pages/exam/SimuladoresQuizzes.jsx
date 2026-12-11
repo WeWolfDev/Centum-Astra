@@ -17,7 +17,8 @@ import { AREA_POR_ID } from '../../config/areas';
 import { isSupabaseConfigured } from '../../lib/supabaseClient';
 import SimuladoresAlumno from './SimuladoresAlumno';
 import QuizDemo from './QuizDemo';
-import ColeccionEstrellas from '../../components/rediseno/ColeccionEstrellas';
+import ContadorEstrellas from '../../components/rediseno/ContadorEstrellas';
+import { resumen } from '../../lib/estrellas';
 import useEstrellasDemo from '../../hooks/useEstrellasDemo';
 import { quizzesEjemplo, simuladorMuestra } from '../../data/quizzesEjemplo';
 
@@ -152,7 +153,7 @@ function SimuladoresDemo() {
         Tus resultados e historial de esta sección son de muestra hasta que los simuladores guarden tus intentos.
       </AvisoDatosEjemplo>
 
-      <ColeccionEstrellas registros={estrellas.registros} />
+      <ContadorEstrellas {...resumen(estrellas.registros, new Date())} />
 
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 24 }}>
         {/* ----- SIMULADOR EXANI-II (bloque azul sólido via SimuladorBlock) ----- */}

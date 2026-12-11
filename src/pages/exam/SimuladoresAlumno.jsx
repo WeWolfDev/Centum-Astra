@@ -11,6 +11,7 @@ import Pastilla from '../../components/rediseno/Pastilla';
 import { Aviso } from '../../components/rediseno/Aviso';
 import IntentoEvaluacion from './IntentoEvaluacion';
 import ResultadoIntento from './ResultadoIntento';
+import EstrellasAlumno from '../student/EstrellasAlumno';
 
 const CONTENEDOR = 'scrollbar-hide bg-fondo-app flex flex-col gap-8 font-body text-white/80';
 const ESTILO_CONTENEDOR = {
@@ -209,6 +210,7 @@ export default function SimuladoresAlumno() {
           Simuladores y quizzes
         </h1>
       )}
+      {vista.tipo === 'lista' && <EstrellasAlumno />}
       {contenido}
     </div>
   );

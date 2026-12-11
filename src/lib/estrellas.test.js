@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { fechaLocal, racha, registrarEstrella, semana } from './estrellas';
+import { fechaLocal, racha, registrarEstrella, resumen, semana } from './estrellas';
 
 const hoy = new Date(2026, 10, 27); // viernes 27 de noviembre
 
@@ -65,4 +65,12 @@ describe('racha', () => {
 
 test('fechaLocal usa el día del calendario local', () => {
   expect(fechaLocal(new Date(2026, 0, 5, 23, 30))).toBe('2026-01-05');
+});
+
+describe('resumen', () => {
+  test('da total, racha y si ya ganó hoy, como my_stars', () => {
+    const registros = ['2026-11-26', '2026-11-27', '2026-11-27'].map((fecha, i) => ({ evaluacionId: `q${i}`, fecha }));
+    expect(resumen(registros, hoy)).toEqual({ total: 3, racha: 2, ganadaHoy: true });
+    expect(resumen([], hoy)).toEqual({ total: 0, racha: 0, ganadaHoy: false });
+  });
 });

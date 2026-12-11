@@ -15,6 +15,7 @@ const fake = vi.hoisted(() => ({
 }));
 
 vi.mock('../../context/AuthContext', () => ({ useAuth: () => ({ user: { id: 'alumno', role: 'student' } }) }));
+vi.mock('../../lib/estrellasService', () => ({ getMyStars: vi.fn().mockResolvedValue({ total: 3, racha: 1, ganadaHoy: true }) }));
 vi.mock('../../lib/evaluacionesService', async () => {
   const real = await vi.importActual('../../lib/evaluacionesService');
   return { ...real, ...fake };
