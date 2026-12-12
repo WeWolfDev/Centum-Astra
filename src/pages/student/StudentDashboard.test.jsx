@@ -10,6 +10,9 @@ const fake = vi.hoisted(() => ({
   listStudentResults: vi.fn(),
   listStudentModuleQuizStats: vi.fn(),
   getMyStars: vi.fn(),
+  getMyGoal: vi.fn(),
+  saveMyGoal: vi.fn(),
+  clearMyGoal: vi.fn(),
 }));
 
 vi.mock('../../lib/supabaseClient', () => ({ isSupabaseConfigured: true, supabase: null }));
@@ -19,6 +22,10 @@ vi.mock('../../lib/materialService', async () => {
   return { ...real, listMaterialCourses: fake.listMaterialCourses };
 });
 vi.mock('../../lib/estrellasService', () => ({ getMyStars: fake.getMyStars }));
+vi.mock('../../lib/metaService', async () => {
+  const real = await vi.importActual('../../lib/metaService');
+  return { ...real, getMyGoal: fake.getMyGoal, saveMyGoal: fake.saveMyGoal, clearMyGoal: fake.clearMyGoal };
+});
 vi.mock('../../lib/statsService', () => ({
   getStudentStats: fake.getStudentStats,
   listStudentResults: fake.listStudentResults,
@@ -44,6 +51,7 @@ beforeEach(() => {
   fake.listStudentResults.mockResolvedValue([]);
   fake.listStudentModuleQuizStats.mockResolvedValue([]);
   fake.getMyStars.mockResolvedValue({ total: 0, racha: 0, ganadaHoy: false });
+  fake.getMyGoal.mockResolvedValue(null);
 });
 
 function conResultados() {
@@ -153,5 +161,88 @@ describe('Estrellas en Inicio (#57)', () => {
     expect(await screen.findByText('No pudimos cargar tus estrellas. Intenta de nuevo.')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
     expect(await screen.findByRole('region', { name: 'Tus estrellas' })).toHaveTextContent('×0');
+  });
+});
+
+describe('Meta en Inicio (#56)', () => {
+  async function verMeta() {
+    const user = userEvent.setup();
+    render(<StudentDashboard setActiveSection={() => {}} />);
+    const boton = await screen.findByRole('button', { name: /Ver mi meta/ });
+    expect(boton).toHaveAttribute('aria-pressed', 'false');
+    await user.click(boton);
+    return { user, seccion: screen.getByRole('region', { name: 'Tu meta' }) };
+  }
+
+  test('la meta está oculta hasta que el alumno la pide', async () => {
+    render(<StudentDashboard setActiveSection={() => {}} />);
+    await screen.findByRole('button', { name: /Ver mi meta/ });
+    expect(screen.queryByText(/Propón la facultad/)).not.toBeInTheDocument();
+  });
+
+  test('compara el puntaje estimado con la meta, sin decir que aprueba', async () => {
+    conResultados();
+    fake.getMyGoal.mockResolvedValue({ facultad: 'Medicina UADY', puntaje: 1180 });
+    const { seccion } = await verMeta();
+    expect(await within(seccion).findByText('Medicina UADY')).toBeInTheDocument();
+    expect(seccion).toHaveTextContent('Meta 1,180');
+    expect(seccion).toHaveTextContent('Tu puntaje estimado promedio es 1,080: te faltan 100 puntos para tu meta.');
+    expect(seccion).toHaveTextContent('no indica si apruebas o repruebas el EXANI-II');
+    expect(seccion).not.toHaveTextContent(/aprobaste|reprobaste/i);
+  });
+
+  test('si ya llega a su meta lo dice; sin simuladores pide terminar uno', async () => {
+    conResultados();
+    fake.getMyGoal.mockResolvedValue({ facultad: 'Derecho', puntaje: 1000 });
+    const { seccion } = await verMeta();
+    expect(await within(seccion).findByText(/ya alcanza tu meta/)).toBeInTheDocument();
+    cleanup();
+
+    fake.getStudentStats.mockResolvedValue(SIN_RESULTADOS);
+    const otra = await verMeta();
+    expect(await within(otra.seccion).findByText(/Termina un simulador o cuestionario/)).toBeInTheDocument();
+  });
+
+  test('el alumno propone su meta y la ve al guardar', async () => {
+    fake.saveMyGoal.mockResolvedValue({ facultad: 'Medicina UADY', puntaje: 1180 });
+    const { user, seccion } = await verMeta();
+    await user.click(await within(seccion).findByRole('button', { name: 'Proponer mi meta' }));
+    const dialogo = screen.getByRole('dialog', { name: 'Proponer mi meta' });
+    await user.type(within(dialogo).getByLabelText('Facultad o carrera a la que aspiras'), 'Medicina UADY');
+    await user.type(within(dialogo).getByLabelText(/Puntaje meta/), '1180');
+    fake.getMyGoal.mockResolvedValue({ facultad: 'Medicina UADY', puntaje: 1180 });
+    await user.click(within(dialogo).getByRole('button', { name: 'Guardar' }));
+
+    expect(fake.saveMyGoal).toHaveBeenCalledWith({ facultad: 'Medicina UADY', puntaje: 1180 });
+    expect(await within(seccion).findByText('Medicina UADY')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  test('una meta fuera de la escala no se manda', async () => {
+    const { user, seccion } = await verMeta();
+    await user.click(await within(seccion).findByRole('button', { name: 'Proponer mi meta' }));
+    const dialogo = screen.getByRole('dialog');
+    await user.type(within(dialogo).getByLabelText('Facultad o carrera a la que aspiras'), 'Medicina');
+    await user.type(within(dialogo).getByLabelText(/Puntaje meta/), '1500');
+    await user.click(within(dialogo).getByRole('button', { name: 'Guardar' }));
+    // El navegador lo detiene con el rango del campo; validarMeta cubre lo demás (metaService.test.js).
+    expect(within(dialogo).getByLabelText(/Puntaje meta/)).toBeInvalid();
+    expect(fake.saveMyGoal).not.toHaveBeenCalled();
+  });
+
+  test('edita o quita su meta; si la base falla, el diálogo sigue abierto', async () => {
+    fake.getMyGoal.mockResolvedValue({ facultad: 'Derecho', puntaje: 1000 });
+    fake.saveMyGoal.mockRejectedValueOnce(new Error('No se pudo guardar tu meta. Intenta de nuevo.'));
+    const { user, seccion } = await verMeta();
+    await user.click(await within(seccion).findByRole('button', { name: 'Editar meta' }));
+    const dialogo = screen.getByRole('dialog', { name: 'Editar mi meta' });
+    expect(within(dialogo).getByLabelText('Facultad o carrera a la que aspiras')).toHaveValue('Derecho');
+    await user.click(within(dialogo).getByRole('button', { name: 'Guardar' }));
+    expect(await within(dialogo).findByRole('alert')).toHaveTextContent('No se pudo guardar');
+
+    fake.getMyGoal.mockResolvedValue(null);
+    await user.click(within(dialogo).getByRole('button', { name: 'Quitar meta' }));
+    expect(fake.clearMyGoal).toHaveBeenCalled();
+    expect(await within(seccion).findByRole('button', { name: 'Proponer mi meta' })).toBeInTheDocument();
   });
 });

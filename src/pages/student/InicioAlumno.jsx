@@ -13,6 +13,7 @@ import EstadoVacio from '../../components/rediseno/EstadoVacio';
 import Pastilla from '../../components/rediseno/Pastilla';
 import StatCard from '../../components/rediseno/StatCard';
 import EstrellasAlumno from './EstrellasAlumno';
+import MetaAlumno from './MetaAlumno';
 import TarjetasAreas from './TarjetasAreas';
 
 const ULTIMAS_CALIFICACIONES = 5;
@@ -52,6 +53,7 @@ export default function InicioAlumno({ setActiveSection }) {
       {resultados.datos && (
         <>
           <Promedios promedios={resultados.datos.promedios} />
+          <MetaAlumno puntaje={resultados.datos.promedios.examAvgScore} />
           <AreasARepasar
             porModulo={resultados.datos.porModulo}
             modulos={modulos}
