@@ -32,7 +32,7 @@ describe('Sidebar: menú por rol', () => {
   });
 
   test('el alumno ve inicio, módulos, videoteca, evaluaciones y pagos', () => {
-    expect(menuDe('student')).toEqual(['Inicio', 'Módulos', 'Videoteca', 'Simuladores y quizzes', 'Pagos']);
+    expect(menuDe('student')).toEqual(['Inicio', 'Módulos', 'Videoteca', 'Centum Notes', 'Simuladores y quizzes', 'Pagos']);
   });
 
   test('la sección activa se anuncia con aria-current, no solo con color', () => {

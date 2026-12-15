@@ -236,7 +236,7 @@ Estas respuestas actualizan a las de 1.8 y 1.9 cuando tratan el mismo tema.
 
 **Estadísticas**
 
-- Alumno: ve dos promedios separados (quizzes en porcentaje y simuladores en puntos), sus días de racha y las calificaciones de sus simuladores. Las tareas de Centum Notes se entregan, pero no se califican.
+- Alumno: ve dos promedios separados (quizzes en porcentaje y simuladores en puntos), sus días de racha y las calificaciones de sus simuladores. Las tareas de Centum Notes no se califican.
 - Maestro: ve las calificaciones generales de sus alumnos y de sus grupos.
 - Administrador: ve la información de todos los grupos.
 
@@ -269,7 +269,7 @@ Estas respuestas actualizan a las de 1.8 y 1.9 cuando tratan el mismo tema.
 - Los cuestionarios grandes usan la escala de 700 a 1300, igual que los simuladores.
 - El resultado muestra aciertos, porcentaje y puntaje estimado, aclarando que no es un resultado oficial del EXANI-II.
 - El alumno ve dos promedios separados: uno de quizzes en porcentaje y otro de simuladores en puntos.
-- Las tareas de Centum Notes se entregan, pero no se califican.
+- Las tareas de Centum Notes no se califican. Por ahora los alumnos solo las ven; no las entregan (reunión registrada en #121).
 
 ## 2. Preguntas pendientes o que requieren aclaración
 

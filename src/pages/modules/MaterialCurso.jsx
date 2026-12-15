@@ -60,6 +60,7 @@ function FilaMaterial({ material, esAdmin, userId, reportes = 0, onAccion }) {
           <span className="ml-2 text-xs text-white/60">{tamanoLegible(material.fileSize)}</span>
         )}
       </span>
+      {material.isNote && <Pastilla tono="rol-admin">Centum Note</Pastilla>}
       {incompleta && <Pastilla tono="advertencia">Carga incompleta</Pastilla>}
       {reportes > 0 && <Pastilla tono="advertencia">Reportado ({reportes})</Pastilla>}
       {reportes > 0 && (

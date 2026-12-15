@@ -79,9 +79,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// Archivos (#81): uno propio publicado, uno ajeno y una carga que no terminó.
+// Archivos (#81): uno propio publicado (Centum Note, #54), uno ajeno y una carga que no terminó.
 const ARCHIVOS = [
-  { id: 'doc1', title: 'Guía PDF', kind: 'document', storagePath: 'doc1/guia.pdf', fileName: 'guia.pdf', fileSize: 2048, fileVersion: 1, status: 'published', createdBy: 'u1' },
+  { id: 'doc1', title: 'Guía PDF', kind: 'document', storagePath: 'doc1/guia.pdf', fileName: 'guia.pdf', fileSize: 2048, fileVersion: 1, status: 'published', createdBy: 'u1', isNote: true },
   { id: 'doc2', title: 'Mapa ajeno', kind: 'image', storagePath: 'doc2/mapa.png', fileName: 'mapa.png', fileSize: 10, fileVersion: 1, status: 'published', createdBy: 'u9' },
   { id: 'doc3', title: 'Tarea', kind: 'document', storagePath: 'doc3/tarea.pdf', fileVersion: 0, status: 'draft', createdBy: 'u1' },
 ];
@@ -366,8 +366,25 @@ describe('MaterialCurso', () => {
       await usuario.type(dialogo.getByLabelText('Título'), 'Resumen');
       await usuario.upload(dialogo.getByLabelText('Archivo'), pdf);
       await usuario.click(dialogo.getByRole('button', { name: 'Subir y publicar' }));
-      await waitFor(() => expect(fake.addFile).toHaveBeenCalledWith('s2', { title: 'Resumen', file: pdf }, 'u1'));
+      await waitFor(() => expect(fake.addFile).toHaveBeenCalledWith('s2', { title: 'Resumen', file: pdf, esNota: false }, 'u1'));
       expect(await screen.findByText('Archivo publicado.')).toBeInTheDocument();
+    });
+
+    test('el profesor sube una Centum Note y solo acepta PDF, Word o PowerPoint', async () => {
+      const pptx = archivo('Tarea.pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
+      render(<MaterialCurso />);
+      const usuario = await abrirClase('Geometría');
+      await usuario.click(screen.getByRole('button', { name: /Subir archivo/ }));
+      const dialogo = within(screen.getByRole('dialog'));
+      await usuario.type(dialogo.getByLabelText('Título'), 'Tarea 1');
+      await usuario.upload(dialogo.getByLabelText('Archivo'), archivo('mapa.png', 'image/png'));
+      await usuario.click(dialogo.getByRole('checkbox', { name: /Es una Centum Note/ }));
+      expect(dialogo.getByRole('alert')).toHaveTextContent('Las Centum Notes deben ser PDF, Word o PowerPoint.');
+      expect(dialogo.getByLabelText('Archivo')).toHaveAttribute('accept', '.pdf,.doc,.docx,.ppt,.pptx');
+      await usuario.upload(dialogo.getByLabelText('Archivo'), pptx);
+      expect(dialogo.queryByRole('alert')).not.toBeInTheDocument();
+      await usuario.click(dialogo.getByRole('button', { name: 'Subir y publicar' }));
+      await waitFor(() => expect(fake.addFile).toHaveBeenCalledWith('s2', { title: 'Tarea 1', file: pptx, esNota: true }, 'u1'));
     });
 
     test('mientras sube, Cancelar, Escape y la X no cierran el diálogo', async () => {
@@ -403,6 +420,15 @@ describe('MaterialCurso', () => {
       await usuario.keyboard('{Escape}');
       fallar(new Error('No se pudo reemplazar el archivo. Intenta de nuevo.'));
       expect(await dialogo.findByRole('alert')).toHaveTextContent('No se pudo reemplazar el archivo');
+    });
+
+    test('marca las Centum Notes en la lista', async () => {
+      fake.listModuleSessions.mockResolvedValue(CLASES_CON_ARCHIVOS);
+      render(<MaterialCurso />);
+      await abrirClase('Funciones');
+      const filas = screen.getAllByRole('listitem');
+      expect(within(filas.find(f => f.textContent.includes('Guía PDF'))).getByText('Centum Note')).toBeInTheDocument();
+      expect(within(filas.find(f => f.textContent.includes('Mapa ajeno'))).queryByText('Centum Note')).not.toBeInTheDocument();
     });
 
     test('rechaza ejecutables y archivos de más de 50 MB sin crear el material', async () => {

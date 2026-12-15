@@ -20,6 +20,7 @@ import SimuladoresQuizzes from './pages/exam/SimuladoresQuizzes';
 import MaestroQuizzes from './pages/exam/MaestroQuizzes';
 import PagosAdmin from './pages/admin/PagosAdmin';
 import PagosAlumno from './pages/student/PagosAlumno';
+import CentumNotes from './pages/student/CentumNotes';
 
 function AppContent() {
   const { user, isInitializing } = useAuth();
@@ -79,6 +80,7 @@ function AppContent() {
       if (activeSection === 'dashboard') return <StudentDashboard setActiveSection={handleNavigation} />;
       if (activeSection === 'modules')   return <Modulos defaultModuleId={activeModuleId} />;
       if (activeSection === 'videos')    return <VideoLibrary />;
+      if (activeSection === 'notes')     return <CentumNotes />;
       if (activeSection === 'exam')      return <SimuladoresQuizzes />;
       if (activeSection === 'payments')  return <PagosAlumno />;
     }

@@ -94,6 +94,7 @@ function toMaterial(m) {
     fileName: m.file_name ?? undefined,
     fileSize: m.file_size ?? undefined,
     fileVersion: m.file_version ?? undefined,
+    isNote: Boolean(m.is_note),
   };
 }
 
@@ -107,7 +108,7 @@ export async function listModuleSessions(moduleId) {
     supabase.from('topics').select('id, title, position, status').eq('module_id', moduleId).order('position'),
     supabase
       .from('sessions')
-      .select('id, title, position, status, topic_id, materials(id, title, kind, external_url, storage_path, file_name, file_size, file_version, status, created_by, created_at)')
+      .select('id, title, position, status, topic_id, materials(id, title, kind, external_url, storage_path, file_name, file_size, file_version, is_note, status, created_by, created_at)')
       .eq('module_id', moduleId)
       .order('position'),
   ]);
@@ -246,6 +247,15 @@ export function esEjecutable(nombre) {
   return EXTENSIONES_EJECUTABLES.has(extension(nombre));
 }
 
+// Centum Notes (#54): tareas de Canva exportadas. Misma lista que
+// materials_note_format en la base.
+const EXTENSIONES_NOTA = new Set(['pdf', 'doc', 'docx', 'ppt', 'pptx']);
+export const FORMATOS_NOTA = '.pdf,.doc,.docx,.ppt,.pptx';
+
+export function esFormatoDeNota(nombre) {
+  return EXTENSIONES_NOTA.has(extension(nombre));
+}
+
 /** Storage solo acepta ciertos caracteres en la ruta: se quitan acentos y espacios. */
 export function nombreSeguro(nombre) {
   const limpio = (nombre ?? '')
@@ -261,10 +271,11 @@ export function nombreSeguro(nombre) {
  * exige su misma extensión: el reemplazo conserva el nombre y un Word guardado
  * como `guia.pdf` no abre. La pantalla lo usa para avisar antes de enviar.
  */
-export function problemaDeArchivo(file, rutaAnterior) {
+export function problemaDeArchivo(file, rutaAnterior, { esNota = false } = {}) {
   if (!file) return 'Elige un archivo.';
   if (file.size > MAX_FILE_BYTES) return 'El archivo pesa más de 50 MB.';
   if (esEjecutable(file.name)) return 'No se permiten archivos ejecutables.';
+  if (esNota && !esFormatoDeNota(file.name)) return 'Las Centum Notes deben ser PDF, Word o PowerPoint.';
   if (rutaAnterior === undefined) return null;
   const esperada = extension(rutaAnterior);
   if (extension(file.name) === esperada) return null;
@@ -273,8 +284,8 @@ export function problemaDeArchivo(file, rutaAnterior) {
     : 'El archivo nuevo debe tener el mismo formato que el anterior.';
 }
 
-function validarArchivo(file, rutaAnterior) {
-  const problema = problemaDeArchivo(file, rutaAnterior);
+function validarArchivo(file, rutaAnterior, opciones) {
+  const problema = problemaDeArchivo(file, rutaAnterior, opciones);
   if (problema) throw new Error(problema);
 }
 
@@ -292,11 +303,12 @@ async function confirmar(materialId, publish) {
 
 /**
  * Sube un documento o imagen. Se publica solo después de que la base confirma
- * el objeto y guarda sus metadatos; si algo falla queda como borrador.
+ * el objeto y guarda sus metadatos; si algo falla queda como borrador. Con
+ * `esNota` se marca como Centum Note y solo acepta PDF, Word o PowerPoint.
  */
-export async function addFile(sessionId, { title, file }, userId) {
+export async function addFile(sessionId, { title, file, esNota = false }, userId) {
   const titulo = exigir(title, 'Agrega un título.');
-  validarArchivo(file);
+  validarArchivo(file, undefined, { esNota });
   const id = crypto.randomUUID();
   const ruta = `${id}/${nombreSeguro(file.name)}`;
   await ejecutar(
@@ -304,8 +316,9 @@ export async function addFile(sessionId, { title, file }, userId) {
       id,
       session_id: sessionId,
       title: titulo,
-      kind: file.type?.startsWith('image/') ? 'image' : 'document',
+      kind: !esNota && file.type?.startsWith('image/') ? 'image' : 'document',
       storage_path: ruta,
+      is_note: esNota,
       status: 'draft',
       created_by: userId,
     }),
@@ -341,6 +354,12 @@ export function cargaIncompleta(material) {
   return Boolean(material?.storagePath) && material.status === 'draft' && !material.fileVersion;
 }
 
+/** Extensión en mayúsculas para mostrar junto al tamaño (PDF, DOCX…). */
+export function formatoDeArchivo(material) {
+  const formato = extension(material.fileName ?? material.storagePath);
+  return formato ? formato.toUpperCase() : 'Archivo';
+}
+
 /** Tamaño legible para la lista de material. */
 export function tamanoLegible(bytes) {
   if (!Number.isFinite(bytes)) return '';
@@ -356,6 +375,34 @@ export async function openFile(materialId) {
   const { data, error: firma } = await supabase.storage.from(BUCKET).createSignedUrl(ruta, SIGNED_URL_SECONDS);
   if (firma) throw new Error('No pudimos abrir el archivo. Intenta de nuevo.');
   return data.signedUrl;
+}
+
+/**
+ * Centum Notes publicadas que el alumno puede ver, de la más reciente a la más
+ * antigua. La RLS ya limita a las de sus módulos; sin clase o módulo activos no
+ * se muestran.
+ */
+export async function listNotes() {
+  const { data, error } = await supabase
+    .from('materials')
+    .select('id, title, storage_path, file_name, file_size, published_at, session:sessions(title, status, module:modules(id, title, status))')
+    .eq('is_note', true)
+    .eq('status', 'published')
+    .order('published_at', { ascending: false });
+  if (error) throw new Error(LOAD_ERROR);
+  return data
+    .filter(n => n.session?.status === 'active' && n.session.module?.status === 'active')
+    .map(n => ({
+      id: n.id,
+      title: n.title,
+      storagePath: n.storage_path,
+      fileName: n.file_name ?? undefined,
+      fileSize: n.file_size ?? undefined,
+      publishedAt: n.published_at,
+      sessionTitle: n.session.title,
+      moduleId: n.session.module.id,
+      moduleTitle: n.session.module.title,
+    }));
 }
 
 /** Archivos que la persona abrió y después se reemplazaron o se retiraron. */

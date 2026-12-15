@@ -7,6 +7,7 @@ import { ChevronDown, ExternalLink, Link2, Lock, Play } from 'lucide-react';
 import {
   dismissFileNotice,
   enlaceSeguro,
+  formatoDeArchivo,
   listFileNotices,
   listMaterialCourses,
   listModuleSessions,
@@ -28,12 +29,6 @@ const TINTA_SUAVE = 'rgb(var(--c-ink) / 0.6)';
 
 function fechaCorta(iso) {
   return new Date(iso).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
-}
-
-function formatoDe(material) {
-  const nombre = material.fileName ?? material.storagePath ?? '';
-  const match = /\.([^./]+)$/.exec(nombre);
-  return match ? match[1].toUpperCase() : 'Archivo';
 }
 
 /** Archivos que el alumno abrió y después se reemplazaron o se retiraron. */
@@ -120,7 +115,7 @@ function ClaseAlumno({ clase, numero, onAbrirArchivo }) {
               key={m.id}
               nombre={m.title}
               tamano={tamanoLegible(m.fileSize)}
-              formato={formatoDe(m)}
+              formato={formatoDeArchivo(m)}
               onVer={() => { void onAbrirArchivo(m); }}
               canDownload={false}
             />

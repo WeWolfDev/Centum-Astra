@@ -8,6 +8,7 @@ const titlesByRole = {
     dashboard: 'Inicio',
     modules:   'Módulos',
     videos:    'Videoteca',
+    notes:     'Centum Notes',
     exam:      'Simuladores y quizzes',
     payments:  'Pagos',
   },
