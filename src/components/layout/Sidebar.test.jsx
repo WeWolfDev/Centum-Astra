@@ -31,8 +31,8 @@ describe('Sidebar: menú por rol', () => {
     expect(menuDe('teacher')).toEqual(['Mis alumnos', 'Material', 'Quizzes']);
   });
 
-  test('el alumno ve inicio, módulos, videoteca y evaluaciones', () => {
-    expect(menuDe('student')).toEqual(['Inicio', 'Módulos', 'Videoteca', 'Simuladores y quizzes']);
+  test('el alumno ve inicio, módulos, videoteca, evaluaciones y pagos', () => {
+    expect(menuDe('student')).toEqual(['Inicio', 'Módulos', 'Videoteca', 'Simuladores y quizzes', 'Pagos']);
   });
 
   test('la sección activa se anuncia con aria-current, no solo con color', () => {

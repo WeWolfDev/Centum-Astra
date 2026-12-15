@@ -8,7 +8,7 @@ import { useAuth } from '../../context/AuthContext';
 
 // Menú por rol según la matriz de permisos aprobada
 // (docs/RESPUESTAS_Y_PREGUNTAS_PENDIENTES_CLIENTE.md, "Permisos por rol").
-// Pagos muestra "próximamente" hasta #53; el maestro no crea simuladores.
+// El maestro no crea simuladores ni ve pagos.
 const adminNav = [
   { id: 'dashboard', label: 'Cuentas',                 Icon: Users },
   { id: 'courses',   label: 'Cursos',                  Icon: BookOpen },
@@ -28,6 +28,7 @@ const studentNav = [
   { id: 'modules',   label: 'Módulos',                 Icon: FolderOpen },
   { id: 'videos',    label: 'Videoteca',               Icon: Video },
   { id: 'exam',      label: 'Simuladores y quizzes',   Icon: GraduationCap },
+  { id: 'payments',  label: 'Pagos',                   Icon: CreditCard },
 ];
 
 const navByRole = { admin: adminNav, teacher: teacherNav, student: studentNav };
