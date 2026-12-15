@@ -4,7 +4,7 @@
 // inline o atributos SVG, porque en modo claro quedan ilegibles.
 import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 const usuario = vi.hoisted(() => ({
@@ -254,6 +254,36 @@ describe('pantallas migradas al tema no usan colores fijos', () => {
     usuario.current = ALUMNO;
     const { baseElement } = renderizar(<SimuladoresQuizzes />);
     expect(coloresFijos(baseElement)).toEqual([]);
+  });
+
+  test('el alumno edita su meta en el demo (#56)', async () => {
+    usuario.current = ALUMNO;
+    window.localStorage.removeItem('centum:meta-demo');
+    const { baseElement } = renderizar(<StudentDashboard setActiveSection={() => {}} />);
+    await userEvent.click(screen.getByRole('button', { name: /Ver mi meta/ }));
+    expect(screen.getByText(/Meta 1,240 · Medicina/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Editar mi meta' }));
+    const dialogo = screen.getByRole('dialog', { name: 'Editar mi meta' });
+    expect(coloresFijos(baseElement)).toEqual([]);
+
+    const facultad = within(dialogo).getByLabelText('Facultad o carrera a la que aspiras');
+    await userEvent.clear(facultad);
+    await userEvent.type(facultad, 'Odontología');
+    const puntaje = within(dialogo).getByLabelText(/Puntaje meta/);
+    await userEvent.clear(puntaje);
+    await userEvent.type(puntaje, '1150');
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Guardar' }));
+
+    expect(screen.getByText(/Meta 1,150 · Odontología/)).toBeInTheDocument();
+    expect(JSON.parse(window.localStorage.getItem('centum:meta-demo'))).toEqual({ facultad: 'Odontología', puntaje: 1150 });
+    cleanup();
+
+    // Simuladores lee la misma meta y también la deja editar.
+    renderizar(<SimuladoresQuizzes />);
+    await userEvent.click(screen.getByRole('button', { name: /Ver mi meta/ }));
+    expect(screen.getByText(/Meta 1,150 · Odontología/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Editar mi meta' })).toBeInTheDocument();
+    window.localStorage.removeItem('centum:meta-demo');
   });
 
   test('Simuladores conectados: lista, intento con reloj, entrega y resultado', async () => {

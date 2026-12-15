@@ -18,10 +18,13 @@ import AvisoDatosEjemplo from '../../components/rediseno/AvisoDatosEjemplo';
 import ContadorEstrellas from '../../components/rediseno/ContadorEstrellas';
 import { resumen } from '../../lib/estrellas';
 import useEstrellasDemo from '../../hooks/useEstrellasDemo';
+import useMetaDemo from '../../hooks/useMetaDemo';
+import EditorMeta from '../../components/rediseno/EditorMeta';
 import {
   ESCALA_PUNTAJE,
   META_OCULTA_POR_DEFECTO,
 } from '../../config/rediseno';
+import Boton from '../../components/rediseno/Boton';
 import BotonSecundario from '../../components/rediseno/BotonSecundario';
 import BotonPrimario from '../../components/rediseno/BotonPrimario';
 import InicioAlumno from './InicioAlumno';
@@ -55,10 +58,10 @@ function InicioEjemplo({ setActiveSection }) {
   const simuladores = useMemo(() => historialSimuladorEjemplo(user.email), [user.email]);
   const { aciertos: aciertosActuales, puntaje: puntajeActual } = simuladores[simuladores.length - 1];
 
-  // Meta del alumno. HANDOFF: oculta por defecto. Hoy no hay fuente de la meta.
-  // TODO(rediseno): tomar la meta del alumno de su carrera objetivo o de un
-  // input del propio alumno (ver pregunta pendiente en HANDOFF).
-  const metaCeneval = 1240;
+  // Meta que propone el propio alumno (#56). HANDOFF: oculta por defecto.
+  const { meta, guardar: guardarMeta } = useMetaDemo();
+  const [editandoMeta, setEditandoMeta] = useState(false);
+  const metaCeneval = meta.puntaje;
 
   const historial = useMemo(() => historialInicio(user.email), [user.email]);
   const { registros: estrellas } = useEstrellasDemo();
@@ -101,12 +104,21 @@ function InicioEjemplo({ setActiveSection }) {
             metaVisible={metaVisible}
             onToggleMeta={() => setMetaVisible((v) => !v)}
             metaCeneval={metaCeneval}
+            facultad={meta.facultad}
+            onEditarMeta={() => setEditandoMeta(true)}
           />
         </div>
         <div style={{ flex: '0 0 auto', marginLeft: 'auto', maxWidth: '100%' }}>
           <ContadorEstrellas {...resumen(estrellas, new Date())} />
         </div>
       </div>
+      {editandoMeta && (
+        <EditorMeta
+          meta={meta}
+          onGuardar={(nueva) => { guardarMeta(nueva); setEditandoMeta(false); }}
+          onCerrar={() => setEditandoMeta(false)}
+        />
+      )}
 
       <EvolucionBlock
         historial={historial}
@@ -209,6 +221,8 @@ function PuntajeHero({
   metaVisible,
   onToggleMeta,
   metaCeneval,
+  facultad,
+  onEditarMeta,
 }) {
   const { min, max } = ESCALA_PUNTAJE;
   const absDelta = Math.abs(delta);
@@ -344,10 +358,13 @@ function PuntajeHero({
             Estimación. No es resultado oficial del EXANI-II.
           </span>
           {metaVisible && (
-            <span style={{ fontSize: 13, color: 'rgb(var(--c-info))', fontWeight: 600 }}>
-              Meta {metaCeneval.toLocaleString('es-MX')}
-              {faltante > 0 ? ` · diferencia ${faltante} pts` : ' · meta alcanzada'}
-            </span>
+            <>
+              <span style={{ fontSize: 13, color: 'rgb(var(--c-info))', fontWeight: 600 }}>
+                Meta {metaCeneval.toLocaleString('es-MX')} · {facultad}
+                {faltante > 0 ? ` · diferencia ${faltante} pts` : ' · meta alcanzada'}
+              </span>
+              <Boton size="sm" variant="ghost" onClick={onEditarMeta}>Editar mi meta</Boton>
+            </>
           )}
         </div>
       </div>

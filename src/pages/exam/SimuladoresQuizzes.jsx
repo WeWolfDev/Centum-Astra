@@ -9,6 +9,9 @@ import { useAuth } from '../../context/AuthContext';
 import BotonPrimario from '../../components/rediseno/BotonPrimario';
 import IconSubject from '../../components/rediseno/IconSubject';
 import { META_OCULTA_POR_DEFECTO, ESCALA_PUNTAJE } from '../../config/rediseno';
+import useMetaDemo from '../../hooks/useMetaDemo';
+import EditorMeta from '../../components/rediseno/EditorMeta';
+import Boton from '../../components/rediseno/Boton';
 import { resultadosParaGrafica } from '../../lib/examScoring';
 import { mockSimuladorPreguntas, mockModules } from '../../data/mockData';
 import { historialSimuladorEjemplo } from '../../data/simuladorEjemplo';
@@ -79,8 +82,10 @@ export default function SimuladoresQuizzes() {
 function SimuladoresDemo() {
   const { simuladores: simuladoresMaestro, quizzes: quizzesMaestro } = useMaterial();
   const [metaVisible, setMetaVisible] = useState(!META_OCULTA_POR_DEFECTO);
-  // TODO(rediseno): meta real del alumno (viene de su carrera objetivo o la elige él).
-  const [metaCeneval] = useState(1240);
+  // Meta que propone el propio alumno (#56).
+  const { meta, guardar: guardarMeta } = useMetaDemo();
+  const [editandoMeta, setEditandoMeta] = useState(false);
+  const metaCeneval = meta.puntaje;
 
   const { user } = useAuth();
   const simuladores = useMemo(() => buildSimuladoresHistoricos(user?.email), [user?.email]);
@@ -265,6 +270,21 @@ function SimuladoresDemo() {
               {metaVisible ? 'Ocultar mi meta' : 'Ver mi meta'}
             </button>
           </div>
+          {metaVisible && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 16px' }}>
+              <span style={{ fontSize: 14, color: 'rgb(var(--c-info))', fontWeight: 600 }}>
+                Meta {metaCeneval.toLocaleString('es-MX')} · {meta.facultad}
+              </span>
+              <Boton size="sm" variant="ghost" onClick={() => setEditandoMeta(true)}>Editar mi meta</Boton>
+            </div>
+          )}
+          {editandoMeta && (
+            <EditorMeta
+              meta={meta}
+              onGuardar={nueva => { guardarMeta(nueva); setEditandoMeta(false); }}
+              onCerrar={() => setEditandoMeta(false)}
+            />
+          )}
 
           {/* Nota de estimación */}
           <p
