@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { fechaLocal, registrarEstrella } from '../lib/estrellas';
+import { fechaLocal, registrarEstrella, resumen } from '../lib/estrellas';
 
 // Estrellas del modo demo (sin Supabase): viven en este navegador. Con la base,
 // el servidor las calcula (#57) y este hook se reemplaza.
@@ -38,10 +38,18 @@ export default function useEstrellasDemo() {
   const [registros, setRegistros] = useState(leer);
 
   const terminar = useCallback(evaluacionId => {
-    const resultado = registrarEstrella(leer(), evaluacionId, new Date());
+    const hoy = new Date();
+    const anteriores = leer();
+    const resultado = registrarEstrella(anteriores, evaluacionId, hoy);
     guardar(resultado.registros);
     setRegistros(resultado.registros);
-    return { gano: resultado.gano, total: resultado.registros.length };
+    // `antes` y `despues` dejan que la nave entregue la estrella en el contador.
+    return {
+      gano: resultado.gano,
+      total: resultado.registros.length,
+      antes: resumen(anteriores, hoy),
+      despues: resumen(resultado.registros, hoy),
+    };
   }, []);
 
   return { registros, terminar };

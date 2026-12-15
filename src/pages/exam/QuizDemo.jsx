@@ -141,7 +141,13 @@ export default function QuizDemo({ evaluacion, onTerminar, onSalir }) {
 
       {terminado && (
         <section aria-label="Resultado" className="bloque" style={{ background: 'rgb(var(--c-navy))', borderRadius: 16, padding: '24px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '16px 48px' }}>
-          <EstrellaGanada gano={final.estrella.gano} total={final.estrella.total} tipo={evaluacion.tipo} />
+          <EstrellaGanada
+            gano={final.estrella.gano}
+            total={final.estrella.total}
+            tipo={evaluacion.tipo}
+            antes={final.estrella.antes}
+            despues={final.estrella.despues}
+          />
           <div style={{ textAlign: 'center' }}>
             <p className="tabular-nums" style={{ margin: 0, fontSize: 22, fontWeight: 700, color: 'rgb(var(--c-ink))' }}>
               {resumen(final.aciertos, preguntas.length, evaluacion.tipo)}
