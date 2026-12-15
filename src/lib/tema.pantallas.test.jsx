@@ -31,6 +31,25 @@ vi.mock('./catalogoService', async () => {
   };
 });
 
+vi.mock('./pagosService', async () => {
+  const real = await vi.importActual('./pagosService');
+  const comprobante = estado => ({
+    id: `r-${estado}`, opcion: 'Mensualidad de $1,000', pago: 'Pago 1 de 3 (incluye inscripción)', monto: 1000,
+    fechaPago: '2026-12-01', referencia: 'REF-1', ruta: 'a/x.pdf', estado, enviadoEl: '2026-12-02T10:00:00Z',
+    revisadoEl: estado === 'pending' ? null : '2026-12-03T10:00:00Z', nota: estado === 'rejected' ? 'No se lee' : '',
+    alumno: { nombre: 'Ana García', email: 'ana@centum.mx' },
+  });
+  return {
+    ...real,
+    getPaymentOptions: vi.fn(async () => [
+      { id: 'curso_completo', label: 'Curso completo', monto: 4500, pagos: 1 },
+      { id: 'mensualidad_1000', label: 'Mensualidad de $1,000', monto: 1000, pagos: 3 },
+    ]),
+    listMyReceipts: vi.fn(async () => [comprobante('rejected'), comprobante('approved')]),
+    listReceipts: vi.fn(async estado => [comprobante(estado)]),
+  };
+});
+
 vi.mock('./materialService', async () => {
   const real = await vi.importActual('./materialService');
   return {
@@ -92,7 +111,8 @@ const { default: Material } = await import('../pages/modules/Material');
 const { default: VideoLibrary } = await import('../pages/video/VideoLibrary');
 const { default: SimuladoresQuizzes } = await import('../pages/exam/SimuladoresQuizzes');
 const { default: MaestroQuizzes } = await import('../pages/exam/MaestroQuizzes');
-const { default: PagosProximamente } = await import('../pages/admin/PagosProximamente');
+const { BandejaPagos } = await import('../pages/admin/PagosAdmin');
+const { PagosConectado } = await import('../pages/student/PagosAlumno');
 const { default: MaterialCurso } = await import('../pages/modules/MaterialCurso');
 const { MaterialProvider } = await import('../context/MaterialContext');
 const { CatalogoConectado } = await import('../pages/admin/AdminCursos');
@@ -327,9 +347,16 @@ describe('pantallas migradas al tema no usan colores fijos', () => {
     expect(coloresFijos(baseElement)).toEqual([]);
   });
 
-  test('Pagos del administrador mientras llega #53', () => {
-    const { baseElement } = renderizar(<PagosProximamente />);
-    expect(screen.getByRole('heading', { name: 'Pagos estará disponible pronto' })).toBeInTheDocument();
+  test('Pagos del administrador con el diálogo de revisión', async () => {
+    const { baseElement } = renderizar(<BandejaPagos />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Revisar' }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(coloresFijos(baseElement)).toEqual([]);
+  });
+
+  test('Pagos del alumno con el formulario y sus comprobantes', async () => {
+    const { baseElement } = renderizar(<PagosConectado />);
+    await screen.findByRole('heading', { name: 'Tus comprobantes' });
     expect(coloresFijos(baseElement)).toEqual([]);
   });
 
