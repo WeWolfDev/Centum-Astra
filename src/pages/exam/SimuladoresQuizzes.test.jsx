@@ -28,7 +28,7 @@ async function contestarTodo(quiz) {
 }
 
 describe('Simuladores y quizzes en modo demo', () => {
-  test('contestar un quiz de práctica da una estrella que se suma a la colección', async () => {
+  test('contestar un quiz de práctica da una estrella que se suma a la colección', { timeout: 10000 }, async () => {
     render(<SimuladoresQuizzes />);
     const antes = totalEstrellas();
     const quiz = quizzesEjemplo[0];
@@ -36,7 +36,8 @@ describe('Simuladores y quizzes en modo demo', () => {
     await userEvent.click(screen.getByRole('button', { name: new RegExp(quiz.titulo) }));
     await contestarTodo(quiz);
 
-    expect(screen.getByText('¡Ganaste una estrella!')).toBeInTheDocument();
+    // La nave entrega la estrella en el contador; el aviso sale cuando cae.
+    expect(await screen.findByText('¡Ganaste una estrella!', {}, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByText(`${quiz.preguntas.length} de ${quiz.preguntas.length} aciertos · 100 %`)).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Volver a Simuladores y quizzes' }));

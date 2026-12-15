@@ -10,9 +10,11 @@ function textoRacha(racha, ganadaHoy) {
 }
 
 // Estrellas del alumno (#57) en poco espacio: una sola estrella con el total
-// acumulado al lado y la racha de días seguidos.
-export default function ContadorEstrellas({ total, racha, ganadaHoy }) {
-  const reducir = useReducedMotion();
+// acumulado al lado y la racha de días seguidos. `sobreEstrella` dibuja algo
+// encima de esa estrella: ahí la nave entrega la nueva (EntregaEstrella).
+export default function ContadorEstrellas({ total, racha, ganadaHoy, sobreEstrella = null }) {
+  // Mientras la nave entrega, la estrella del contador no salta.
+  const quieta = useReducedMotion() || sobreEstrella !== null;
 
   return (
     <section
@@ -23,11 +25,12 @@ export default function ContadorEstrellas({ total, racha, ganadaHoy }) {
       <h2 id="contador-estrellas" className="sr-only">Tus estrellas</h2>
       <motion.span
         aria-hidden="true"
-        className="shrink-0"
-        animate={reducir ? undefined : { y: [0, -6, 0] }}
-        transition={reducir ? undefined : { duration: 0.5, repeat: Infinity, repeatDelay: 2.4, ease: 'easeOut' }}
+        className="shrink-0 relative"
+        animate={quieta ? undefined : { y: [0, -6, 0] }}
+        transition={quieta ? undefined : { duration: 0.5, repeat: Infinity, repeatDelay: 2.4, ease: 'easeOut' }}
       >
         <Estrella size={34} llena={total > 0} />
+        {sobreEstrella}
       </motion.span>
       <p className="m-0 font-display font-extrabold text-3xl leading-none tabular-nums" style={{ color: 'rgb(var(--c-ink))' }}>
         <span aria-hidden="true">×</span>{total}
