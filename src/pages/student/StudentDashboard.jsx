@@ -90,21 +90,28 @@ function InicioEjemplo({ setActiveSection }) {
         Tu puntaje y su evolución todavía no salen de tus simuladores; se calcularán con tus resultados reales.
       </AvisoDatosEjemplo>
 
-      <ContadorEstrellas {...resumen(estrellas, new Date())} />
-
-      <PuntajeHero
-        puntaje={puntajeActual}
-        aciertos={aciertosActuales}
-        primero={primero}
-        ultimo={ultimo}
-        delta={delta}
-        subio={subio}
-        metaVisible={metaVisible}
-        onToggleMeta={() => setMetaVisible((v) => !v)}
-        metaCeneval={metaCeneval}
-        facultad={meta.facultad}
-        onEditarMeta={() => setEditandoMeta(true)}
-      />
+      {/* El contador de estrellas va a la derecha del puntaje, en el espacio
+          libre junto a la barra; en pantallas angostas baja a su propia fila. */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '24px 40px' }}>
+        <div style={{ flex: '1 1 600px', minWidth: 0 }}>
+          <PuntajeHero
+            puntaje={puntajeActual}
+            aciertos={aciertosActuales}
+            primero={primero}
+            ultimo={ultimo}
+            delta={delta}
+            subio={subio}
+            metaVisible={metaVisible}
+            onToggleMeta={() => setMetaVisible((v) => !v)}
+            metaCeneval={metaCeneval}
+            facultad={meta.facultad}
+            onEditarMeta={() => setEditandoMeta(true)}
+          />
+        </div>
+        <div style={{ flex: '0 0 auto', marginLeft: 'auto', maxWidth: '100%' }}>
+          <ContadorEstrellas {...resumen(estrellas, new Date())} />
+        </div>
+      </div>
       {editandoMeta && (
         <EditorMeta
           meta={meta}
