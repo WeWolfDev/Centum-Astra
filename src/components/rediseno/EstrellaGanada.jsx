@@ -1,13 +1,15 @@
 import { motion, useReducedMotion } from 'framer-motion';
+import EntregaEstrella from './EntregaEstrella';
 import Estrella from './Estrella';
 
 // Al terminar un quiz o simulador, la estrella sale de abajo, salta, gira y cae
 // en su lugar, como un premio de videojuego, con destellos cuadrados. Enseña
 // causa y efecto: terminaste → ganaste una. Con "reducir movimiento" se queda
-// quieta.
+// quieta. Si llegan `antes` y `despues` (total y racha), la entrega una nave
+// directo en el contador de estrellas (EntregaEstrella).
 const DESTELLOS = Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4);
 
-export default function EstrellaGanada({ gano, total, tipo = 'quiz' }) {
+export default function EstrellaGanada({ gano, total, tipo = 'quiz', antes, despues }) {
   const reducir = useReducedMotion();
 
   if (!gano) {
@@ -18,6 +20,8 @@ export default function EstrellaGanada({ gano, total, tipo = 'quiz' }) {
       </div>
     );
   }
+
+  if (antes && despues) return <EntregaEstrella antes={antes} despues={despues} />;
 
   return (
     <div role="status" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center' }}>
