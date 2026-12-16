@@ -40,7 +40,7 @@ const fake = vi.hoisted(() => {
 vi.mock('./supabaseClient', () => ({ supabase: fake.supabase }));
 
 const {
-  addFile, addLink, esEnlaceDrive, archiveSession, cargaIncompleta, problemaDeArchivo, retryFile, tamanoLegible, createSession, dismissFileNotice, enlaceSeguro, esEjecutable, listFileNotices,
+  addFile, addLink, esEnlaceDrive, esFormatoDeNota, formatoDeArchivo, listNotes, archiveSession, cargaIncompleta, problemaDeArchivo, retryFile, tamanoLegible, createSession, dismissFileNotice, enlaceSeguro, esEjecutable, listFileNotices,
   listMaterialCourses, listModuleSessions, nombreSeguro, openFile, renameSession, replaceFile, retireMaterial, updateLink,
   archiveTopic, createTopic, renameTopic,
 } = await import('./materialService');
@@ -127,8 +127,8 @@ describe('listModuleSessions', () => {
     expect(resultado.nextPosition).toBe(5);
     expect(resultado.sessions.map(s => s.title)).toEqual(['Clase 1', 'Sin material']);
     expect(resultado.sessions[0].materials).toEqual([
-      { id: 'a', title: 'Primero', kind: 'video_link', url: 'https://a', status: 'published', createdBy: 'u' },
-      { id: 'b', title: 'Segundo', kind: 'external_link', url: 'https://b', status: 'published', createdBy: 'u' },
+      { id: 'a', title: 'Primero', kind: 'video_link', url: 'https://a', status: 'published', createdBy: 'u', isNote: false },
+      { id: 'b', title: 'Segundo', kind: 'external_link', url: 'https://b', status: 'published', createdBy: 'u', isNote: false },
     ]);
     expect(fake.calls.filtros).toEqual([['module_id', 'm1'], ['module_id', 'm1']]);
   });
@@ -355,6 +355,22 @@ describe('addFile', () => {
     expect(fake.calls.insert).toHaveLength(0);
   });
 
+  test('una Centum Note se marca y se registra como documento', async () => {
+    await addFile('s1', { title: 'Tarea', file: pdf('tarea.pptx', 10, 'application/vnd.openxmlformats-officedocument.presentationml.presentation'), esNota: true }, 'u1');
+    expect(fake.calls.insert[0][1]).toMatchObject({ kind: 'document', is_note: true });
+  });
+
+  test('sin marcar, el material no es Centum Note', async () => {
+    await addFile('s1', { title: 'Guía', file: pdf() }, 'u1');
+    expect(fake.calls.insert[0][1].is_note).toBe(false);
+  });
+
+  test('una Centum Note solo acepta PDF, Word o PowerPoint', async () => {
+    await expect(addFile('s1', { title: 'X', file: pdf('tarea.png', 10, 'image/png'), esNota: true }, 'u1'))
+      .rejects.toThrow('Las Centum Notes deben ser PDF, Word o PowerPoint.');
+    expect(fake.calls.insert).toHaveLength(0);
+  });
+
   test('si la carga falla no se confirma ni se publica', async () => {
     fake.respuestas.storage.upload = { error: { message: 'x' } };
     await expect(addFile('s1', { title: 'Guía', file: pdf() }, 'u1')).rejects.toThrow(/subir el archivo/);
@@ -448,6 +464,20 @@ describe('ayudas de archivos', () => {
     expect(problemaDeArchivo(pdf('a.docx'), 'x/b.pdf')).toMatch('.pdf');
   });
 
+  test('esFormatoDeNota acepta PDF, Word y PowerPoint', () => {
+    expect(['a.pdf', 'a.DOC', 'a.docx', 'a.ppt', 'a.pptx'].every(esFormatoDeNota)).toBe(true);
+    expect(esFormatoDeNota('a.png')).toBe(false);
+    expect(esFormatoDeNota('sin-extension')).toBe(false);
+    expect(problemaDeArchivo(pdf('a.zip'), undefined, { esNota: true })).toMatch(/PowerPoint/);
+    expect(problemaDeArchivo(pdf('a.zip'))).toBeNull();
+  });
+
+  test('formatoDeArchivo muestra la extensión en mayúsculas', () => {
+    expect(formatoDeArchivo({ fileName: 'tarea.pptx' })).toBe('PPTX');
+    expect(formatoDeArchivo({ storagePath: 'x/guia.pdf' })).toBe('PDF');
+    expect(formatoDeArchivo({})).toBe('Archivo');
+  });
+
   test('cargaIncompleta reconoce el borrador sin archivo confirmado', () => {
     expect(cargaIncompleta({ storagePath: 'x/a.pdf', status: 'draft', fileVersion: 0 })).toBe(true);
     expect(cargaIncompleta({ storagePath: 'x/a.pdf', status: 'published', fileVersion: 1 })).toBe(false);
@@ -459,5 +489,40 @@ describe('ayudas de archivos', () => {
     expect(tamanoLegible(2048)).toBe('2 KB');
     expect(tamanoLegible(5 * 1024 * 1024)).toBe('5.0 MB');
     expect(tamanoLegible(undefined)).toBe('');
+  });
+});
+
+describe('listNotes', () => {
+  const nota = (id, sesion = { title: 'Clase 1', status: 'active', module: { id: 'm1', title: 'Matemático', status: 'active' } }) => ({
+    id, title: `Tarea ${id}`, storage_path: `${id}/t.pdf`, file_name: 't.pdf', file_size: 2048,
+    published_at: '2026-12-15T10:00:00Z', session: sesion,
+  });
+
+  test('pide solo notas publicadas y las entrega con su clase y área', async () => {
+    fake.respuestas.porTabla.materials = { data: [nota('n1')], error: null };
+    const notas = await listNotes();
+    expect(fake.calls.filtros).toEqual([['is_note', true], ['status', 'published']]);
+    expect(notas).toEqual([{
+      id: 'n1', title: 'Tarea n1', storagePath: 'n1/t.pdf', fileName: 't.pdf', fileSize: 2048,
+      publishedAt: '2026-12-15T10:00:00Z', sessionTitle: 'Clase 1', moduleId: 'm1', moduleTitle: 'Matemático',
+    }]);
+  });
+
+  test('omite las notas de clases o áreas retiradas o que la RLS no deja ver', async () => {
+    fake.respuestas.porTabla.materials = {
+      data: [
+        nota('n1', { title: 'C', status: 'archived', module: { id: 'm1', title: 'M', status: 'active' } }),
+        nota('n2', { title: 'C', status: 'active', module: { id: 'm1', title: 'M', status: 'archived' } }),
+        nota('n3', null),
+        nota('n4', { title: 'C', status: 'active', module: null }),
+      ],
+      error: null,
+    };
+    expect(await listNotes()).toEqual([]);
+  });
+
+  test('avisa si no se pudo cargar', async () => {
+    fake.respuestas.porTabla.materials = { data: null, error: { message: 'x' } };
+    await expect(listNotes()).rejects.toThrow('No pudimos cargar el material. Intenta de nuevo.');
   });
 });

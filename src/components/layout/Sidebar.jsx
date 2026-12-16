@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Home, FolderOpen, Video, GraduationCap,
-  Users, CreditCard, LogOut, X, BookOpen,
+  Users, CreditCard, LogOut, X, BookOpen, NotebookPen,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -27,6 +27,7 @@ const studentNav = [
   { id: 'dashboard', label: 'Inicio',                  Icon: Home },
   { id: 'modules',   label: 'Módulos',                 Icon: FolderOpen },
   { id: 'videos',    label: 'Videoteca',               Icon: Video },
+  { id: 'notes',     label: 'Centum Notes',            Icon: NotebookPen },
   { id: 'exam',      label: 'Simuladores y quizzes',   Icon: GraduationCap },
   { id: 'payments',  label: 'Pagos',                   Icon: CreditCard },
 ];

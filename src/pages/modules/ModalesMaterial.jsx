@@ -1,6 +1,6 @@
 // Diálogos de Material conectado (#34, #85, #81): tema, clase, enlace y archivo.
 import { useState } from 'react';
-import { problemaDeArchivo, TIPOS_ENLACE } from '../../lib/materialService';
+import { FORMATOS_NOTA, problemaDeArchivo, TIPOS_ENLACE } from '../../lib/materialService';
 import Boton from '../../components/rediseno/Boton';
 import Input from '../../components/rediseno/Input';
 import Modal from '../../components/rediseno/Modal';
@@ -128,12 +128,14 @@ const TEXTOS_ARCHIVO = {
 /**
  * Sube un archivo nuevo (`clase`) o reemplaza o termina el de `material`.
  * Revisa tamaño, ejecutables y extensión antes de enviar; la base vuelve a
- * revisarlos al subir y al confirmar.
+ * revisarlos al subir y al confirmar. Al subir se puede marcar como Centum
+ * Note (#54): entonces solo acepta PDF, Word o PowerPoint.
  */
 export function ModalArchivo({ modo, clase = null, material = null, guardando, error, onGuardar, onCerrar }) {
   const [titulo, setTitulo] = useState('');
   const [archivo, setArchivo] = useState(null);
   const [problema, setProblema] = useState('');
+  const [esNota, setEsNota] = useState(false);
   const rutaAnterior = modo === 'subir' ? undefined : material.storagePath;
   const textos = TEXTOS_ARCHIVO[modo];
   const nombreAnterior = material?.fileName ?? material?.storagePath?.split('/').pop();
@@ -143,20 +145,29 @@ export function ModalArchivo({ modo, clase = null, material = null, guardando, e
     reintentar: `Terminar la carga de ${material?.title}`,
   };
 
+  function revisar(elegido, nota) {
+    setProblema(elegido ? problemaDeArchivo(elegido, rutaAnterior, { esNota: nota }) ?? '' : '');
+  }
+
   function elegir(e) {
     const elegido = e.target.files?.[0] ?? null;
     setArchivo(elegido);
-    setProblema(elegido ? problemaDeArchivo(elegido, rutaAnterior) ?? '' : '');
+    revisar(elegido, esNota);
+  }
+
+  function marcarNota(e) {
+    setEsNota(e.target.checked);
+    revisar(archivo, e.target.checked);
   }
 
   function enviar(e) {
     e.preventDefault();
-    const motivo = problemaDeArchivo(archivo, rutaAnterior);
+    const motivo = problemaDeArchivo(archivo, rutaAnterior, { esNota });
     if (motivo) {
       setProblema(motivo);
       return;
     }
-    onGuardar(modo === 'subir' ? { title: titulo, file: archivo } : archivo);
+    onGuardar(modo === 'subir' ? { title: titulo, file: archivo, esNota } : archivo);
   }
 
   return (
@@ -170,11 +181,23 @@ export function ModalArchivo({ modo, clase = null, material = null, guardando, e
           <input
             id="archivo-elegir"
             type="file"
+            accept={esNota ? FORMATOS_NOTA : undefined}
             onChange={elegir}
             aria-describedby="archivo-ayuda"
             className="block w-full text-sm text-white/80 file:mr-3 file:rounded-[10px] file:border-0 file:bg-white/10 file:px-4 file:py-2 file:text-sm file:text-white"
           />
         </div>
+        {modo === 'subir' && (
+          <label className="flex items-start gap-2.5 text-sm text-white/85 cursor-pointer">
+            <input type="checkbox" className="mt-0.5" checked={esNota} onChange={marcarNota} />
+            <span>
+              Es una Centum Note
+              <span className="block text-xs text-white/60">
+                Tarea hecha en Canva. Los alumnos la ven en su sección de Centum Notes; solo PDF, Word o PowerPoint.
+              </span>
+            </span>
+          </label>
+        )}
         <p id="archivo-ayuda" className="m-0 text-xs text-white/60">
           {modo === 'subir' && 'Hasta 50 MB. Se aceptan documentos, imágenes y comprimidos; no se aceptan programas ejecutables. Se publica en cuanto termina de subirse.'}
           {modo === 'reemplazar' && `Debe ser del mismo formato (${nombreAnterior}). El archivo anterior se borra y los alumnos que ya lo abrieron verán un aviso.`}
