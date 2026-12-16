@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(19);
+select plan(21);
 
 -- ── Datos de prueba ──────────────────────────────────────────────────────────
 -- 1 admin · 2 profesor del curso
@@ -156,6 +156,17 @@ select lives_ok(
   $$ select public.set_group_modules('c2000000-0000-0000-0000-000000000001',
        array['c3000000-0000-0000-0000-000000000002']::uuid[]) $$,
   'el administrador deja solo una área'
+);
+-- Un null en el arreglo se ignora: m2 se quita y m1 se agrega.
+select lives_ok(
+  $$ select public.set_group_modules('c2000000-0000-0000-0000-000000000001',
+       array['c3000000-0000-0000-0000-000000000001', null]::uuid[]) $$,
+  'un null en las áreas no hace fallar el cambio'
+);
+select results_eq(
+  $$ select * from pg_temp.areas_del_grupo() $$,
+  $$ values ('c3000000-0000-0000-0000-000000000001'::uuid) $$,
+  'con un null, el grupo queda solo con las áreas válidas'
 );
 select throws_ok(
   $$ select public.set_group_modules('c2000000-0000-0000-0000-0000000000ff', '{}'::uuid[]) $$,

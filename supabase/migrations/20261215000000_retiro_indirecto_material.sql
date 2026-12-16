@@ -90,7 +90,9 @@ execute function app_private.guard_teacher_session_update();
 -- ── Áreas de un grupo en una sola transacción ────────────────────────────────
 -- SECURITY INVOKER: la RLS de group_modules ya reserva los cambios al
 -- administrador. Si una alta falla (por ejemplo, un área de otro curso), la
--- función entera se revierte y el grupo conserva sus áreas anteriores.
+-- función entera se revierte y el grupo conserva sus áreas anteriores. Los
+-- null del arreglo se ignoran: con uno, `not (module_id = any …)` daría nulo
+-- y el delete no quitaría nada.
 create function public.set_group_modules(target_group uuid, module_ids uuid[])
 returns void
 language plpgsql
@@ -98,7 +100,7 @@ set search_path = ''
 as $$
 declare
   curso uuid;
-  nuevos uuid[] := coalesce(module_ids, '{}');
+  nuevos uuid[] := array_remove(coalesce(module_ids, '{}'), null);
 begin
   if not (select app_private.is_admin()) then
     raise exception 'Solo un administrador cambia las áreas de un grupo.' using errcode = '42501';
