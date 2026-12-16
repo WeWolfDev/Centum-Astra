@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 const fake = vi.hoisted(() => {
-  const calls = { insert: [], remove: [] };
+  const calls = { rpc: [] };
   const respuestas = { modules: { data: [], error: null }, group_modules: { data: [], error: null }, escritura: { error: null } };
   const lectura = tabla => {
     const chain = {
@@ -11,21 +11,9 @@ const fake = vi.hoisted(() => {
     };
     return chain;
   };
-  const from = vi.fn(tabla => ({
-    select: () => lectura(tabla),
-    insert: filas => { calls.insert.push(filas); return Promise.resolve(respuestas.escritura); },
-    delete: () => {
-      const filtros = [];
-      calls.remove.push(filtros);
-      const chain = {
-        eq: (c, v) => { filtros.push([c, v]); return chain; },
-        in: (c, v) => { filtros.push([c, v]); return chain; },
-        then: (ok, ko) => Promise.resolve(respuestas.escritura).then(ok, ko),
-      };
-      return chain;
-    },
-  }));
-  return { calls, respuestas, supabase: { from } };
+  const from = vi.fn(tabla => ({ select: () => lectura(tabla) }));
+  const rpc = vi.fn((nombre, args) => { calls.rpc.push([nombre, args]); return Promise.resolve(respuestas.escritura); });
+  return { calls, respuestas, supabase: { from, rpc } };
 });
 
 vi.mock('./supabaseClient', () => ({ supabase: fake.supabase }));
@@ -35,8 +23,7 @@ const { loadGroupModules, setGroupModules } = await import('./groupModulesServic
 const GRUPO = { id: 'g1', courseId: 'c1' };
 
 beforeEach(() => {
-  fake.calls.insert.length = 0;
-  fake.calls.remove.length = 0;
+  fake.calls.rpc.length = 0;
   fake.respuestas.modules = { data: [], error: null };
   fake.respuestas.group_modules = { data: [], error: null };
   fake.respuestas.escritura = { error: null };
@@ -59,16 +46,19 @@ describe('loadGroupModules', () => {
 });
 
 describe('setGroupModules', () => {
-  test('agrega y retira solo las diferencias', async () => {
+  test('cambia los módulos en una sola llamada a la base', async () => {
     await setGroupModules(GRUPO, ['m1', 'm2'], ['m2', 'm3']);
-    expect(fake.calls.remove[0]).toEqual([['group_id', 'g1'], ['module_id', ['m1']]]);
-    expect(fake.calls.insert[0]).toEqual([{ group_id: 'g1', module_id: 'm3', course_id: 'c1' }]);
+    expect(fake.calls.rpc).toEqual([['set_group_modules', { target_group: 'g1', module_ids: ['m2', 'm3'] }]]);
   });
 
-  test('no escribe si no hay cambios', async () => {
-    await setGroupModules(GRUPO, ['m1'], ['m1']);
-    expect(fake.calls.remove).toHaveLength(0);
-    expect(fake.calls.insert).toHaveLength(0);
+  test('también para dejar el grupo sin módulos', async () => {
+    await setGroupModules(GRUPO, ['m1'], []);
+    expect(fake.calls.rpc).toEqual([['set_group_modules', { target_group: 'g1', module_ids: [] }]]);
+  });
+
+  test('no escribe si no hay cambios, aunque cambie el orden', async () => {
+    await setGroupModules(GRUPO, ['m1', 'm2'], ['m2', 'm1']);
+    expect(fake.calls.rpc).toHaveLength(0);
   });
 
   test('informa un error al guardar', async () => {
