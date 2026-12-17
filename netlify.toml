@@ -1,0 +1,6 @@
+# Rutas de React Router en las vistas previas de los PR. No va en
+# public/_redirects: ese archivo llega a dist y Cloudflare rechaza la regla.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
