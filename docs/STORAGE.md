@@ -30,6 +30,8 @@ pruebas por rol están en `supabase/tests/database/storage.test.sql`.
   pregunta. `questions.media_path` debe estar en la carpeta de su propia
   pregunta, para que una pregunta no herede la lectura del archivo de otra. Con
   intentos, el archivo queda fijo, igual que el resto de la pregunta (`CA024`).
+  Lo asegura un trigger en `storage.objects` (#105), porque Storage termina las
+  subidas sin pasar por las políticas; también frena a `service_role`.
   Al borrar una pregunta, su archivo queda huérfano: solo el administrador lo ve
   y lo borra.
 - La tabla de términos (#62) debe ligar sus filas a las rutas de `terminos`.

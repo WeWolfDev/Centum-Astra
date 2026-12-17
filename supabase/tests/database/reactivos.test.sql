@@ -6,7 +6,7 @@ set local search_path = public, extensions;
 -- revisar la política de borrado.
 set local storage.allow_delete_query = 'true';
 
-select plan(23);
+select plan(29);
 
 -- Mismo helper que storage.test.sql: sube o reemplaza como la API.
 create function pg_temp.subir(bucket text, ruta text, mime text, tamano bigint)
@@ -226,6 +226,43 @@ select isnt_empty(
   'el administrador borra un reactivo huérfano'
 );
 reset role;
+
+-- ── Sin políticas (#105) ─────────────────────────────────────────────────────
+-- Storage termina las subidas como superusuario: el trigger debe frenarlas sin
+-- ayuda de la RLS. La concurrencia se prueba en
+-- scripts/probar-concurrencia-reactivos.sh.
+select throws_ok(
+  $$ update storage.objects set version = 'otra'
+     where bucket_id = 'reactivos' and name = 'a7600000-0000-0000-0000-000000000021/audio.mp3' $$,
+  '42501', 'Esta evaluación ya tiene intentos; sus archivos no se pueden cambiar.',
+  'con intentos, ni sin políticas se reemplaza el audio'
+);
+select throws_ok(
+  $$ delete from storage.objects
+     where bucket_id = 'reactivos' and name = 'a7600000-0000-0000-0000-000000000021/audio.mp3' $$,
+  '42501', 'Esta evaluación ya tiene intentos; sus archivos no se pueden cambiar.',
+  'con intentos, ni sin políticas se borra el audio'
+);
+select throws_ok(
+  $$ select pg_temp.subir('reactivos', 'a7600000-0000-0000-0000-000000000021/otro.mp3', 'audio/mpeg', 1) $$,
+  '42501', 'Esta evaluación ya tiene intentos; sus archivos no se pueden cambiar.',
+  'con intentos, ni sin políticas se agrega un archivo'
+);
+select throws_ok(
+  $$ update storage.objects set name = 'a7600000-0000-0000-0000-000000000012/audio.mp3'
+     where bucket_id = 'reactivos' and name = 'a7600000-0000-0000-0000-000000000021/audio.mp3' $$,
+  '42501', 'Esta evaluación ya tiene intentos; sus archivos no se pueden cambiar.',
+  'con intentos, el audio no se mueve a otra pregunta'
+);
+select lives_ok(
+  $$ update storage.objects set version = 'otra'
+     where bucket_id = 'reactivos' and name = 'a7600000-0000-0000-0000-000000000011/figura.png' $$,
+  'sin intentos, la subida termina'
+);
+select lives_ok(
+  $$ select pg_temp.subir('materiales', 'a7600000-0000-0000-0000-000000000021/guia.pdf', 'application/pdf', 1) $$,
+  'otro bucket no se revisa aunque la ruta coincida'
+);
 
 select * from finish();
 rollback;
