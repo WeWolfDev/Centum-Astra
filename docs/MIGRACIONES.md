@@ -74,7 +74,7 @@ configuración del ambiente**.
     con acceso al proyecto;
   - secreto `SUPABASE_DB_PASSWORD`: contraseña de la base de `centum-astra-staging`;
   - variable `SUPABASE_PROJECT_REF`: identificador del proyecto de staging.
-- [ ] **Ambiente `production`:** igual que staging, con los datos de
-  `centum-astra-prod` (se crea en #92), y además *Required reviewers*.
+- [x] **Ambiente `production`:** igual que staging, con los datos de
+  `centum-astra-prod`, y además *Required reviewers*.
 - [ ] **Revisores de producción:** pendiente de definir. Propuesta: los 3
   clientes y el líder técnico, según la decisión de accesos del cliente.

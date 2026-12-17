@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  // Sitio de producción (centumastra.com): solo archivos estáticos, sin código de Worker.
+  // Variables, dominio y comandos de compilación: docs/AMBIENTES.md.
+  "name": "centum-astra",
+  "compatibility_date": "2026-12-10",
+  // Las vistas previas compilarían con las claves de producción: se hacen en Netlify.
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    // Las rutas de React Router (/login, /admin) responden con index.html.
+    "not_found_handling": "single-page-application"
+  }
+}
