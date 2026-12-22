@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Orbitron:wght@400;500;600;700;900&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=EB+Garamond:wght@500&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -7,72 +7,77 @@
 @layer base {
   /* ── Tokens de color ───────────────────────────────
      Canales RGB para que Tailwind pueda aplicar opacidad (text-white/70).
-     El modo oscuro es el original; el claro se activa con data-theme="light"
-     en <html> (ver ThemeContext). "ink" es el color de texto: Tailwind mapea
-     `white` a este token. */
+     El dorado y el navy salen del logo. Marfil es el modo principal y navy el
+     segundo; data-theme en <html> elige (ver ThemeContext). "ink" es el color
+     de texto: Tailwind mapea `white` a este token.
+     .bloque es azul medio en claro y tarjeta navy en oscuro; .inverso toma
+     siempre los colores del otro modo (DESIGN.md › Bloques de contraste). */
   :root,
-  [data-theme='dark'] {
+  [data-theme='dark'],
+  [data-theme='light'] .bloque,
+  [data-theme='light'] .inverso {
     color-scheme: dark;
-    --c-void: 3 10 26;
-    --c-deep: 6 15 40;
-    --c-navy: 12 29 69;
-    --c-mid: 22 40 80;
-    --c-light: 30 58 110;
+    --c-void: 12 24 41;
+    --c-deep: 8 17 31;
+    --c-navy: 23 40 64;
+    --c-mid: 32 52 81;
+    --c-light: 44 67 100;
     --c-ink: 255 255 255;
-    --c-gold-dim: 122 92 16;
-    --c-gold-muted: 184 136 15;
-    --c-gold-bright: 245 200 66;
-    --c-gold-glow: 253 230 138;
+    --c-gold-dim: 150 120 52;
+    --c-gold-muted: 160 126 48;
+    --c-gold-bright: 212 178 94;
+    --c-gold-glow: 228 205 145;
     /* Relleno dorado y texto sobre rellenos: iguales en ambos modos */
-    --c-gold-fill: 245 200 66;
-    --c-on-gold: 3 10 26;
-    --c-on-peligro: 3 10 26;
-    --c-peligro: 248 113 113;
+    --c-gold-fill: 201 164 76;
+    --c-on-gold: 12 24 41;
+    --c-on-peligro: 12 24 41;
+    --c-marca: 201 164 76;
+    --c-peligro: 248 135 135;
     --c-exito: 52 211 153;
     --c-advertencia: 251 191 36;
     --c-info: 147 197 253;
-    --c-violeta: 192 132 252;
+    --c-violeta: 200 150 252;
     --c-materia-turquesa: 94 234 212;
     --c-materia-morado: 216 180 254;
     --c-materia-verde: 110 231 183;
     --c-materia-cian: 103 232 249;
-    --c-clinico: 29 233 182;
+    --c-clinico: 94 234 212;
     --c-clinico-tinta: 224 250 246;
-    --c-clinico-fondo: 4 30 27;
-    --c-halo: 12 29 69;
-    --halo-alpha: 1;
-    --shadow-alpha: 0.38;
-    --superficie: rgb(255 255 255 / 0.05);
-    --borde-superficie: rgb(255 255 255 / 0.10);
+    --c-clinico-fondo: 14 46 52;
+    --shadow-alpha: 0.24;
+    --superficie: rgb(var(--c-navy));
+    --borde-superficie: rgb(255 255 255 / 0.12);
     --sombra-superficie: none;
     /* Multiplica la opacidad de los bordes inline (ver .border-* abajo) */
-    --borde-k: 1;
+    --borde-k: 1.4;
     /* Contorno que solo existe en claro (en oscuro la separación la da el fondo) */
     --contorno: transparent;
   }
 
-  /* Blanco cálido, azul y dorado. Contraste verificado contra WCAG 2.1 AA (#58):
-     tinta 15.5:1, acento azul 6.3:1, estados ≥ 5:1. */
-  :root[data-theme='light'] {
+  /* Marfil, navy y dorado del logo. Contraste verificado contra WCAG 2.1 AA en
+     src/lib/contraste.test.js. */
+  [data-theme='light'],
+  [data-theme='dark'] .inverso {
     color-scheme: light;
     --c-void: 250 248 243;
-    --c-deep: 244 241 232;
+    --c-deep: 243 239 229;
     --c-navy: 255 255 255;
     --c-mid: 240 236 224;
     --c-light: 230 223 204;
-    --c-ink: 12 29 69;
+    --c-ink: 12 24 41;
     /* En claro el acento de texto es azul: un dorado legible sobre blanco
        se ve café. El dorado queda como relleno (gold-fill). */
-    --c-gold-dim: 30 64 175;
-    --c-gold-bright: 29 78 216;
-    --c-gold-glow: 30 64 175;
+    --c-gold-dim: 28 58 106;
+    --c-gold-bright: 35 74 134;
+    --c-gold-glow: 28 58 106;
     --c-on-peligro: 255 255 255;
+    --c-marca: 12 24 41;
     --c-peligro: 185 28 28;
     /* Estados y materias: ≥ 4.5:1 también como texto de una Pastilla (fondo
        del mismo color al 10 %) sobre marfil y beige (contraste.test.js). */
     --c-exito: 6 95 70;
     --c-advertencia: 146 64 14;
-    --c-info: 29 78 216;
+    --c-info: 35 74 134;
     --c-violeta: 126 34 206;
     --c-materia-turquesa: 17 94 89;
     --c-materia-morado: 126 34 206;
@@ -81,21 +86,36 @@
     --c-clinico: 17 94 89;
     --c-clinico-tinta: 4 47 46;
     --c-clinico-fondo: 240 253 250;
-    --c-halo: 245 200 66;
-    --halo-alpha: 0.14;
     --shadow-alpha: 0.08;
     --superficie: #ffffff;
-    --borde-superficie: rgb(12 29 69 / 0.22);
+    --borde-superficie: rgb(12 24 41 / 0.18);
     --borde-k: 2.4;
-    --contorno: rgb(12 29 69 / 0.22);
-    --sombra-superficie: 0 1px 2px rgb(12 29 69 / 0.06), 0 4px 16px rgb(12 29 69 / 0.06);
+    --contorno: rgb(12 24 41 / 0.18);
+    --sombra-superficie: none;
   }
 
-  /* Ámbito oscuro dentro del modo claro: el bloque navy de firma (DESIGN.md)
-     conserva sus colores. Se marca con data-theme="dark" en el elemento. */
-  [data-theme='dark'] {
-    color: rgb(var(--c-ink) / 0.8);
+  /* Sobre marfil, .inverso usa el navy del logo y no el de las tarjetas oscuras. */
+  [data-theme='light'] .inverso {
+    --c-navy: 12 24 41;
   }
+
+  /* Azul medio: el navy pesaba demasiado en pantallas de uso diario. Los tonos
+     se aclaran para llegar a 4.5:1 sobre este fondo (contraste.test.js). */
+  [data-theme='light'] .bloque {
+    --c-navy: 47 79 124;
+    --c-gold-bright: 236 208 138;
+    --c-exito: 125 236 192;
+    --c-peligro: 254 200 200;
+    --c-advertencia: 253 214 120;
+    --c-info: 191 219 254;
+  }
+
+  .bloque,
+  .inverso {
+    background: rgb(var(--c-navy));
+    color: rgb(var(--c-ink) / 0.85);
+  }
+  [data-theme='dark'] .inverso { background: rgb(var(--c-void)); }
 
   *, *::before, *::after {
     box-sizing: border-box;
@@ -108,29 +128,12 @@
   }
 
   body {
-    background:
-      radial-gradient(ellipse 80% 60% at 50% 0%, rgb(var(--c-halo) / var(--halo-alpha)) 0%, transparent 60%),
-      rgb(var(--c-void));
-    background-attachment: fixed;
+    background: rgb(var(--c-void));
     color: rgb(var(--c-ink) / 0.8);
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 16px;
     line-height: 1.65;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
-  }
-
-  /* Subtle film-grain overlay — removes the "too clean / AI-generated" flatness.
-     The SVG feTurbulence is rasterised once by the browser and tiled as a CSS
-     background, so it costs no per-frame GPU work. */
-  body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 9999;
-    opacity: 0.028;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)'/%3E%3C/svg%3E");
-    background-size: 220px 220px;
   }
 
   #root {
@@ -145,59 +148,6 @@
 }
 
 @layer components {
-
-  /* ── Glass surfaces ─────────────────────────────── */
-  .glass {
-    background: rgb(var(--c-ink) / 0.04);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgb(var(--c-ink) / 0.08);
-    box-shadow: 0 2px 20px rgb(0 0 0 / var(--shadow-alpha)), inset 0 1px 0 rgb(var(--c-ink) / 0.04);
-    border-radius: 16px;
-    transition: box-shadow 0.25s ease, border-color 0.25s ease;
-  }
-
-  @media (hover: hover) {
-  .glass:hover {
-    box-shadow: 0 8px 32px rgb(0 0 0 / calc(var(--shadow-alpha) * 1.3)), inset 0 1px 0 rgb(var(--c-ink) / 0.06);
-    border-color: rgb(var(--c-ink) / 0.13);
-  }
-  }
-
-  .glass-gold {
-    background: rgb(var(--c-gold-bright) / 0.035);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgb(var(--c-gold-bright) / 0.14);
-    box-shadow: 0 2px 20px rgb(0 0 0 / var(--shadow-alpha)), 0 0 28px rgb(var(--c-gold-bright) / 0.05), inset 0 1px 0 rgb(var(--c-gold-bright) / 0.06);
-    border-radius: 16px;
-    transition: box-shadow 0.25s ease, border-color 0.25s ease;
-  }
-
-  @media (hover: hover) {
-  .glass-gold:hover {
-    box-shadow: 0 8px 32px rgb(0 0 0 / calc(var(--shadow-alpha) * 1.3)), 0 0 28px rgb(var(--c-gold-bright) / 0.1), inset 0 1px 0 rgb(var(--c-gold-bright) / 0.08);
-    border-color: rgb(var(--c-gold-bright) / 0.24);
-  }
-  }
-
-  /* Medical variant */
-  .glass-clinical {
-    background: rgba(29,233,182,0.03);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(29,233,182,0.12);
-    box-shadow: 0 2px 20px rgb(0 0 0 / var(--shadow-alpha)), 0 0 24px rgba(29,233,182,0.04), inset 0 1px 0 rgba(29,233,182,0.05);
-    border-radius: 16px;
-    transition: box-shadow 0.25s ease, border-color 0.25s ease;
-  }
-
-  @media (hover: hover) {
-  .glass-clinical:hover {
-    box-shadow: 0 8px 32px rgb(0 0 0 / calc(var(--shadow-alpha) * 1.3)), 0 0 28px rgba(29,233,182,0.09), inset 0 1px 0 rgba(29,233,182,0.07);
-    border-color: rgba(29,233,182,0.22);
-  }
-  }
 
   /* ── Tarjeta del tema (DESIGN.md › Tarjetas) ──────── */
   .tarjeta {
@@ -225,12 +175,6 @@
   :root[data-theme='light'] .border-white\/20,
   :root[data-theme='light'] .border-white\/25 {
     border-color: rgb(var(--c-ink) / 0.35);
-  }
-
-  /* Bloque de firma: navy en oscuro; tarjeta blanca con borde en claro */
-  :root[data-theme='light'] .bloque {
-    border: 1px solid var(--borde-superficie);
-    box-shadow: var(--sombra-superficie);
   }
 
   /* Tarjeta de materia con foto: en claro, foto limpia y etiqueta en franja blanca */
@@ -295,13 +239,11 @@
     border: none;
     border-radius: 10px;
     cursor: pointer;
-    transition: background 0.15s ease, box-shadow 0.15s ease;
-    box-shadow: 0 2px 8px rgb(0 0 0 / var(--shadow-alpha));
+    transition: background 0.15s ease;
   }
   @media (hover: hover) {
     .btn-gold-flat:hover:not(:disabled) {
       background: rgb(var(--c-gold-fill) / 0.85);
-      box-shadow: 0 4px 14px rgb(0 0 0 / var(--shadow-alpha));
     }
   }
   .btn-gold-flat:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -340,35 +282,18 @@
     gap: 8px;
     padding: 10px 22px;
     font-size: 14px;
-    font-weight: 600;
-    color: #030a1a;
-    background: linear-gradient(135deg, #b8880f 0%, #f5c842 45%, #e8b730 100%);
+    font-weight: 700;
+    color: rgb(var(--c-on-gold));
+    background: rgb(var(--c-gold-fill));
     border-radius: 10px;
     border: none;
     cursor: pointer;
-    transition: box-shadow 0.16s cubic-bezier(0.23,1,0.32,1), transform 0.16s cubic-bezier(0.23,1,0.32,1);
-    box-shadow: 0 0 20px rgb(var(--c-gold-bright) / 0.2), 0 2px 8px rgb(0 0 0 / var(--shadow-alpha));
-    position: relative;
-    overflow: hidden;
+    transition: background 0.15s ease;
   }
-
-  .btn-gold::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, rgb(var(--c-ink) / 0.15) 0%, transparent 60%);
-    opacity: 0;
-    transition: opacity 0.18s ease;
-  }
-
   @media (hover: hover) {
-  .btn-gold:hover::before { opacity: 1; }
-  .btn-gold:hover {
-    box-shadow: 0 0 32px rgb(var(--c-gold-bright) / 0.35), 0 4px 12px rgb(0 0 0 / var(--shadow-alpha));
-    transform: translateY(-1px);
+    .btn-gold:hover:not(:disabled) { background: rgb(var(--c-gold-fill) / 0.85); }
   }
-  }
-  .btn-gold:active { transform: translateY(0); }
+  .btn-gold:disabled { opacity: 0.6; cursor: not-allowed; }
 
   .btn-ghost {
     display: inline-flex;
@@ -392,79 +317,6 @@
     background: rgb(var(--c-ink) / 0.08);
     border-color: rgb(var(--c-ink) / 0.18);
   }
-  }
-
-  .btn-clinical {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 10px 22px;
-    font-size: 14px;
-    font-weight: 600;
-    color: #030a1a;
-    background: linear-gradient(135deg, #0d9488 0%, #1de9b6 100%);
-    border-radius: 10px;
-    border: none;
-    cursor: pointer;
-    transition: box-shadow 0.16s cubic-bezier(0.23,1,0.32,1), transform 0.16s cubic-bezier(0.23,1,0.32,1);
-    box-shadow: 0 0 20px rgba(29,233,182,0.2);
-  }
-
-  @media (hover: hover) {
-  .btn-clinical:hover {
-    box-shadow: 0 0 32px rgba(29,233,182,0.35);
-    transform: translateY(-1px);
-  }
-  }
-
-  /* ── Inputs ─────────────────────────────────────── */
-  .field {
-    position: relative;
-    width: 100%;
-  }
-
-  .field input {
-    width: 100%;
-    background: rgb(var(--c-navy) / 0.5);
-    border: 1px solid rgb(var(--c-ink) / 0.08);
-    border-radius: 10px;
-    padding: 12px 16px;
-    color: rgb(var(--c-ink) / 0.9);
-    font-size: 14px;
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    outline: none;
-    transition: border-color 0.2s ease, background 0.2s ease;
-  }
-
-  .field input::placeholder { color: rgb(var(--c-ink) / 0.6); }
-
-  .field input:focus {
-    background: rgb(var(--c-mid) / 0.6);
-    border-color: rgb(var(--c-gold-bright) / 0.4);
-  }
-
-  .field-bar {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    height: 2px;
-    width: 0;
-    background: linear-gradient(90deg, #b8880f, #f5c842);
-    border-radius: 0 0 0 10px;
-    transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    pointer-events: none;
-  }
-
-  .field input:focus ~ .field-bar { width: 100%; }
-
-  .field-label {
-    display: block;
-    font-size: 12px;
-    font-weight: 500;
-    color: rgb(var(--c-ink) / 0.6);
-    margin-bottom: 6px;
-    letter-spacing: 0.01em;
   }
 
   /* ── Navigation ─────────────────────────────────── */
@@ -510,19 +362,13 @@
     top: 22%;
     height: 56%;
     width: 2px;
-    background: linear-gradient(180deg, #b8880f, #f5c842);
+    background: rgb(var(--c-gold-fill));
     border-radius: 0 2px 2px 0;
-    opacity: 0.85;
   }
 
   /* Pestaña activa: subrayado además del color (#37). */
   .pestana-activa {
     box-shadow: inset 0 -2px 0 0 rgb(var(--c-gold-bright));
-  }
-
-  /* ── Progress ring glow ─────────────────────────── */
-  .ring-hero {
-    filter: drop-shadow(0 0 8px rgb(var(--c-gold-bright) / 0.35));
   }
 
   /* ── Badge ──────────────────────────────────────── */
@@ -549,52 +395,6 @@
 @layer utilities {
   .text-gold { color: rgb(var(--c-gold-bright)); }
   .text-gold-dim { color: rgb(var(--c-gold-dim)); }
-
-  .text-display {
-    font-family: 'Bricolage Grotesque', sans-serif;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-  }
-
-  .text-gradient-gold {
-    background: linear-gradient(135deg, #f5c842 0%, #fde68a 50%, #f5c842 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .text-gradient-teal {
-    background: linear-gradient(135deg, #1de9b6 0%, #b2f5e8 50%, #1de9b6 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .bg-clinical-void { background-color: #020e0c; }
-  .bg-clinical-deep { background-color: #041e1b; }
-}
-
-/* ── Keyframes ───────────────────────────────────────── */
-@keyframes fill-slide {
-  from { transform: translateX(-100%); }
-  to   { transform: translateX(0); }
-}
-
-/* ── Raw Form: Animated gradient blobs ───────────────── */
-.blob {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-  filter: blur(140px);
-}
-.blob-gold {
-  background: rgb(var(--c-gold-bright) / 0.09);
-}
-.blob-navy {
-  background: rgb(var(--c-mid) / 0.85);
-}
-.blob-teal {
-  background: rgba(29, 233, 182, 0.055);
 }
 
 /* ── Raw Form: Brutalist section divider ─────────────── */
@@ -621,25 +421,6 @@
   flex: 1;
   height: 1px;
   background: linear-gradient(to right, rgb(var(--c-ink) / 0.06), transparent);
-}
-
-/* ── Stat number display ──────────────────────────────── */
-.stat-display {
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-size: 34px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: rgb(var(--c-ink));
-}
-.stat-label {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  color: rgb(var(--c-ink) / 0.6);
-  text-transform: uppercase;
-  margin-top: 4px;
 }
 
 /* ── Reduced motion ──────────────────────────────────── */
@@ -690,10 +471,4 @@
 @media (max-width: 900px) {
   .quiz-layout { grid-template-columns: 1fr; }
   .quiz-panel { position: static; order: -1; }
-}
-
-/* Tarjeta de área de la landing: vertical en escritorio, apaisada en celular */
-.tarjeta-giratoria { aspect-ratio: 3 / 4; }
-@media (max-width: 640px) {
-  .tarjeta-giratoria { aspect-ratio: 16 / 10; }
 }

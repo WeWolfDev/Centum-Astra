@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowUp, ArrowRight, ArrowDown, Flag, Play } from 'lucide-react';
+import { ArrowRight, Flag, Play } from 'lucide-react';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -74,7 +74,7 @@ function InicioEjemplo({ setActiveSection }) {
 
   return (
     <div
-      className="scrollbar-hide bg-fondo-app"
+      className="scrollbar-hide bg-space-void"
       style={{
         padding: 'clamp(20px, 4vw, 40px) clamp(16px, 4vw, 48px)',
         display: 'flex',
@@ -124,8 +124,6 @@ function InicioEjemplo({ setActiveSection }) {
         historial={historial}
         primero={primero}
         ultimo={ultimo}
-        delta={delta}
-        subio={subio}
         metaCeneval={metaCeneval}
         metaVisible={metaVisible}
         onIniciar={() => setActiveSection('exam')}
@@ -275,23 +273,6 @@ function PuntajeHero({
           <span style={{ color: 'rgb(var(--c-ink) / 0.9)' }}>
             <strong style={{ fontWeight: 600, color: 'rgb(var(--c-ink))' }}>{aciertos}</strong> / {mockSimuladorPreguntas} aciertos
           </span>
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              fontWeight: 600,
-              // HANDOFF: baja de puntaje en gris, no en rojo.
-              color: subio ? 'rgb(var(--c-gold-bright))' : 'rgb(var(--c-ink) / 0.8)',
-            }}
-          >
-            {subio ? (
-              <ArrowUp size={14} strokeWidth={2.6} aria-hidden="true" />
-            ) : (
-              <ArrowDown size={14} strokeWidth={2.6} aria-hidden="true" />
-            )}
-            {absDelta} puntos
-          </span>
         </div>
       </div>
 
@@ -310,13 +291,14 @@ function PuntajeHero({
           metaVisible={metaVisible}
         />
         <div style={{ marginTop: 8, fontSize: 16, color: 'rgb(var(--c-ink) / 0.9)' }}>
-          Has subido{' '}
+          {subio ? 'Has subido' : 'Has bajado'}{' '}
           <strong
             style={{
               fontFamily: '"Bricolage Grotesque", sans-serif',
               fontWeight: 700,
               fontSize: 28,
               letterSpacing: '-0.02em',
+              // HANDOFF: baja de puntaje en gris, no en rojo.
               color: subio ? 'rgb(var(--c-gold-bright))' : 'rgb(var(--c-ink) / 0.8)',
             }}
           >
@@ -502,14 +484,10 @@ function EvolucionBlock({
   historial,
   primero,
   ultimo,
-  delta,
-  subio,
   metaCeneval,
   metaVisible,
   onIniciar,
 }) {
-  const absDelta = Math.abs(delta);
-
   return (
     <section
       aria-label="Evolución del simulador EXANI-II"
@@ -605,7 +583,7 @@ function EvolucionBlock({
             <div style={{ fontSize: 14, color: 'rgb(var(--c-ink) / 0.8)' }}>completos</div>
           </div>
 
-          <div style={{ flex: '1 1 260px', minWidth: 0, height: 140 }}>
+          <div style={{ flex: '1 1 260px', minWidth: 0, height: 200 }}>
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
                 data={historial}
@@ -626,7 +604,7 @@ function EvolucionBlock({
                 />
                 <YAxis
                   domain={[ESCALA_PUNTAJE.min, ESCALA_PUNTAJE.max]}
-                  tick={{ fill: 'rgb(var(--c-ink) / 0.6)', fontSize: 11 }}
+                  tick={{ fill: 'rgb(var(--c-ink) / 0.75)', fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
                   width={44}
@@ -649,7 +627,7 @@ function EvolucionBlock({
                     strokeDasharray="5 4"
                     label={{
                       value: `Meta ${metaCeneval}`,
-                      position: 'insideTopRight',
+                      position: 'insideTopLeft',
                       fill: 'rgb(var(--c-info))',
                       fontSize: 12,
                       fontWeight: 600,
@@ -686,23 +664,6 @@ function EvolucionBlock({
           <ArrowRight size={18} strokeWidth={2} aria-hidden="true" />
           <span>
             Último <strong style={{ fontWeight: 700, color: 'rgb(var(--c-ink))' }}>{ultimo.toLocaleString('es-MX')}</strong>
-          </span>
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              marginLeft: 'auto',
-              fontWeight: 600,
-              color: subio ? 'rgb(var(--c-gold-bright))' : 'rgb(var(--c-ink) / 0.8)',
-            }}
-          >
-            {subio ? (
-              <ArrowUp size={14} strokeWidth={2.6} aria-hidden="true" />
-            ) : (
-              <ArrowDown size={14} strokeWidth={2.6} aria-hidden="true" />
-            )}
-            {absDelta} puntos
           </span>
         </div>
 

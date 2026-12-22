@@ -41,7 +41,7 @@ export default function InicioAlumno({ setActiveSection }) {
   const nombreCorto = user?.name?.split(' ')[0] ?? 'Alumno';
 
   return (
-    <div className="scrollbar-hide bg-fondo-app p-4 md:p-10 flex flex-col gap-9 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 4rem)' }}>
+    <div className="scrollbar-hide bg-space-void p-4 md:p-10 flex flex-col gap-9 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 4rem)' }}>
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="m-0 font-display font-bold text-3xl md:text-4xl tracking-tight text-white">Hola, {nombreCorto}</h1>
         <Boton variant="secundario" onClick={() => setActiveSection('modules')}>Ir a mis módulos</Boton>

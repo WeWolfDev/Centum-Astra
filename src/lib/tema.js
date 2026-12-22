@@ -1,10 +1,8 @@
 // Preferencia de modo claro u oscuro (#58). El valor vive en data-theme de <html>
-// y src/index.css define los colores de cada modo.
+// y src/index.css define los colores de cada modo. El claro (marfil) es el
+// principal: el oscuro solo se usa si la persona lo elige.
 
 export const TEMA_STORAGE_KEY = 'centum-astra:tema';
-
-// El modo claro está disponible salvo que se apague con VITE_LIGHT_MODE=false.
-export const modoClaroHabilitado = import.meta.env.VITE_LIGHT_MODE !== 'false';
 
 /** @returns {'light' | 'dark' | null} */
 function leerGuardado() {
@@ -12,22 +10,17 @@ function leerGuardado() {
     const guardado = localStorage.getItem(TEMA_STORAGE_KEY);
     return guardado === 'light' || guardado === 'dark' ? guardado : null;
   } catch {
-    // Sin acceso al almacenamiento (modo privado o bloqueado): se usa el del sistema.
+    // Sin acceso al almacenamiento (modo privado o bloqueado): se usa el claro.
     return null;
   }
 }
 
 /**
- * Tema guardado por el usuario; si no eligió uno, el del sistema.
- * Con el flag apagado siempre es oscuro.
- * @param {boolean} [habilitado]
+ * Tema guardado por el usuario; si no eligió uno, el claro.
  * @returns {'light' | 'dark'}
  */
-export function temaInicial(habilitado = modoClaroHabilitado) {
-  if (!habilitado) return 'dark';
-  const guardado = leerGuardado();
-  if (guardado) return guardado;
-  return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+export function temaInicial() {
+  return leerGuardado() ?? 'light';
 }
 
 /** @param {'light' | 'dark'} tema */

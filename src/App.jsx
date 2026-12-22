@@ -112,9 +112,7 @@ function AppContent() {
             onClick={() => setSidebarOpen(false)}
             style={{
               position: 'fixed', inset: 0, zIndex: 45,
-              background: 'rgba(0,0,0,0.65)',
-              backdropFilter: 'blur(4px)',
-              WebkitBackdropFilter: 'blur(4px)',
+              background: 'rgb(12 24 41 / 0.6)',
             }}
           />
         )}

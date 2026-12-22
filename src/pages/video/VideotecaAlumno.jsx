@@ -165,7 +165,7 @@ export default function VideotecaAlumno() {
 
   return (
     <div
-      className="scrollbar-hide bg-fondo-app flex flex-col gap-7 overflow-y-auto"
+      className="scrollbar-hide bg-space-void flex flex-col gap-7 overflow-y-auto"
       style={{ maxHeight: 'calc(100vh - 4rem)', padding: 'clamp(20px, 4vw, 40px) clamp(16px, 4vw, 48px)' }}
     >
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">

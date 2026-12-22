@@ -220,7 +220,7 @@ function MaestroQuizzesDemo({ conSimuladores }) {
 
   return (
     <div
-      className="scrollbar-hide bg-fondo-app"
+      className="scrollbar-hide bg-space-void"
       style={{
         padding: 'clamp(20px, 4vw, 40px) clamp(16px, 4vw, 48px)',
         display: 'flex',

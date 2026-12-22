@@ -11,10 +11,10 @@ import { Eye, EyeOff } from 'lucide-react';
 // - Placeholder tokenizado con contraste suficiente sobre fondos oscuros.
 
 const BASE_INPUT =
-  'w-full rounded-[10px] bg-space-navy/50 border border-white/10 ' +
+  'w-full rounded-[10px] bg-space-navy border border-white/50 ' +
   'px-4 py-3 text-sm text-white font-body outline-none transition-colors ' +
   'placeholder:text-white/60 ' +
-  'focus:bg-space-mid/60 focus:border-gold-bright/40';
+  'focus:border-gold-bright';
 
 const BASE_INPUT_INVALID =
   'border-peligro/50 focus:border-peligro/70';
@@ -90,7 +90,7 @@ export default function Input({
           aria-hidden="true"
           animate={{ width: focused ? '100%' : '0%' }}
           transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-          className="absolute bottom-0 left-0 h-0.5 rounded-bl-[10px] bg-gradient-to-r from-gold-muted to-gold-bright pointer-events-none"
+          className="absolute bottom-0 left-0 h-0.5 rounded-bl-[10px] bg-gold-bright pointer-events-none"
         />
       </div>
       {hasError && (

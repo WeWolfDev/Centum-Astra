@@ -33,7 +33,7 @@ function porArea(notas) {
 export default function CentumNotes() {
   if (!isSupabaseConfigured) {
     return (
-      <div className="bg-fondo-app p-[clamp(20px,4vw,40px)]">
+      <div className="bg-space-void p-[clamp(20px,4vw,40px)]">
         <EstadoVacio
           icono={<NotebookPen size={24} strokeWidth={1.7} />}
           titulo="Centum Notes funciona con tu cuenta de Centum"
@@ -53,7 +53,7 @@ export function NotesConectadas() {
 
   return (
     <div
-      className="scrollbar-hide bg-fondo-app flex flex-col gap-7 overflow-y-auto"
+      className="scrollbar-hide bg-space-void flex flex-col gap-7 overflow-y-auto"
       style={{ padding: 'clamp(20px, 4vw, 40px) clamp(16px, 4vw, 48px)', maxHeight: 'calc(100vh - 4rem)', minHeight: '100%' }}
     >
       <header className="flex flex-col gap-2 max-w-2xl">

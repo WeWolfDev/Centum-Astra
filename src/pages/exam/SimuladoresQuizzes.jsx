@@ -129,7 +129,7 @@ function SimuladoresDemo() {
 
   return (
     <div
-      className="scrollbar-hide bg-fondo-app"
+      className="scrollbar-hide bg-space-void"
       style={{
         padding: 'clamp(20px, 4vw, 40px) clamp(16px, 4vw, 48px)',
         display: 'flex',
@@ -211,6 +211,11 @@ function SimuladoresDemo() {
                     fontSize={isLast ? 15 : 13}
                     fontWeight={isLast ? 700 : 600}
                     fill={isLast ? 'rgb(var(--c-ink))' : 'rgb(var(--c-ink) / 0.9)'}
+                    // Contorno del color del bloque: separa la cifra de la línea de la meta.
+                    stroke="rgb(var(--c-navy))"
+                    strokeWidth="6"
+                    strokeLinejoin="round"
+                    paintOrder="stroke"
                   >
                     {s.puntaje.toLocaleString('es-MX')}
                   </text>
@@ -291,7 +296,7 @@ function SimuladoresDemo() {
             style={{
               margin: 0,
               fontSize: 12,
-              color: 'rgb(var(--c-ink) / 0.6)',
+              color: 'rgb(var(--c-ink) / 0.75)',
             }}
           >
             {NOTA_ESTIMACION} Puntaje en escala {ESCALA_PUNTAJE.min}–{ESCALA_PUNTAJE.max}.
@@ -347,7 +352,7 @@ function SimuladoresDemo() {
                     >
                       {s.n}
                     </span>
-                    <span style={{ flex: '1 1 auto', minWidth: 0, fontSize: 14, color: 'rgb(var(--c-ink) / 0.8)' }}>
+                    <span style={{ flex: '1 1 auto', minWidth: 0, whiteSpace: 'nowrap', fontSize: 14, color: 'rgb(var(--c-ink) / 0.8)' }}>
                       {s.fecha}
                     </span>
                     <span style={{ flex: '0 0 auto', fontSize: 14, whiteSpace: 'nowrap' }}>
@@ -355,7 +360,7 @@ function SimuladoresDemo() {
                     </span>
                     <span
                       style={{
-                        flex: '0 0 64px',
+                        flex: '0 0 52px',
                         textAlign: 'right',
                         fontFamily: '"Bricolage Grotesque", sans-serif',
                         fontWeight: 700,
@@ -366,13 +371,13 @@ function SimuladoresDemo() {
                       {s.puntaje.toLocaleString('es-MX')}
                     </span>
                     {esInicio ? (
-                      <span style={{ flex: '0 0 64px', textAlign: 'right', fontSize: 13, color: 'rgb(var(--c-ink) / 0.8)' }}>
+                      <span style={{ flex: '0 0 52px', textAlign: 'right', fontSize: 13, color: 'rgb(var(--c-ink) / 0.8)' }}>
                         Inicio
                       </span>
                     ) : hasDelta ? (
                       <span
                         style={{
-                          flex: '0 0 64px',
+                          flex: '0 0 52px',
                           display: 'inline-flex',
                           alignItems: 'center',
                           justifyContent: 'flex-end',
@@ -391,7 +396,7 @@ function SimuladoresDemo() {
                         {Math.abs(s.delta)}
                       </span>
                     ) : (
-                      <span style={{ flex: '0 0 64px' }} />
+                      <span style={{ flex: '0 0 52px' }} />
                     )}
                   </a>
                 );
@@ -446,7 +451,7 @@ function SimuladoresDemo() {
                         style={{
                           fontSize: 12,
                           fontWeight: 600,
-                          color: 'rgb(var(--c-ink) / 0.6)',
+                          color: 'rgb(var(--c-ink) / 0.75)',
                           padding: '4px 10px',
                           borderRadius: 999,
                           border: '1px solid rgb(var(--c-ink) / calc(0.15 * var(--borde-k)))',

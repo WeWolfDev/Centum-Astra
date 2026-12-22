@@ -157,7 +157,7 @@ export default function EvaluacionesCurso() {
   const titulo = esAdmin ? 'Simuladores y quizzes' : 'Quizzes y cuestionarios';
 
   return (
-    <div className="scrollbar-hide bg-fondo-app p-4 md:p-10 flex flex-col gap-7 overflow-y-auto font-body text-white/80" style={{ maxHeight: 'calc(100vh - 4rem)' }}>
+    <div className="scrollbar-hide bg-space-void p-4 md:p-10 flex flex-col gap-7 overflow-y-auto font-body text-white/80" style={{ maxHeight: 'calc(100vh - 4rem)' }}>
       <header className="flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h1 className="m-0 font-display font-bold text-3xl md:text-4xl tracking-tight text-white">{titulo}</h1>

@@ -466,7 +466,7 @@ export default function MaterialCurso() {
   const curso = cursos?.find(c => c.id === cursoId) ?? cursos?.[0];
 
   return (
-    <div className="scrollbar-hide bg-fondo-app p-4 md:p-10 flex flex-col gap-7 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 4rem)' }}>
+    <div className="scrollbar-hide bg-space-void p-4 md:p-10 flex flex-col gap-7 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 4rem)' }}>
       <header className="flex items-center justify-between gap-4 flex-wrap">
         <h1 className="m-0 font-display font-bold text-3xl md:text-4xl tracking-tight text-white">Material</h1>
         {cursos?.length > 1 && (
