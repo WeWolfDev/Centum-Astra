@@ -23,7 +23,7 @@ const ESTADOS = [
 export default function PagosAdmin() {
   if (!isSupabaseConfigured) {
     return (
-      <div className="bg-fondo-app p-[clamp(20px,4vw,40px)]">
+      <div className="bg-space-void p-[clamp(20px,4vw,40px)]">
         <EstadoVacio
           icono={<CreditCard size={24} strokeWidth={1.7} />}
           titulo="Pagos funciona con la base de Centum"
@@ -39,7 +39,7 @@ export function BandejaPagos() {
   const [estado, setEstado] = useState('pending');
 
   return (
-    <div className="scrollbar-hide bg-fondo-app p-4 md:p-10 flex flex-col gap-6 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 4rem)' }}>
+    <div className="scrollbar-hide bg-space-void p-4 md:p-10 flex flex-col gap-6 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 4rem)' }}>
       <header className="flex flex-col gap-2 max-w-3xl">
         <h2 className="m-0 font-display text-2xl font-bold text-white">Pagos</h2>
         <p className="m-0 text-sm text-white/70 leading-relaxed">

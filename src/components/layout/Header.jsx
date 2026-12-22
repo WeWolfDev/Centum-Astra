@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Menu } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import BotonTema from '../rediseno/BotonTema';
+import Marca from './Marca';
 
 const titlesByRole = {
   student: {
@@ -44,9 +45,7 @@ export default function Header({ activeSection, onMenuToggle, isMobile }) {
         justifyContent: 'space-between',
         padding: '0 20px',
         borderBottom: '1px solid rgb(var(--c-ink) / calc(0.05 * var(--borde-k)))',
-        background: 'rgb(var(--c-void) / 0.72)',
-        backdropFilter: 'blur(18px)',
-        WebkitBackdropFilter: 'blur(18px)',
+        background: 'rgb(var(--c-void))',
         position: 'relative',
         zIndex: 10,
         flexShrink: 0,
@@ -76,17 +75,7 @@ export default function Header({ activeSection, onMenuToggle, isMobile }) {
 
         {isMobile ? (
           /* Mobile: show logo only (sidebar is hidden, brand identity here) */
-          <img
-            src={`${import.meta.env.BASE_URL}logo-astra-sm.png`}
-            srcSet={`${import.meta.env.BASE_URL}logo-astra-sm.png 1x, ${import.meta.env.BASE_URL}logo-astra-sm@2x.png 2x`}
-            width={26}
-            height={26}
-            alt="Centum Astra"
-            style={{
-              width: 26, height: 26, borderRadius: 6, objectFit: 'cover', flexShrink: 0,
-              boxShadow: '0 0 10px rgb(var(--c-gold-bright) / 0.25)',
-            }}
-          />
+          <Marca alto={26} conNombre={false} />
         ) : (
           /* Desktop: section title */
           <span style={{

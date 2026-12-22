@@ -48,7 +48,7 @@ export default function SimuladorBlock({
             <p style={{ margin: '4px 0 0', fontSize: 14, color: 'rgb(var(--c-ink) / 0.8)' }}>{subtitulo}</p>
           )}
           {fecha && (
-            <p style={{ margin: '4px 0 0', fontSize: 13, color: 'rgb(var(--c-ink) / 0.6)' }}>{fecha}</p>
+            <p style={{ margin: '4px 0 0', fontSize: 13, color: 'rgb(var(--c-ink) / 0.75)' }}>{fecha}</p>
           )}
         </div>
 

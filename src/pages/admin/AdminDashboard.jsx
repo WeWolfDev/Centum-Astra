@@ -58,7 +58,7 @@ function Avatar({ nombre, chico }) {
     <div
       className={cn(
         'rounded-full flex-shrink-0 flex items-center justify-center',
-        'bg-gradient-to-br from-space-light to-space-navy border border-white/10',
+        'bg-white/5 border border-white/10',
         'font-bold text-white/70',
         chico ? 'w-8 h-8 text-xs' : 'w-9 h-9 text-xs',
       )}
@@ -225,10 +225,8 @@ function TableCard({ title, controls, children }) {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.2 }}
-      className="group relative overflow-hidden tarjeta rounded-2xl hover:border-gold-bright/30 transition-colors duration-300 p-6 z-10"
+      className="relative overflow-hidden tarjeta rounded-2xl hover:border-gold-bright/30 transition-colors duration-300 p-6 z-10"
     >
-      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none bg-[radial-gradient(ellipse_at_top_left,rgb(var(--c-gold-bright)_/_0.07)_0%,transparent_65%)]" />
-      <div className="absolute top-0 left-4 right-4 h-px opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none bg-gradient-to-r from-transparent via-gold-bright/35 to-transparent" />
       <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
         <div className="section-divider relative flex-1">
           <h3>{title}</h3>
@@ -247,15 +245,6 @@ function PageShell({ children }) {
       className="scrollbar-hide p-4 md:p-8 flex flex-col gap-7 overflow-y-auto relative"
       style={{ maxHeight: 'calc(100vh - 4rem)' }}
     >
-      <div
-        aria-hidden
-        className="fixed inset-0 pointer-events-none bg-dot-grid bg-dot-32 opacity-100"
-        style={{
-          maskImage: 'radial-gradient(ellipse 80% 80% at 50% 0%, black 40%, transparent 100%)',
-          WebkitMaskImage: 'radial-gradient(ellipse 80% 80% at 50% 0%, black 40%, transparent 100%)',
-          zIndex: 0,
-        }}
-      />
       <div className="relative z-10">
         <AvisoDatosEjemplo>
           Las cifras y los alumnos de esta pantalla son de demostración; no son información real.
@@ -289,7 +278,6 @@ function OverviewView({ onNavigate }) {
               tono="dorado"
               cambio={s.change}
               cambioUp={s.changeUp}
-              degradado
             />
           </motion.div>
         ))}

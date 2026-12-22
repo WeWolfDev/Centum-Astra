@@ -550,7 +550,7 @@ export function AdminOverview({ onNavigate }) {
         <>
           <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-4">
             {tarjetas.map(t => (
-              <StatCard key={t.etiqueta} icono={t.icono} cifra={`${t.cifra}`} etiqueta={t.etiqueta} tono="dorado" degradado />
+              <StatCard key={t.etiqueta} icono={t.icono} cifra={`${t.cifra}`} etiqueta={t.etiqueta} tono="dorado" />
             ))}
           </div>
           <Tarjeta

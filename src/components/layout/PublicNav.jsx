@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, ChevronRight, ChevronLeft, X, Clock, CheckCircle, XCircle, Lightbulb } from 'lucide-react';
-import { cn } from '../../lib/utils';
+import BotonTema from '../rediseno/BotonTema';
+import Marca from './Marca';
 import { AREA_POR_ID } from '../../config/areas';
 
 /* ── Mock data ──────────────────────────────────────────── */
@@ -248,10 +249,8 @@ function MiniSimulator({ courseId, onBack }) {
   const urgent     = timeLeft < 60;
 
   const barColor = urgent
-    ? 'linear-gradient(90deg,rgb(var(--c-peligro)),rgb(var(--c-peligro)))'
-    : clinical
-      ? 'linear-gradient(90deg,rgb(var(--c-clinico)),rgb(var(--c-clinico)))'
-      : 'linear-gradient(90deg,rgb(var(--c-gold-muted)),rgb(var(--c-gold-bright)))';
+    ? 'rgb(var(--c-peligro))'
+    : clinical ? 'rgb(var(--c-clinico))' : 'rgb(var(--c-gold-fill))';
 
   function handleAnswer(i) {
     if (isAnswered || done) return;
@@ -280,32 +279,19 @@ function MiniSimulator({ courseId, onBack }) {
         animate={{ opacity: 1, scale: 1 }}
         style={{ padding: '32px 28px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20 }}
       >
-        <div style={{
-          width: 72, height: 72, borderRadius: '50%',
-          background: clinical ? 'rgb(var(--c-clinico) / 0.12)' : 'rgb(var(--c-gold-bright) / 0.12)',
-          border: `2px solid ${clinical ? 'rgb(var(--c-clinico) / 0.35)' : 'rgb(var(--c-gold-bright) / 0.35)'}`,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: 28,
-        }}>
-          {score >= 60 ? '🎉' : '📚'}
-        </div>
-
         <div>
           <motion.p
             initial={{ scale: 0.7, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ delay: 0.15, type: 'spring', stiffness: 160, damping: 14 }}
             style={{
-              fontFamily: 'Orbitron, sans-serif', fontSize: 56, fontWeight: 900, lineHeight: 1,
-              background: clinical
-                ? 'linear-gradient(135deg,rgb(var(--c-clinico)),rgb(var(--c-clinico-tinta)))'
-                : 'linear-gradient(135deg,rgb(var(--c-gold-bright)),rgb(var(--c-gold-glow)))',
-              WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
+              fontFamily: '"Bricolage Grotesque", sans-serif', fontSize: 56, fontWeight: 800, lineHeight: 1,
+              color: clinical ? 'rgb(var(--c-clinico))' : 'rgb(var(--c-gold-bright))',
             }}
           >
             {score}
           </motion.p>
-          <p style={{ color: 'rgb(var(--c-ink) / 0.35)', fontSize: 13 }}>de 100 pts</p>
+          <p style={{ color: 'rgb(var(--c-ink) / 0.68)', fontSize: 13 }}>de 100 pts</p>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 10, width: '100%' }}>
@@ -315,8 +301,8 @@ function MiniSimulator({ courseId, onBack }) {
             { val: questions.length - Object.keys(answers).length, label: 'Omitidas', color: 'rgb(var(--c-gold-bright))' },
           ].map(s => (
             <div key={s.label} style={{ padding: '12px 6px', borderRadius: 10, textAlign: 'center', background: 'rgb(var(--c-ink) / 0.03)', border: '1px solid rgb(var(--c-ink) / calc(0.07 * var(--borde-k)))' }}>
-              <p style={{ fontFamily: 'Orbitron,sans-serif', fontSize: 22, fontWeight: 700, color: s.color, lineHeight: 1, marginBottom: 4 }}>{s.val}</p>
-              <p style={{ fontSize: 10, fontWeight: 600, letterSpacing: '0.06em', color: 'rgb(var(--c-ink) / 0.35)', textTransform: 'uppercase' }}>{s.label}</p>
+              <p style={{ fontFamily: '"Bricolage Grotesque", sans-serif', fontSize: 22, fontWeight: 700, color: s.color, lineHeight: 1, marginBottom: 4 }}>{s.val}</p>
+              <p style={{ fontSize: 10, fontWeight: 600, letterSpacing: '0.06em', color: 'rgb(var(--c-ink) / 0.68)', textTransform: 'uppercase' }}>{s.label}</p>
             </div>
           ))}
         </div>
@@ -325,15 +311,15 @@ function MiniSimulator({ courseId, onBack }) {
           <p style={{ color: clinical ? 'rgb(var(--c-clinico))' : 'rgb(var(--c-gold-bright))', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>
             {score >= 80 ? '¡Excelente nivel!' : score >= 60 ? 'Buen inicio, sigue practicando.' : 'Hay área de mejora. ¡Nosotros te ayudamos!'}
           </p>
-          <p style={{ color: 'rgb(var(--c-ink) / 0.5)', fontSize: 12, lineHeight: 1.6 }}>
-            Con Centum Astra accedes a +500 preguntas por materia, retroalimentación detallada y seguimiento de progreso.
+          <p style={{ color: 'rgb(var(--c-ink) / 0.68)', fontSize: 12, lineHeight: 1.6 }}>
+            Con el curso completo tienes simuladores, clases y quizzes de cada área.
           </p>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%' }}>
           <button
             onClick={() => { setAnswers({}); setCurrent(0); setTimeLeft(TOTAL_TIME); setDone(false); setShowExp(false); }}
-            className={clinical ? 'btn-clinical' : 'btn-gold'}
+            className="btn-gold"
             style={{ width: '100%', justifyContent: 'center' }}
           >
             Repetir muestra
@@ -355,7 +341,7 @@ function MiniSimulator({ courseId, onBack }) {
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 20px 0' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontSize: 11, color: 'rgb(var(--c-ink) / 0.3)' }}>MUESTRA GRATUITA</span>
+            <span style={{ fontSize: 11, color: 'rgb(var(--c-ink) / 0.68)' }}>MUESTRA GRATUITA</span>
             <span style={{ width: 3, height: 3, borderRadius: '50%', background: 'rgb(var(--c-ink) / 0.2)', display: 'inline-block' }} />
             <span style={{ fontSize: 11, color: clinical ? 'rgb(var(--c-clinico))' : 'rgb(var(--c-gold-bright))', fontWeight: 600 }}>{course?.label}</span>
           </div>
@@ -364,8 +350,8 @@ function MiniSimulator({ courseId, onBack }) {
             background: urgent ? 'rgb(var(--c-peligro) / 0.12)' : 'rgb(var(--c-ink) / 0.05)',
             border: `1px solid ${urgent ? 'rgb(var(--c-peligro) / 0.3)' : 'rgb(var(--c-ink) / 0.1)'}`,
           }}>
-            <Clock size={11} style={{ color: urgent ? 'rgb(var(--c-peligro))' : 'rgb(var(--c-ink) / 0.4)' }} />
-            <span style={{ fontFamily: 'Orbitron, sans-serif', fontSize: 14, fontWeight: 700, color: urgent ? 'rgb(var(--c-peligro))' : 'rgb(var(--c-ink))', letterSpacing: '0.05em' }}>
+            <Clock size={11} style={{ color: urgent ? 'rgb(var(--c-peligro))' : 'rgb(var(--c-ink) / 0.68)' }} />
+            <span style={{ fontFamily: '"Bricolage Grotesque", sans-serif', fontVariantNumeric: 'tabular-nums', fontSize: 14, fontWeight: 700, color: urgent ? 'rgb(var(--c-peligro))' : 'rgb(var(--c-ink))', letterSpacing: '0.05em' }}>
               {mins}:{secs}
             </span>
           </div>
@@ -386,11 +372,10 @@ function MiniSimulator({ courseId, onBack }) {
               style={{
                 width: 32, height: 32, borderRadius: 8, fontSize: 12, fontWeight: 600,
                 cursor: 'pointer', border: '1px solid',
-                transition: 'color 0.12s ease, background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease',
+                transition: 'color 0.12s ease, background 0.12s ease, border-color 0.12s ease',
                 background: active ? (clinical ? 'rgb(var(--c-clinico))' : 'rgb(var(--c-gold-fill))') : answered ? 'rgb(var(--c-exito) / 0.12)' : 'rgb(var(--c-ink) / 0.04)',
-                color:      active ? 'rgb(var(--c-on-gold))' : answered ? 'rgb(var(--c-exito))' : 'rgb(var(--c-ink) / 0.4)',
+                color:      active ? (clinical ? 'rgb(var(--c-on-peligro))' : 'rgb(var(--c-on-gold))') : answered ? 'rgb(var(--c-exito))' : 'rgb(var(--c-ink) / 0.68)',
                 borderColor:active ? (clinical ? 'rgb(var(--c-clinico))' : 'rgb(var(--c-gold-bright))') : answered ? 'rgb(var(--c-exito) / 0.3)' : 'rgb(var(--c-ink) / 0.08)',
-                boxShadow:  active ? `0 0 14px ${clinical ? 'rgb(var(--c-clinico) / 0.4)' : 'rgb(var(--c-gold-bright) / 0.35)'}` : 'none',
               }}
             >
               {i + 1}
@@ -410,7 +395,7 @@ function MiniSimulator({ courseId, onBack }) {
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-              <span style={{ color: 'rgb(var(--c-ink) / 0.25)', fontSize: 12 }}>{current + 1} / {questions.length}</span>
+              <span style={{ color: 'rgb(var(--c-ink) / 0.68)', fontSize: 12 }}>{current + 1} / {questions.length}</span>
               <span style={{
                 fontSize: 10.5, fontWeight: 600, borderRadius: 999, padding: '2px 8px',
                 background: clinical ? 'rgb(var(--c-clinico) / 0.1)' : 'rgb(var(--c-info) / 0.1)',
@@ -422,7 +407,7 @@ function MiniSimulator({ courseId, onBack }) {
             </div>
 
             <div
-              className={clinical ? 'glass-clinical' : 'glass'}
+              className="tarjeta rounded-2xl"
               style={{ padding: '18px 20px', marginBottom: 14 }}
             >
               <p style={{ color: clinical ? 'rgb(var(--c-clinico-tinta))' : 'rgb(var(--c-ink))', fontSize: 14.5, lineHeight: 1.75 }}>{q?.question}</p>
@@ -448,7 +433,7 @@ function MiniSimulator({ courseId, onBack }) {
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
-                  className={clinical ? 'glass-clinical' : 'glass-gold'}
+                  className="tarjeta rounded-2xl"
                   style={{ padding: '14px 18px', marginBottom: 14, overflow: 'hidden' }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
@@ -485,7 +470,7 @@ function MiniSimulator({ courseId, onBack }) {
                   <motion.button
                     whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }}
                     onClick={() => { setShowExp(false); setCurrent(c => c + 1); }}
-                    className={clinical ? 'btn-clinical' : 'btn-gold'}
+                    className="btn-gold"
                     style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '9px 16px', fontSize: 13 }}
                   >
                     Siguiente <ChevronRight size={14} />
@@ -494,7 +479,7 @@ function MiniSimulator({ courseId, onBack }) {
                   <motion.button
                     whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }}
                     onClick={() => setDone(true)}
-                    className={clinical ? 'btn-clinical' : 'btn-gold'}
+                    className="btn-gold"
                     style={{ padding: '9px 16px', fontSize: 13 }}
                   >
                     Ver resultado
@@ -529,7 +514,7 @@ function CourseSelector({ onClose }) {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
-        style={{ position: 'fixed', inset: 0, zIndex: 199, background: 'rgb(var(--c-void) / 0.82)' }}
+        style={{ position: 'fixed', inset: 0, zIndex: 199, background: 'rgb(12 24 41 / 0.6)' }}
         onClick={onClose}
       />
 
@@ -555,7 +540,7 @@ function CourseSelector({ onClose }) {
           border: '1px solid rgb(var(--c-ink) / calc(0.08 * var(--borde-k)))',
           borderRadius: 18,
           overflow: 'hidden',
-          boxShadow: '0 24px 64px rgba(0,0,0,0.7)',
+          boxShadow: '0 24px 64px rgb(0 0 0 / var(--shadow-alpha))',
           display: 'flex', flexDirection: 'column',
         }}
       >
@@ -572,7 +557,7 @@ function CourseSelector({ onClose }) {
                 initial={{ opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
                 onClick={() => setSelected(null)}
-                style={{ background: 'none', border: 'none', color: 'rgb(var(--c-ink) / 0.4)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, padding: '4px 0' }}
+                style={{ background: 'none', border: 'none', color: 'rgb(var(--c-ink) / 0.68)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, padding: '4px 0' }}
               >
                 <ChevronLeft size={15} /> Materias
               </motion.button>
@@ -584,7 +569,7 @@ function CourseSelector({ onClose }) {
           </div>
           <button
             onClick={onClose}
-            style={{ width: 32, height: 32, borderRadius: 8, border: '1px solid rgb(var(--c-ink) / calc(0.1 * var(--borde-k)))', background: 'rgb(var(--c-ink) / 0.04)', color: 'rgb(var(--c-ink) / 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', transition: 'color 0.12s ease, background 0.12s ease, border-color 0.12s ease' }}
+            style={{ width: 32, height: 32, borderRadius: 8, border: '1px solid rgb(var(--c-ink) / calc(0.1 * var(--borde-k)))', background: 'rgb(var(--c-ink) / 0.04)', color: 'rgb(var(--c-ink) / 0.68)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', transition: 'color 0.12s ease, background 0.12s ease, border-color 0.12s ease' }}
             onMouseEnter={e => { e.currentTarget.style.color = 'rgb(var(--c-ink))'; e.currentTarget.style.background = 'rgb(var(--c-ink) / 0.08)'; }}
             onMouseLeave={e => { e.currentTarget.style.color = 'rgb(var(--c-ink) / 0.5)'; e.currentTarget.style.background = 'rgb(var(--c-ink) / 0.04)'; }}
           >
@@ -645,9 +630,7 @@ function CourseSelector({ onClose }) {
 
         {/* CTA footer (only on grid) */}
         {!selected && (
-          <div className="flex items-center justify-between gap-3 flex-wrap px-6 py-4 shrink-0
-            border-t border-white/[0.07]
-            bg-[radial-gradient(ellipse_at_left,rgb(var(--c-gold-bright)_/_0.04)_0%,transparent_70%)]">
+          <div className="flex items-center justify-between gap-3 flex-wrap px-6 py-4 shrink-0 border-t border-white/10">
             <div>
               <p className="text-white text-[15px] font-semibold m-0">
                 ¿Quieres todas las áreas?
@@ -671,85 +654,27 @@ function CourseSelector({ onClose }) {
   );
 }
 
-/* ── Course card — Deep Space Premium ──────────────────── */
+/* ── Course card ────────────────────────────────────────── */
 function CourseCard({ course, index, onSelect }) {
-  const isMed = course.clinical;
-
   return (
     <motion.button
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.06, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      whileHover={{ y: -6, scale: 1.02 }}
-      whileTap={{ scale: 0.97 }}
       onClick={onSelect}
-      className={cn(
-        /* base */
-        'group relative flex flex-col items-start gap-3 p-[18px_16px_16px] rounded-2xl cursor-pointer text-left w-full overflow-hidden',
-        /* glassmorphism */
-        'bg-white/5',
-        /* border — Tailwind hover handles color, FM handles transform */
-        'border transition-colors duration-300 ease-out',
-        isMed
-          ? 'border-teal-400/20 hover:border-teal-400/50'
-          : 'border-white/10 hover:border-yellow-500/50',
-      )}
+      className="tarjeta group flex flex-col items-start gap-3 p-4 rounded-2xl cursor-pointer text-left w-full transition-colors hover:border-white/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-bright"
     >
-      {/* ── Radial glow that appears on hover ── */}
-      <div className={cn(
-        'absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none',
-        isMed
-          ? 'bg-[radial-gradient(ellipse_at_top_left,rgb(var(--c-clinico)_/_0.11)_0%,transparent_62%)]'
-          : 'bg-[radial-gradient(ellipse_at_top_left,rgb(var(--c-gold-bright)_/_0.09)_0%,transparent_62%)]',
-      )} />
-
-      {/* ── Top-edge shimmer line ── */}
-      <div className={cn(
-        'absolute top-0 left-5 right-5 h-px opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none',
-        isMed
-          ? 'bg-gradient-to-r from-transparent via-teal-400/55 to-transparent'
-          : 'bg-gradient-to-r from-transparent via-yellow-500/45 to-transparent',
-      )} />
-
-      {/* ── Foto del área ── */}
-      <div className="relative w-full overflow-hidden rounded-xl shrink-0" style={{ aspectRatio: '16 / 9' }}>
+      <span className="relative block w-full overflow-hidden rounded-xl shrink-0" style={{ aspectRatio: '16 / 9' }}>
         <img src={AREA_POR_ID[course.areaId]?.imagen} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
-      </div>
-
-      {/* ── Label + description ── */}
-      <div className="flex-1 space-y-[5px]">
-        <p className={cn(
-          'text-[15px] font-semibold leading-snug tracking-[-0.01em]',
-          isMed ? 'text-teal-50/90' : 'text-white/88',
-        )}>
-          {course.label}
-        </p>
-        <p className={cn(
-          'text-[14px] leading-relaxed',
-          isMed ? 'text-teal-50/75' : 'text-white/70',
-        )}>
-          {course.desc}
-        </p>
-      </div>
-
-      {/* ── Probar ahora CTA ── */}
-      <div className="flex items-center gap-[5px]">
-        <span className={cn(
-          'text-[14px] font-semibold transition-colors duration-200',
-          isMed
-            ? 'text-teal-300 group-hover:text-teal-200'
-            : 'text-yellow-400 group-hover:text-yellow-300',
-        )}>
-          Probar ahora
-        </span>
-        <ChevronRight
-          size={11}
-          className={cn(
-            'transition-all duration-200 group-hover:translate-x-0.5',
-            isMed ? 'text-teal-400/45' : 'text-yellow-500/50',
-          )}
-        />
-      </div>
+      </span>
+      <span className="flex-1 flex flex-col gap-1">
+        <span className="text-[15px] font-semibold leading-snug text-white">{course.label}</span>
+        <span className="text-[14px] leading-relaxed text-white/75">{course.desc}</span>
+      </span>
+      <span className="inline-flex items-center gap-1 text-[14px] font-semibold text-gold-bright">
+        Probar ahora
+        <ChevronRight size={14} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
+      </span>
     </motion.button>
   );
 }
@@ -773,50 +698,29 @@ export default function PublicNav({ onLoginClick }) {
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         style={{
           position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
-          padding: '0 24px',
+          padding: '0 clamp(12px, 4vw, 24px)',
           height: 60,
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          background: scrolled
-            ? 'rgb(var(--c-void) / 0.88)'
-            : 'rgb(var(--c-void) / 0.55)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-          borderBottom: `1px solid ${scrolled ? 'rgb(var(--c-ink) / 0.08)' : 'rgb(var(--c-ink) / 0.05)'}`,
-          transition: 'background 0.3s ease, border-color 0.3s ease',
+          background: 'rgb(var(--c-void))',
+          borderBottom: `1px solid ${scrolled ? 'rgb(var(--c-ink) / 0.18)' : 'transparent'}`,
+          transition: 'border-color 0.3s ease',
         }}
       >
         {/* Logo */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <img
-            src={`${import.meta.env.BASE_URL}logo-astra-sm.png`}
-            srcSet={`${import.meta.env.BASE_URL}logo-astra-sm.png 1x, ${import.meta.env.BASE_URL}logo-astra-sm@2x.png 2x`}
-            width={32}
-            height={32}
-            alt="Centum Astra"
-            style={{
-              width: 32, height: 32, borderRadius: 8,
-              objectFit: 'cover', flexShrink: 0,
-              boxShadow: '0 0 16px rgb(var(--c-gold-bright) / 0.3)',
-            }}
-          />
-          <div>
-            <p style={{ fontFamily: 'Orbitron, sans-serif', fontSize: 12, fontWeight: 700, color: 'rgb(var(--c-ink))', letterSpacing: '0.12em', lineHeight: 1.1 }}>CENTUM</p>
-            <p style={{ fontFamily: 'Orbitron, sans-serif', fontSize: 9, fontWeight: 500, color: 'rgb(var(--c-gold-bright))', letterSpacing: '0.14em', lineHeight: 1.1 }}>ASTRA</p>
-          </div>
-        </div>
+        <Marca alto={34} />
 
         {/* Right side nav actions */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(6px, 2vw, 10px)' }}>
           {/* Cursos — abre el selector directamente */}
           <button
             onClick={() => setSelectorOpen(true)}
             style={{
               display: 'flex', alignItems: 'center', gap: 6,
-              padding: '7px 16px', borderRadius: 8,
+              padding: '7px clamp(10px, 3vw, 16px)', borderRadius: 8,
               background: 'transparent',
               border: '1px solid rgb(var(--c-ink) / calc(0.1 * var(--borde-k)))',
-              color: 'rgb(var(--c-ink) / 0.7)',
-              fontSize: 13.5, fontWeight: 500, cursor: 'pointer',
+              color: 'rgb(var(--c-ink) / 0.85)',
+              minHeight: 36, fontSize: 13.5, fontWeight: 500, cursor: 'pointer',
               transition: 'color 0.15s ease, background 0.15s ease, border-color 0.15s ease',
             }}
             onMouseEnter={e => {
@@ -825,14 +729,16 @@ export default function PublicNav({ onLoginClick }) {
               e.currentTarget.style.borderColor = 'rgb(var(--c-ink) / 0.18)';
             }}
             onMouseLeave={e => {
-              e.currentTarget.style.color = 'rgb(var(--c-ink) / 0.7)';
+              e.currentTarget.style.color = 'rgb(var(--c-ink) / 0.85)';
               e.currentTarget.style.background = 'transparent';
-              e.currentTarget.style.borderColor = 'rgb(var(--c-ink) / 0.1)';
+              e.currentTarget.style.borderColor = 'rgb(var(--c-ink) / calc(0.1 * var(--borde-k)))';
             }}
           >
             Cursos
-            <ChevronDown size={13} style={{ opacity: 0.6 }} />
+            <ChevronDown size={13} aria-hidden="true" className="hidden min-[400px]:block" style={{ opacity: 0.6 }} />
           </button>
+
+          <BotonTema />
 
           {/* Iniciar sesión — only shown when callback is provided */}
           {onLoginClick && (
@@ -840,7 +746,7 @@ export default function PublicNav({ onLoginClick }) {
               onClick={onLoginClick}
               className="btn-gold nav-cta"
               aria-label="Iniciar sesión"
-              style={{ padding: '7px 18px', fontSize: 13.5, borderRadius: 8 }}
+              style={{ padding: '7px clamp(12px, 3.5vw, 18px)', fontSize: 13.5, borderRadius: 8 }}
             >
               {/* En el celular cabe solo la versión corta; el botón sigue visible (A1). */}
               <span className="nav-cta-largo">Iniciar sesión</span>

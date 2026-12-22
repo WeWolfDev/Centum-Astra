@@ -13,7 +13,7 @@ import IntentoEvaluacion from './IntentoEvaluacion';
 import ResultadoIntento from './ResultadoIntento';
 import EstrellasAlumno from '../student/EstrellasAlumno';
 
-const CONTENEDOR = 'scrollbar-hide bg-fondo-app flex flex-col gap-8 font-body text-white/80';
+const CONTENEDOR = 'scrollbar-hide bg-space-void flex flex-col gap-8 font-body text-white/80';
 const ESTILO_CONTENEDOR = {
   padding: 'clamp(20px, 4vw, 40px) clamp(16px, 4vw, 48px)',
   maxHeight: 'calc(100vh - 4rem)',

@@ -11,18 +11,19 @@ import redaccionSrc from '../assets/areas/redaccion.jpg';
 import doctorSrc from '../assets/areas/doctor.jpg';
 import medicineSrc from '../assets/areas/medicine.jpg';
 
+// `transversal` separa lo que viene en todo el examen de lo específico de salud.
 // `clave` reconoce el área en el título de un módulo real de Supabase, cuyo id
 // es un uuid y no coincide con estos ids.
 export const AREAS = [
-  { id: 1, clave: 'matematic', icono: 'math',    imagen: mathSrc,      intensidadTinte: 'media',
+  { id: 1, clave: 'matematic', transversal: true, icono: 'math',    imagen: mathSrc,      intensidadTinte: 'media',
     descripcion: 'Aritmética, álgebra, geometría y probabilidad, con problemas para razonar, no para memorizar.' },
-  { id: 2, clave: 'lector',    icono: 'reading', imagen: spanishSrc,   intensidadTinte: 'media',
+  { id: 2, clave: 'lector', transversal: true,    icono: 'reading', imagen: spanishSrc,   intensidadTinte: 'media',
     descripcion: 'Encontrar la idea principal de un texto, hacer inferencias y reconocer su propósito.' },
-  { id: 3, clave: 'redaccion', icono: 'writing', imagen: redaccionSrc, intensidadTinte: 'media',
+  { id: 3, clave: 'redaccion', transversal: true, icono: 'writing', imagen: redaccionSrc, intensidadTinte: 'media',
     descripcion: 'Ortografía, puntuación, concordancia y orden de las ideas al escribir.' },
-  { id: 4, clave: 'medicina',  icono: 'premed',  imagen: doctorSrc,    intensidadTinte: 'media',
+  { id: 4, clave: 'medicina', transversal: false,  icono: 'premed',  imagen: doctorSrc,    intensidadTinte: 'media',
     descripcion: 'Para quien va a Medicina: biología, química y bases de las ciencias de la salud.' },
-  { id: 5, clave: 'salud',     icono: 'health',  imagen: medicineSrc,  intensidadTinte: 'fuerte',
+  { id: 5, clave: 'salud', transversal: false,     icono: 'health',  imagen: medicineSrc,  intensidadTinte: 'fuerte',
     descripcion: 'Para carreras de la salud: biología y química con preguntas tipo examen.' },
 ];
 

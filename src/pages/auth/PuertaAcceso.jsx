@@ -12,7 +12,7 @@ import EstadoCarga from '../../components/rediseno/EstadoCarga';
 
 function Marco({ Icono, titulo, children }) {
   return (
-    <div className="min-h-screen bg-fondo-app flex items-center justify-center px-4 py-10">
+    <div className="min-h-screen bg-space-void flex items-center justify-center px-4 py-10">
       <section
         aria-labelledby="puerta-titulo"
         className="w-full max-w-xl rounded-2xl p-6 md:p-8 bg-space-void/60 border border-white/10 flex flex-col gap-5"

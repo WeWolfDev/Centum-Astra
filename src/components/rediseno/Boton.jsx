@@ -39,7 +39,7 @@ const VARIANT_CLASSES_MD = {
     'hover:bg-white/5 hover:text-white',
   danger:
     `${BASE_INLINE} text-on-peligro bg-peligro border-none ` +
-    'shadow-[0_2px_8px_rgba(0,0,0,0.3)] hover:bg-peligro/80',
+    'hover:bg-peligro/80',
 };
 
 const VARIANT_CLASSES_SM = {

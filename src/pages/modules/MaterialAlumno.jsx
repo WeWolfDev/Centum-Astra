@@ -185,7 +185,7 @@ export default function MaterialAlumno({ defaultModuleId = null }) {
 
   return (
     <div
-      className="scrollbar-hide bg-fondo-app flex flex-col gap-7 overflow-y-auto"
+      className="scrollbar-hide bg-space-void flex flex-col gap-7 overflow-y-auto"
       style={{ padding: 'clamp(20px, 4vw, 40px) clamp(16px, 4vw, 48px)', maxHeight: 'calc(100vh - 4rem)', minHeight: '100%', color: 'rgb(var(--c-ink) / 0.8)' }}
     >
       <header className="flex items-center justify-between gap-4 flex-wrap">

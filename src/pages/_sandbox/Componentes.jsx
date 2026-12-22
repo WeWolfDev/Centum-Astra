@@ -300,7 +300,6 @@ function Contenido() {
             etiqueta="Total alumnos"
             tono="dorado"
             cambio="+8%"
-            degradado
           />
           <StatCard
             icono={CheckCircle}

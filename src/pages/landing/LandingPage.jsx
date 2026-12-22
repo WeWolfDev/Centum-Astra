@@ -1,13 +1,10 @@
-import { useState, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-  ChevronRight, MapPin, Phone, Mail, User, CheckCircle,
-  BookOpen, MessageCircle,
-} from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, MessageCircle } from 'lucide-react';
 import PublicNav from '../../components/layout/PublicNav';
+import Input from '../../components/rediseno/Input';
 import HeroMedicina from './secciones/HeroMedicina';
-import { SeccionAreas, SeccionPadres, SeccionTestimonios } from './secciones/SeccionesHistoria';
-import { useModoOscuroForzado } from '../../context/ThemeContext';
+import { SeccionAreas, SeccionPadres, SeccionTestimonios, Siguiente } from './secciones/SeccionesHistoria';
+import { testimonios } from '../../data/testimonios';
 import { canalDeRegistro, enlaceRegistro } from '../../config/contacto';
 
 /* ── Mexican states ─────────────────────────────────────── */
@@ -33,41 +30,7 @@ const PLAN_FEATURES = [
 /* ══════════════════════════════════════════════════════════
    SECTION C — Registration + Payment
 ══════════════════════════════════════════════════════════ */
-function FocusField({ label, id, type = 'text', value, onChange, placeholder, required = true, children }) {
-  const [focused, setFocused] = useState(false);
-  return (
-    <div>
-      <label className="field-label" htmlFor={id} style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12.5 }}>
-        {label}
-      </label>
-      <div className="field" style={{ position: 'relative' }}>
-        {children ? children : (
-          <input
-            id={id}
-            type={type}
-            value={value}
-            onChange={onChange}
-            placeholder={placeholder}
-            required={required}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-          />
-        )}
-        <motion.div
-          animate={{ width: focused ? '100%' : '0%' }}
-          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-          style={{
-            position: 'absolute', bottom: 0, left: 0, height: 2,
-            background: 'linear-gradient(90deg,#b8880f,#f5c842)',
-            borderRadius: '0 0 0 10px', pointerEvents: 'none',
-          }}
-        />
-      </div>
-    </div>
-  );
-}
-
-function RegistrationPayment({ sectionRef }) {
+function RegistrationPayment() {
   const [form, setForm] = useState({
     nombres: '', apellidos: '', celular: '', estado: '', email: '',
   });
@@ -89,258 +52,82 @@ function RegistrationPayment({ sectionRef }) {
   }
 
   return (
-    <section
-      ref={sectionRef}
-      id="registro"
-      className="py-20 md:py-28 relative overflow-hidden"
-      style={{ background: 'linear-gradient(180deg, #060f28 0%, #030a1a 100%)' }}
-    >
-      {/* Blobs */}
-      <div className="absolute pointer-events-none" style={{
-        top: '-15%', right: '-5%', width: '50vw', height: '50vw',
-        background: 'radial-gradient(ellipse,rgba(245,200,66,0.07) 0%,transparent 65%)',
-        filter: 'blur(80px)', borderRadius: '50%',
-      }} />
-      <div className="absolute pointer-events-none" style={{
-        bottom: '-20%', left: '0%', width: '40vw', height: '40vw',
-        background: 'radial-gradient(ellipse,rgba(29,233,182,0.05) 0%,transparent 65%)',
-        filter: 'blur(80px)', borderRadius: '50%',
-      }} />
+    <section id="registro" className="px-6 bg-space-deep" style={{ paddingTop: 'clamp(64px, 8vw, 104px)', paddingBottom: 'clamp(64px, 8vw, 104px)', scrollMarginTop: 60 }}>
+      <div className="mx-auto max-w-[1192px]">
+        <h2 className="m-0 font-display font-extrabold text-white" style={{ fontSize: 'clamp(32px, 4.4vw, 48px)', lineHeight: 1.05, letterSpacing: '-0.025em' }}>
+          Aparta tu lugar.
+        </h2>
+        <p className="mt-4 mb-10 text-white/80 text-[17px] leading-relaxed" style={{ maxWidth: 560 }}>
+          Déjanos tus datos y te contactamos para completar tu pago y activar tu cuenta.
+        </p>
 
-      <div className="relative max-w-6xl mx-auto px-6 md:px-12">
-        {/* Header */}
-        <div className="text-center mb-14">
-          <h2
-            className="font-display font-bold text-white mb-4"
-            style={{ fontSize: 36, letterSpacing: '-0.03em', lineHeight: 1.1 }}
-          >
-            Empieza hoy mismo.
-            <br />
-            <span style={{
-              background: 'linear-gradient(90deg,#b8880f,#f5c842)',
-              WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
-            }}>
-              Tu lugar en la universidad te espera.
-            </span>
-          </h2>
-          <p className="text-white/60 text-[15px] max-w-lg mx-auto leading-[1.7]">
-            Déjanos tus datos y te contactamos para completar tu pago y activar tu cuenta.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-8 items-start">
-
-          {/* ── Form ── */}
-          <AnimatePresence mode="wait">
-            {enlace ? (
-              <motion.div
-                key="success"
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="glass-gold rounded-2xl p-10 flex flex-col items-center text-center gap-5"
-              >
-                <div style={{
-                  width: 72, height: 72, borderRadius: '50%',
-                  background: 'rgba(245,200,66,0.12)',
-                  border: '2px solid rgba(245,200,66,0.35)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }}>
-                  <CheckCircle size={32} color="#f5c842" />
-                </div>
-                <h3 className="font-display font-bold text-white text-2xl">Ya casi</h3>
-                <p className="text-white/60 text-[15px] leading-[1.7] max-w-sm">
-                  Abrimos {nombreCanal} con tus datos. Envía el mensaje para que te respondamos
-                  con los pasos para pagar y activar tu cuenta.
-                </p>
-                <a
-                  href={enlace}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-gold text-[13px] underline underline-offset-4"
-                >
-                  Si no se abrió, toca aquí
-                </a>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="form"
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                className="glass rounded-2xl p-8"
-              >
-                <div className="mb-7">
-                  <h3 className="font-display font-bold text-white text-xl mb-1">Tus datos</h3>
-                  <p className="text-white/60 text-[13px]">Todos los campos son obligatorios.</p>
-                </div>
-
-                <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <FocusField label="Nombre(s)" id="nombres" value={form.nombres} onChange={set('nombres')} placeholder="Ej. María Fernanda">
-                      <div style={{ position: 'relative' }}>
-                        <input
-                          id="nombres" type="text" value={form.nombres}
-                          onChange={set('nombres')} placeholder="Ej. María Fernanda"
-                          required
-                          style={{ paddingLeft: 40 }}
-                          onFocus={() => {}}
-                        />
-                        <User size={14} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'rgba(255,255,255,0.25)', pointerEvents: 'none' }} />
-                      </div>
-                    </FocusField>
-
-                    <FocusField label="Apellidos" id="apellidos" value={form.apellidos} onChange={set('apellidos')} placeholder="Ej. López Gutiérrez">
-                      <div style={{ position: 'relative' }}>
-                        <input
-                          id="apellidos" type="text" value={form.apellidos}
-                          onChange={set('apellidos')} placeholder="Ej. López Gutiérrez"
-                          required
-                          style={{ paddingLeft: 40 }}
-                        />
-                        <User size={14} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'rgba(255,255,255,0.25)', pointerEvents: 'none' }} />
-                      </div>
-                    </FocusField>
-                  </div>
-
-                  <FocusField label="# Celular" id="celular" value={form.celular} onChange={set('celular')} placeholder="Ej. 55 1234 5678">
-                    <div style={{ position: 'relative' }}>
-                      <input
-                        id="celular" type="tel" value={form.celular}
-                        onChange={set('celular')} placeholder="Ej. 55 1234 5678"
-                        required
-                        style={{ paddingLeft: 40 }}
-                      />
-                      <Phone size={14} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'rgba(255,255,255,0.25)', pointerEvents: 'none' }} />
-                    </div>
-                  </FocusField>
-
-                  <div>
-                    <label className="field-label" htmlFor="estado" style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12.5, display: 'block', marginBottom: 6 }}>
-                      ¿Dónde vivo? (Estado)
-                    </label>
-                    <div style={{ position: 'relative' }}>
-                      <MapPin size={14} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'rgba(255,255,255,0.25)', pointerEvents: 'none', zIndex: 1 }} />
-                      <select
-                        id="estado" value={form.estado} onChange={set('estado')}
-                        required
-                        style={{
-                          width: '100%',
-                          background: 'rgba(12,29,69,0.5)',
-                          border: '1px solid rgba(255,255,255,0.08)',
-                          borderRadius: 10,
-                          padding: '12px 16px 12px 40px',
-                          color: form.estado ? '#e2e8f0' : 'rgba(255,255,255,0.22)',
-                          fontSize: 14,
-                          fontFamily: 'Plus Jakarta Sans, sans-serif',
-                          outline: 'none',
-                          appearance: 'none',
-                          cursor: 'pointer',
-                        }}
-                        onFocus={e => { e.target.style.borderColor = 'rgba(245,200,66,0.4)'; e.target.style.background = 'rgba(22,40,80,0.6)'; }}
-                        onBlur={e => { e.target.style.borderColor = 'rgba(255,255,255,0.08)'; e.target.style.background = 'rgba(12,29,69,0.5)'; }}
-                      >
-                        <option value="" disabled style={{ background: '#0c1d45', color: 'rgba(255,255,255,0.4)' }}>
-                          Selecciona tu estado
-                        </option>
-                        {MX_STATES.map(s => (
-                          <option key={s} value={s} style={{ background: '#0c1d45', color: '#e2e8f0' }}>{s}</option>
-                        ))}
-                      </select>
-                      <ChevronRight size={13} style={{
-                        position: 'absolute', right: 14, top: '50%',
-                        transform: 'translateY(-50%) rotate(90deg)',
-                        color: 'rgba(255,255,255,0.25)', pointerEvents: 'none',
-                      }} />
-                    </div>
-                  </div>
-
-                  <FocusField label="Correo electrónico" id="email" type="email" value={form.email} onChange={set('email')} placeholder="tu@correo.com">
-                    <div style={{ position: 'relative' }}>
-                      <input
-                        id="email" type="email" value={form.email}
-                        onChange={set('email')} placeholder="tu@correo.com"
-                        required
-                        style={{ paddingLeft: 40 }}
-                      />
-                      <Mail size={14} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'rgba(255,255,255,0.25)', pointerEvents: 'none' }} />
-                    </div>
-                  </FocusField>
-
-                  <button
-                    type="submit"
-                    disabled={!canal}
-                    className="btn-gold mt-2 w-full"
-                    style={{ padding: '16px 24px', fontSize: 16, borderRadius: 12, justifyContent: 'center', opacity: canal ? 1 : 0.6 }}
-                  >
-                    <MessageCircle size={17} aria-hidden="true" />
-                    {canal === 'correo' ? 'Enviar mis datos por correo' : 'Enviar mis datos por WhatsApp'}
-                  </button>
-
-                  <p className="text-center text-white/60 text-[11.5px] mt-1">
-                    {canal
-                      ? 'Te respondemos con los pasos para pagar. La plataforma no cobra en línea.'
-                      : 'El registro en línea todavía no está disponible.'}
-                  </p>
-                </form>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* ── Pricing card ── */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="glass-gold rounded-2xl overflow-hidden sticky top-24"
-          >
-            {/* Header */}
-            <div
-              className="px-7 py-6"
-              style={{
-                background: 'linear-gradient(135deg,rgba(184,136,15,0.18) 0%,rgba(245,200,66,0.08) 100%)',
-                borderBottom: '1px solid rgba(245,200,66,0.12)',
-              }}
-            >
-              <div className="flex items-center gap-2 mb-4">
-                <BookOpen size={15} color="#f5c842" />
-                <span style={{ fontSize: 15, fontWeight: 600, color: '#f5c842' }}>
-                  Curso completo
-                </span>
-              </div>
-              <div className="flex items-end gap-2 mb-1">
-                <span
-                  className="font-display font-bold text-white"
-                  style={{ fontSize: 48, lineHeight: 1, letterSpacing: '-0.03em' }}
-                >
-                  $4,500
-                </span>
-                <span className="text-white/60 text-[14px] mb-2">MXN</span>
-              </div>
-              {/* Precio registrado con el cliente (sección 1.8); las condiciones de cada descuento siguen pendientes. */}
-              <p className="text-white/60 text-[12.5px]">Inscripción de $500 incluida · También en mensualidades</p>
-            </div>
-
-            {/* Features */}
-            <div className="px-7 py-6">
-              <p className="text-white/80 text-[15px] font-semibold mb-4">
-                Incluye
+        <div className="grid gap-8 items-start lg:grid-cols-[minmax(0,1fr)_400px]">
+          {enlace ? (
+            <div className="tarjeta rounded-2xl p-8 sm:p-10 flex flex-col items-start gap-4">
+              <h3 className="m-0 font-display font-bold text-white text-2xl">Ya casi</h3>
+              <p className="m-0 text-white/80 text-[15px] leading-relaxed max-w-md">
+                Abrimos {nombreCanal} con tus datos. Envía el mensaje para que te respondamos
+                con los pasos para pagar y activar tu cuenta.
               </p>
-              <ul className="flex flex-col gap-3">
-                {PLAN_FEATURES.map(f => (
-                  <li key={f} className="flex items-start gap-3">
-                    <CheckCircle
-                      size={15}
-                      color="#f5c842"
-                      style={{ flexShrink: 0, marginTop: 1 }}
-                    />
-                    <span className="text-white/65 text-[13.5px] leading-[1.5]">{f}</span>
-                  </li>
-                ))}
-              </ul>
+              <a href={enlace} target="_blank" rel="noopener noreferrer" className="text-gold-bright text-[15px] font-semibold underline underline-offset-4">
+                Si no se abrió, toca aquí
+              </a>
             </div>
-          </motion.div>
+          ) : (
+            <form onSubmit={handleSubmit} className="tarjeta rounded-2xl p-6 sm:p-8 flex flex-col gap-5">
+              <div>
+                <h3 className="m-0 font-display font-bold text-white text-xl">Tus datos</h3>
+                <p className="m-0 mt-1 text-white/75 text-[14px]">Todos los campos son obligatorios.</p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <Input id="nombres" label="Nombre(s)" autoComplete="given-name" value={form.nombres} onChange={set('nombres')} placeholder="Ej. María Fernanda" required />
+                <Input id="apellidos" label="Apellidos" autoComplete="family-name" value={form.apellidos} onChange={set('apellidos')} placeholder="Ej. López Gutiérrez" required />
+              </div>
+              <Input id="celular" type="tel" label="Celular" autoComplete="tel" value={form.celular} onChange={set('celular')} placeholder="Ej. 999 123 4567" required />
+              <div>
+                <label htmlFor="estado" className="block mb-1.5 text-xs font-medium text-white/70 tracking-wide">Estado donde vives</label>
+                <div className="relative">
+                  <select
+                    id="estado"
+                    value={form.estado}
+                    onChange={set('estado')}
+                    required
+                    className={`w-full appearance-none cursor-pointer rounded-[10px] bg-space-navy border border-white/50 pl-4 pr-10 py-3 text-sm font-body outline-none transition-colors focus:border-gold-bright ${form.estado ? 'text-white' : 'text-white/60'}`}
+                  >
+                    <option value="" disabled>Selecciona tu estado</option>
+                    {MX_STATES.map(s => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                  <ChevronDown size={16} aria-hidden="true" className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/60 pointer-events-none" />
+                </div>
+              </div>
+              <Input id="email" type="email" label="Correo electrónico" autoComplete="email" value={form.email} onChange={set('email')} placeholder="tu@correo.com" required />
 
+              <button type="submit" disabled={!canal} className="btn-gold w-full" style={{ minHeight: 52, fontSize: 16 }}>
+                <MessageCircle size={17} aria-hidden="true" />
+                {canal === 'correo' ? 'Enviar mis datos por correo' : 'Enviar mis datos por WhatsApp'}
+              </button>
+              <p className="m-0 text-white/75 text-[13px]">
+                {canal
+                  ? 'Te respondemos con los pasos para pagar. La plataforma no cobra en línea.'
+                  : 'El registro en línea todavía no está disponible.'}
+              </p>
+            </form>
+          )}
+
+          <section aria-labelledby="precio" className="inverso rounded-2xl p-7">
+            <h3 id="precio" className="m-0 text-white/80 text-[15px] font-semibold">Curso completo</h3>
+            <p className="m-0 mt-3 flex items-baseline gap-2">
+              <span className="font-display font-extrabold text-white" style={{ fontSize: 56, lineHeight: 1, letterSpacing: '-0.03em' }}>$4,500</span>
+              <span className="text-white/75 text-[15px]">MXN</span>
+            </p>
+            {/* Precio registrado con el cliente (sección 1.8); las condiciones de cada descuento siguen pendientes. */}
+            <p className="m-0 mt-2 text-white/75 text-[14px]">Inscripción de $500 incluida · También en mensualidades</p>
+            <ul className="m-0 mt-6 p-0 list-none">
+              {PLAN_FEATURES.map(f => (
+                <li key={f} className="py-2.5 border-t border-white/20 text-white text-[15px] leading-snug">{f}</li>
+              ))}
+            </ul>
+          </section>
         </div>
       </div>
     </section>
@@ -353,19 +140,15 @@ function RegistrationPayment({ sectionRef }) {
 function LandingFooter({ onLoginClick }) {
   return (
     <footer
-      className="py-8 px-6 md:px-12 flex flex-col sm:flex-row items-center justify-between gap-4"
-      style={{
-        background: '#030a1a',
-        borderTop: '1px solid rgba(255,255,255,0.06)',
-      }}
+      className="py-8 px-6 md:px-12 flex flex-col sm:flex-row items-center justify-between gap-4 bg-space-deep border-t border-white/10"
     >
-      <p className="text-white/60 text-[12px]">
+      <p className="text-white/75 text-[13px]">
         © {new Date().getFullYear()} Centum Astra · Todos los derechos reservados
       </p>
       <button
         onClick={onLoginClick}
         className="btn-ghost"
-        style={{ padding: '8px 18px', fontSize: 13 }}
+        style={{ minHeight: 44, padding: '8px 18px', fontSize: 14 }}
       >
         Ya tengo cuenta · Iniciar sesión
       </button>
@@ -377,21 +160,22 @@ function LandingFooter({ onLoginClick }) {
    ROOT EXPORT
 ══════════════════════════════════════════════════════════ */
 export default function LandingPage({ onLoginClick }) {
-  const registroRef = useRef(null);
-  useModoOscuroForzado();
-
-  function scrollToRegister() {
-    registroRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
+  const hayTestimonios = testimonios.length > 0;
 
   return (
-    <div className="relative" style={{ background: '#030a1a' }}>
+    <div className="relative bg-space-void">
       <PublicNav onLoginClick={onLoginClick} />
-      <HeroMedicina onRegisterClick={scrollToRegister} />
-      <SeccionAreas />
-      <SeccionTestimonios />
-      <SeccionPadres />
-      <RegistrationPayment sectionRef={registroRef} />
+      <main>
+        <HeroMedicina />
+        <SeccionAreas
+          siguiente={hayTestimonios
+            ? <Siguiente href="#testimonios">¿Qué dicen quienes ya se prepararon aquí?</Siguiente>
+            : <Siguiente href="#padres">¿Eres mamá o papá?</Siguiente>}
+        />
+        <SeccionTestimonios testimonios={testimonios} />
+        <SeccionPadres />
+        <RegistrationPayment />
+      </main>
       <LandingFooter onLoginClick={onLoginClick} />
     </div>
   );

@@ -330,7 +330,7 @@ function VideotecaEjemplo() {
 
   return (
     <div
-      className="scrollbar-hide bg-fondo-app"
+      className="scrollbar-hide bg-space-void"
       style={{
         maxHeight: 'calc(100vh - 4rem)',
         overflowY: 'auto',

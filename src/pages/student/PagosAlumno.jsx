@@ -40,7 +40,7 @@ async function cargarPagos() {
 export default function PagosAlumno() {
   if (!isSupabaseConfigured) {
     return (
-      <div className="bg-fondo-app p-[clamp(20px,4vw,40px)]">
+      <div className="bg-space-void p-[clamp(20px,4vw,40px)]">
         <EstadoVacio
           icono={<CreditCard size={24} strokeWidth={1.7} />}
           titulo="Pagos funciona con tu cuenta de Centum"
@@ -62,7 +62,7 @@ export function PagosConectado() {
   }
 
   return (
-    <div className="scrollbar-hide bg-fondo-app p-4 md:p-10 flex flex-col gap-9 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 4rem)' }}>
+    <div className="scrollbar-hide bg-space-void p-4 md:p-10 flex flex-col gap-9 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 4rem)' }}>
       <header className="flex flex-col gap-2 max-w-2xl">
         <h1 className="m-0 font-display font-bold text-3xl md:text-4xl tracking-tight text-white">Pagos</h1>
         <p className="m-0 text-sm text-white/70 leading-relaxed">

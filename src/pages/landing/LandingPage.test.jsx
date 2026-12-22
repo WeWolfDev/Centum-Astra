@@ -39,18 +39,31 @@ function renderizar() {
 async function llenarFormulario() {
   await userEvent.type(screen.getByLabelText('Nombre(s)'), 'María');
   await userEvent.type(screen.getByLabelText('Apellidos'), 'López');
-  await userEvent.type(screen.getByLabelText('# Celular'), '5512345678');
-  await userEvent.selectOptions(screen.getByLabelText(/Estado/), 'Jalisco');
+  await userEvent.type(screen.getByLabelText('Celular'), '5512345678');
+  await userEvent.selectOptions(screen.getByLabelText('Estado donde vives'), 'Jalisco');
   await userEvent.type(screen.getByLabelText('Correo electrónico'), 'maria@correo.com');
 }
 
 describe('LandingPage', () => {
   test('no muestra testimonios ni cifras promocionales sin verificar', () => {
     renderizar();
-    expect(screen.queryByText(/testimonios/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/testimonios|quienes ya se prepararon|^ejemplo$/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/tasa de aprobación/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/alumnos admitidos/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/1,200/)).not.toBeInTheDocument();
+  });
+
+  test('la pregunta de práctica explica cada respuesta y marca la correcta', async () => {
+    renderizar();
+    await userEvent.click(screen.getByRole('button', { name: /4,500/ }));
+    expect(screen.getByRole('button', { name: /4,500/ })).toHaveTextContent('Revisa');
+    expect(screen.getByText(/latidos de una sola hora/)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /36,000/ }));
+    expect(screen.getByRole('button', { name: /36,000/ })).toHaveTextContent('Correcta');
+    expect(screen.getByRole('button', { name: /36,000/ })).toHaveClass('text-on-gold');
+    expect(screen.getByRole('button', { name: /36,000/ })).not.toHaveClass('text-white');
+    expect(screen.getByRole('button', { name: /4,500/ })).toHaveAttribute('aria-pressed', 'false');
   });
 
   test('sin canal de contacto, el registro queda deshabilitado y lo dice', () => {

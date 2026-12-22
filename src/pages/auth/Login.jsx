@@ -7,7 +7,6 @@ import CodigoContrasena from './CodigoContrasena';
 import PublicNav from '../../components/layout/PublicNav';
 import Boton from '../../components/rediseno/Boton';
 import Input from '../../components/rediseno/Input';
-import { useModoOscuroForzado } from '../../context/ThemeContext';
 
 const roles = [
   {
@@ -29,14 +28,12 @@ const roles = [
     label: 'Alumno',
     Icon: Rocket,
     hint: 'ana@centum.mx / alu123',
-    iconColor: 'text-clinical-teal',
+    iconColor: 'text-clinico',
   },
 ];
 
 
 export default function Login({ onBack }) {
-  // El inicio de sesión es público: siempre en oscuro, como la landing (DESIGN.md › modes).
-  useModoOscuroForzado();
   const { login, error, setError } = useAuth();
   const [email,    setEmail]    = useState('');
   const [password, setPassword] = useState('');
@@ -82,14 +79,14 @@ export default function Login({ onBack }) {
   const currentYear = new Date().getFullYear();
 
   return (
-    <div className="relative flex flex-col overflow-hidden min-h-screen bg-fondo-app">
+    <div className="relative flex flex-col overflow-hidden min-h-screen bg-space-void">
       <PublicNav />
 
       {onBack && (
         <button
           type="button"
           onClick={onBack}
-          className="fixed top-[72px] left-4 md:left-6 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs text-white/80 backdrop-blur transition-colors hover:bg-white/10 hover:text-white"
+          className="fixed top-[72px] left-4 md:left-6 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-space-void px-3 py-1.5 text-xs text-white/80 transition-colors hover:bg-white/10 hover:text-white"
           aria-label="Volver a la página principal"
         >
           <ArrowLeft size={14} strokeWidth={1.8} aria-hidden="true" />
@@ -106,29 +103,12 @@ export default function Login({ onBack }) {
           variants={container}
           initial="hidden"
           animate="show"
-          className="hidden md:flex md:w-7/12 md:flex-col md:justify-center relative px-16 py-14"
+          className="hidden md:flex md:w-7/12 md:flex-col md:justify-center relative px-16 py-14 inverso"
         >
-          {/* Aceternity dot-grid overlay — fades at edges */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 pointer-events-none bg-dot-grid bg-dot-32"
-            style={{
-              maskImage: 'linear-gradient(135deg, transparent 0%, rgba(0,0,0,0.55) 25%, rgba(0,0,0,0.55) 75%, transparent 100%)',
-              WebkitMaskImage: 'linear-gradient(135deg, transparent 0%, rgba(0,0,0,0.55) 25%, rgba(0,0,0,0.55) 75%, transparent 100%)',
-            }}
-          />
-
-          {/* Glow beam dorado — ya existe como token hero-glow en tailwind.config.js */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 pointer-events-none bg-hero-glow"
-          />
-
           {/* Hero headline */}
           <motion.div variants={item} className="relative">
-            <h1 className="relative z-10 font-display font-bold tracking-tight leading-tight text-4xl md:text-5xl lg:text-6xl mb-6">
-              <span className="text-white">Tu preparación </span>
-              <span className="text-gold-bright">sigue aquí.</span>
+            <h1 className="relative z-10 font-display font-bold tracking-tight leading-tight text-white text-4xl md:text-5xl lg:text-6xl mb-6">
+              Tu preparación sigue aquí.
             </h1>
             <p className="relative z-10 text-white/75 text-lg leading-relaxed max-w-md">
               Retoma tus simuladores, quizzes y clases donde los dejaste.
@@ -144,7 +124,7 @@ export default function Login({ onBack }) {
           transition={{ duration: 0.7, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
           className="relative flex w-full md:w-5/12 flex-col items-center justify-center gap-5 px-5 md:px-12 pt-20 pb-8 md:py-12"
         >
-          <div className="w-full max-w-sm rounded-2xl p-8 bg-space-void/60 backdrop-blur-xl border border-white/10">
+          <div className="w-full max-w-sm tarjeta rounded-2xl p-8">
             {modo !== 'login' ? (
               <CodigoContrasena
                 tipo={modo}

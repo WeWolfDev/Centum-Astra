@@ -104,6 +104,7 @@ vi.mock('./evaluacionesGestionService', async () => {
 const { default: Header } = await import('../components/layout/Header');
 const { default: Sidebar } = await import('../components/layout/Sidebar');
 const { default: PublicNav } = await import('../components/layout/PublicNav');
+const { default: LandingPage } = await import('../pages/landing/LandingPage');
 const { default: StudentDashboard } = await import('../pages/student/StudentDashboard');
 const { default: TeacherDashboard } = await import('../pages/teacher/TeacherDashboard');
 const { default: Modulos } = await import('../pages/modules/Modulos');
@@ -123,7 +124,7 @@ const { default: EvaluacionesCurso } = await import('../pages/exam/EvaluacionesC
 // jsdom normaliza los hex de `style` a rgb(r, g, b), así que se buscan ambas formas.
 const COLORES_FIJOS = new RegExp(
   [
-    '#fff\\b', '#ffffff', '#030a1a', '#0c1d45', '#f5c842',
+    '#fff\\b', '#ffffff', '#030a1a', '#0c1d45', '#f5c842', '#0c1829', '#c9a44c',
     'rgba?\\(\\s*255\\s*,\\s*255\\s*,\\s*255\\b',
     'rgba?\\(\\s*3\\s*,\\s*10\\s*,\\s*26\\b',
     'rgba?\\(\\s*12\\s*,\\s*29\\s*,\\s*69\\b',
@@ -145,7 +146,7 @@ function coloresFijos(contenedor) {
 
 function renderizar(ui) {
   return render(
-    <ThemeProvider habilitado>
+    <ThemeProvider>
       <MaterialProvider>{ui}</MaterialProvider>
     </ThemeProvider>,
   );
@@ -210,6 +211,12 @@ describe('pantallas migradas al tema no usan colores fijos', () => {
     // rebasaba a veces los 5 s por defecto.
     15000,
   );
+
+  test('landing', () => {
+    const { baseElement } = renderizar(<LandingPage onLoginClick={() => {}} />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Medicina');
+    expect(coloresFijos(baseElement)).toEqual([]);
+  });
 
   test('inicio del alumno', () => {
     usuario.current = { name: 'Ana García', role: 'student', avatar: 'AG' };

@@ -51,7 +51,7 @@ export default function TeacherRoster() {
   }
 
   return (
-    <div className="scrollbar-hide bg-fondo-app p-4 md:p-10 flex flex-col gap-7 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 4rem)' }}>
+    <div className="scrollbar-hide bg-space-void p-4 md:p-10 flex flex-col gap-7 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 4rem)' }}>
       <header className="flex items-center justify-between gap-4 flex-wrap">
         <h1 className="m-0 font-display font-bold text-3xl tracking-tight text-white">Mis alumnos</h1>
         <div className="relative flex-1 max-w-xs min-w-[200px]">

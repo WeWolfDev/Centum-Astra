@@ -1,11 +1,9 @@
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 
-// Cambia entre modo claro y oscuro. No se muestra con el flag apagado.
+// Cambia entre modo claro y oscuro.
 export default function BotonTema({ className = '' }) {
-  const { tema, alternar, habilitado } = useTheme();
-  if (!habilitado) return null;
-
+  const { tema, alternar } = useTheme();
   const esClaro = tema === 'light';
   const Icono = esClaro ? Moon : Sun;
 

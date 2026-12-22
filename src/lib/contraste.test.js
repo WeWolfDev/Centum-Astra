@@ -1,15 +1,18 @@
-// Contraste WCAG 2.1 AA del modo claro (#58), calculado con los valores reales
+// Contraste WCAG 2.1 AA de los dos modos (#58), calculado con los valores reales
 // de src/index.css. El texto normal necesita al menos 4.5:1.
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
 const AA = 4.5;
 const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8');
-const bloqueClaro = css.match(/:root\[data-theme='light'\]\s*\{([^}]*)\}/)[1];
+const BLOQUES = {
+  claro: css.match(/\[data-theme='dark'\] \.inverso \{([^}]*)\}/)[1],
+  oscuro: css.match(/\[data-theme='light'\] \.inverso \{([^}]*)\}/)[1],
+};
 
-function token(nombre) {
-  const valor = bloqueClaro.match(new RegExp(`--c-${nombre}:\\s*(\\d+) (\\d+) (\\d+);`));
-  if (!valor) throw new Error(`Falta --c-${nombre} en el modo claro`);
+function token(modo, nombre) {
+  const valor = BLOQUES[modo].match(new RegExp(`--c-${nombre}:\\s*(\\d+) (\\d+) (\\d+);`));
+  if (!valor) throw new Error(`Falta --c-${nombre} en el modo ${modo}`);
   return valor.slice(1).map(Number);
 }
 
@@ -31,14 +34,16 @@ function mezclar(frente, fondo, alfa) {
   return frente.map((v, i) => v * alfa + fondo[i] * (1 - alfa));
 }
 
-const tinta = token('ink');
-const FONDOS = {
-  marfil: token('void'),
-  beige: token('deep'),
-  'beige medio': token('mid'),
-  blanco: [255, 255, 255],
-  'fila (tinta al 5 %)': mezclar(tinta, token('void'), 0.05),
-};
+function fondos(modo) {
+  const pagina = token(modo, 'void');
+  return {
+    página: pagina,
+    'menú lateral': token(modo, 'deep'),
+    tarjeta: token(modo, 'navy'),
+    'fondo medio': token(modo, 'mid'),
+    'fila (tinta al 5 %)': mezclar(token(modo, 'ink'), pagina, 0.05),
+  };
+}
 
 // Tonos que la Pastilla usa como texto sobre su propio color al 10 %.
 const TONOS = [
@@ -46,21 +51,41 @@ const TONOS = [
   'materia-turquesa', 'materia-morado', 'materia-verde', 'materia-cian', 'clinico',
 ];
 
-const ALFA_TENUE = Number(css.match(/\.text-white\\\/60,[^{]*\{\s*color: rgb\(var\(--c-ink\) \/ ([\d.]+)\)/)[1]);
+// text-white/60: en claro index.css lo sube para llegar a 4.5:1.
+const ALFA_TENUE = {
+  claro: Number(css.match(/\.text-white\\\/60,[^{]*\{\s*color: rgb\(var\(--c-ink\) \/ ([\d.]+)\)/)[1]),
+  oscuro: 0.6,
+};
 
-describe('modo claro: contraste AA', () => {
-  test.each(Object.entries({ ...FONDOS, 'beige oscuro': token('light') }))('el texto tenue se lee sobre %s', (_, fondo) => {
-    expect(contraste(mezclar(tinta, fondo, ALFA_TENUE), fondo)).toBeGreaterThanOrEqual(AA);
+describe.each(['claro', 'oscuro'])('modo %s: contraste AA', modo => {
+  test.each(Object.entries(fondos(modo)))('el texto tenue se lee sobre %s', (_, fondo) => {
+    expect(contraste(mezclar(token(modo, 'ink'), fondo, ALFA_TENUE[modo]), fondo)).toBeGreaterThanOrEqual(AA);
   });
 
   test.each(TONOS)('una Pastilla %s se lee en todos los fondos', nombre => {
-    const tono = token(nombre);
-    for (const fondo of Object.values(FONDOS)) {
+    const tono = token(modo, nombre);
+    for (const fondo of Object.values(fondos(modo))) {
       expect(contraste(tono, mezclar(tono, fondo, 0.1))).toBeGreaterThanOrEqual(AA);
     }
   });
+});
 
-  test('el acento azul se lee sobre marfil', () => {
-    expect(contraste(token('gold-bright'), FONDOS.marfil)).toBeGreaterThanOrEqual(AA);
+// El bloque redefine solo algunos tonos; aquí van los que usa adentro.
+describe('.bloque en marfil: contraste AA', () => {
+  const bloque = css.match(/\[data-theme='light'\] \.bloque \{([^}]*)\}/)[1];
+  const tono = nombre => bloque.match(new RegExp(`--c-${nombre}:\\s*(\\d+) (\\d+) (\\d+);`)).slice(1).map(Number);
+  const fondo = tono('navy');
+
+  test('el texto tenue se lee', () => {
+    expect(contraste(mezclar([255, 255, 255], fondo, ALFA_TENUE.claro), fondo)).toBeGreaterThanOrEqual(AA);
   });
+
+  test.each(['gold-bright', 'exito', 'peligro', 'advertencia', 'info'])('%s se lee solo y como Pastilla', nombre => {
+    expect(contraste(tono(nombre), fondo)).toBeGreaterThanOrEqual(AA);
+    expect(contraste(tono(nombre), mezclar(tono(nombre), fondo, 0.1))).toBeGreaterThanOrEqual(AA);
+  });
+});
+
+test('el texto de los botones dorados se lee', () => {
+  expect(contraste(token('oscuro', 'on-gold'), token('oscuro', 'gold-fill'))).toBeGreaterThanOrEqual(AA);
 });

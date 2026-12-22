@@ -7,15 +7,13 @@ import StatCifra from './StatCifra';
 //   icono     — componente lucide-react (p.ej. Users). Opcional.
 //   cifra     — valor numérico o string.
 //   etiqueta  — texto bajo la cifra.
-//   tono      — color del ícono y glow. Default 'dorado'.
+//   tono      — color del ícono. Default 'dorado'.
 //               'dorado' | 'exito' | 'info' | 'peligro' | 'advertencia' | 'violeta' | 'blanco' | 'suave'
 //   cambio    — texto opcional ('+12%'). Si está presente, se muestra pastilla.
 //   cambioUp  — bool. true → pastilla exito, false → pastilla peligro.
-//   degradado — bool. Solo con tono='dorado'. Renderiza la cifra como gradiente dorado.
 //   className — extra clases aplicadas al wrapper.
 //
-// El wrapper hereda el estilo "glass card" (bg-white/5 blur border-white/10 rounded-2xl)
-// compartido por las tarjetas del rediseño.
+// El wrapper usa la superficie plana `.tarjeta` del tema.
 
 const TONO_HEX = {
   dorado:      'rgb(var(--c-gold-bright))',
@@ -47,7 +45,6 @@ export default function StatCard({
   tono = 'dorado',
   cambio,
   cambioUp = true,
-  degradado = false,
   className = '',
 }) {
   const color = TONO_HEX[tono] || TONO_HEX.dorado;
@@ -58,32 +55,14 @@ export default function StatCard({
   return (
     <div
       className={
-        'group relative overflow-hidden rounded-2xl p-5 ' +
+        'relative overflow-hidden rounded-2xl p-5 ' +
         'tarjeta ' +
         `${hoverBorder} transition-colors duration-300 ` +
         className
       }
     >
-      {/* Radial hover glow — color del tono */}
-      <div
-        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-        style={{ background: `radial-gradient(ellipse at top left, ${color}14 0%, transparent 65%)` }}
-      />
-      {/* Shimmer superior */}
-      <div
-        className="absolute top-0 left-4 right-4 h-px opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-        style={{ background: `linear-gradient(to right, transparent, ${color}45, transparent)` }}
-      />
-
       <div className="relative flex items-start justify-between mb-3.5">
-        {Icono && (
-          <div
-            className="w-9 h-9 rounded-lg flex items-center justify-center"
-            style={{ background: `${color}1a`, border: `1px solid ${color}26` }}
-          >
-            <Icono size={16} strokeWidth={1.7} style={{ color }} />
-          </div>
-        )}
+        {Icono && <Icono size={20} strokeWidth={1.7} style={{ color }} aria-hidden="true" />}
         {cambio && (
           <span
             className={
@@ -99,7 +78,7 @@ export default function StatCard({
       </div>
 
       <div className="relative">
-        <StatCifra cifra={cifra} etiqueta={etiqueta} tono={tonoCifra} degradado={degradado} />
+        <StatCifra cifra={cifra} etiqueta={etiqueta} tono={tonoCifra} />
       </div>
     </div>
   );

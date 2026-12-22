@@ -5,6 +5,7 @@ import {
   Users, CreditCard, LogOut, X, BookOpen, NotebookPen,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import Marca from './Marca';
 
 // Menú por rol según la matriz de permisos aprobada
 // (docs/RESPUESTAS_Y_PREGUNTAS_PENDIENTES_CLIENTE.md, "Permisos por rol").
@@ -60,38 +61,9 @@ export default function Sidebar({ activeSection, setActiveSection, isOpen, onClo
         flexShrink: 0,
       }}
     >
-      {/* Top accent line */}
-      <div style={{
-        position: 'absolute', top: 0, left: 0, right: 0, height: 1,
-        background: 'linear-gradient(90deg, transparent 0%, rgb(var(--c-gold-bright) / 0.18) 50%, transparent 100%)',
-        pointerEvents: 'none',
-      }} />
-
       {/* Logotype + close button (mobile) */}
       <div style={{ padding: '20px 20px 18px', borderBottom: '1px solid rgb(var(--c-ink) / calc(0.05 * var(--borde-k)))', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <img
-            src={`${import.meta.env.BASE_URL}logo-astra-sm.png`}
-            srcSet={`${import.meta.env.BASE_URL}logo-astra-sm.png 1x, ${import.meta.env.BASE_URL}logo-astra-sm@2x.png 2x`}
-            width={34}
-            height={34}
-            alt="Centum Astra"
-            style={{
-              width: 34, height: 34, borderRadius: 9,
-              objectFit: 'cover',
-              boxShadow: '0 0 18px rgb(var(--c-gold-bright) / 0.3)',
-              flexShrink: 0,
-            }}
-          />
-          <div>
-            <p style={{ fontFamily: 'Orbitron, sans-serif', fontSize: 12, fontWeight: 700, color: 'rgb(var(--c-ink))', letterSpacing: '0.12em', lineHeight: 1.2 }}>
-              CENTUM
-            </p>
-            <p style={{ fontFamily: 'Orbitron, sans-serif', fontSize: 10, fontWeight: 500, color: 'rgb(var(--c-gold-bright))', letterSpacing: '0.14em', lineHeight: 1.2 }}>
-              ASTRA
-            </p>
-          </div>
-        </div>
+        <Marca alto={36} />
         {isMobile && (
           <button
             type="button"

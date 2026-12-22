@@ -1,41 +1,27 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { TEMA_STORAGE_KEY, aplicarTema, guardarTema, temaInicial } from './tema';
 
-function sistemaPrefiere(tema) {
-  vi.stubGlobal('matchMedia', query => ({ matches: query.includes(tema) }));
-}
-
 beforeEach(() => localStorage.clear());
-afterEach(() => vi.unstubAllGlobals());
 
 describe('temaInicial', () => {
-  test('con el flag apagado siempre es oscuro', () => {
-    localStorage.setItem(TEMA_STORAGE_KEY, 'light');
-    expect(temaInicial(false)).toBe('dark');
+  test('sin elección guardada es claro', () => {
+    expect(temaInicial()).toBe('light');
   });
 
   test('respeta la elección guardada', () => {
-    sistemaPrefiere('dark');
-    localStorage.setItem(TEMA_STORAGE_KEY, 'light');
-    expect(temaInicial(true)).toBe('light');
-  });
-
-  test('sin elección guardada sigue al sistema', () => {
-    sistemaPrefiere('light');
-    expect(temaInicial(true)).toBe('light');
+    localStorage.setItem(TEMA_STORAGE_KEY, 'dark');
+    expect(temaInicial()).toBe('dark');
   });
 
   test('ignora valores guardados inválidos', () => {
-    sistemaPrefiere('dark');
     localStorage.setItem(TEMA_STORAGE_KEY, 'sepia');
-    expect(temaInicial(true)).toBe('dark');
+    expect(temaInicial()).toBe('light');
   });
 
-  test('si el almacenamiento falla, usa el sistema', () => {
-    sistemaPrefiere('light');
+  test('si el almacenamiento falla, usa el claro', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('bloqueado'); });
-    expect(temaInicial(true)).toBe('light');
+    expect(temaInicial()).toBe('light');
     vi.restoreAllMocks();
   });
 });
