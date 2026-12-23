@@ -1,10 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { CalendarioProvider, useCalendario } from './context/CalendarioContext';
 import { MaterialProvider } from './context/MaterialContext';
 
 import Sidebar from './components/layout/Sidebar';
 import Header from './components/layout/Header';
+import PanelCalendario from './components/calendario/PanelCalendario';
 
 import LandingPage from './pages/landing/LandingPage';
 import Login from './pages/auth/Login';
@@ -21,11 +23,17 @@ import MaestroQuizzes from './pages/exam/MaestroQuizzes';
 import PagosAdmin from './pages/admin/PagosAdmin';
 import PagosAlumno from './pages/student/PagosAlumno';
 import CentumNotes from './pages/student/CentumNotes';
+import { estaAbierta } from './lib/calendario';
 
 function AppContent() {
   const { user, isInitializing } = useAuth();
+  const calendario = useCalendario();
+  const { cambiar: cambiarCalendario } = calendario;
+  const ocultarCalendario = useCallback(() => cambiarCalendario(false), [cambiarCalendario]);
   const [activeSection, setActiveSection] = useState('dashboard');
   const [activeModuleId, setActiveModuleId] = useState(null);
+  // Evaluación que se abre desde el calendario; `vez` permite abrir la misma de nuevo.
+  const [pedida, setPedida] = useState({ id: null, vez: 0 });
   const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 768);
   const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
 
@@ -46,7 +54,16 @@ function AppContent() {
   function handleNavigation(section, moduleId = null) {
     setActiveSection(section);
     setActiveModuleId(moduleId);
+    setPedida(actual => ({ id: null, vez: actual.vez }));
     if (isMobile) setSidebarOpen(false);
+  }
+
+  function abrirDesdeCalendario(evento) {
+    handleNavigation('exam');
+    if (evento.evaluacionId && estaAbierta(evento, new Date())) {
+      setPedida(actual => ({ id: evento.evaluacionId, vez: actual.vez + 1 }));
+    }
+    if (isMobile) cambiarCalendario(false);
   }
 
   const [showLogin, setShowLogin] = useState(false);
@@ -81,7 +98,7 @@ function AppContent() {
       if (activeSection === 'modules')   return <Modulos defaultModuleId={activeModuleId} />;
       if (activeSection === 'videos')    return <VideoLibrary />;
       if (activeSection === 'notes')     return <CentumNotes />;
-      if (activeSection === 'exam')      return <SimuladoresQuizzes />;
+      if (activeSection === 'exam')      return <SimuladoresQuizzes key={pedida.vez} evaluacionInicial={pedida.id} />;
       if (activeSection === 'payments')  return <PagosAlumno />;
     }
 
@@ -131,20 +148,30 @@ function AppContent() {
             onMenuToggle={() => setSidebarOpen(p => !p)}
             isMobile={isMobile}
           />
-          <main className="flex-1 overflow-hidden">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeSection + user.role}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.2 }}
-                className="h-full"
-              >
-                {renderSection()}
-              </motion.div>
-            </AnimatePresence>
-          </main>
+          <div className="flex-1 flex min-h-0">
+            <main className="flex-1 min-w-0 overflow-hidden">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeSection + user.role}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.2 }}
+                  className="h-full"
+                >
+                  {renderSection()}
+                </motion.div>
+              </AnimatePresence>
+            </main>
+            {calendario.abierto && (
+              <PanelCalendario
+                marcas={calendario.marcas}
+                pantallaCompleta={isMobile}
+                onOcultar={ocultarCalendario}
+                onAbrir={abrirDesdeCalendario}
+              />
+            )}
+          </div>
         </div>
       </div>
     </PuertaAcceso>
@@ -155,7 +182,9 @@ export default function App() {
   return (
     <AuthProvider>
       <MaterialProvider>
-        <AppContent />
+        <CalendarioProvider>
+          <AppContent />
+        </CalendarioProvider>
       </MaterialProvider>
     </AuthProvider>
   );

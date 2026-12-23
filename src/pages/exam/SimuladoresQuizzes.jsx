@@ -74,12 +74,13 @@ function buildMateriasConProgreso() {
 
 // Con Supabase, el alumno resuelve las evaluaciones publicadas y ve sus
 // resultados reales (#36); sin él (modo demo), la pantalla de ejemplo.
-export default function SimuladoresQuizzes() {
+// `evaluacionInicial` abre una de las del demo, al llegar desde el calendario.
+export default function SimuladoresQuizzes({ evaluacionInicial = null }) {
   if (isSupabaseConfigured) return <SimuladoresAlumno />;
-  return <SimuladoresDemo />;
+  return <SimuladoresDemo evaluacionInicial={evaluacionInicial} />;
 }
 
-function SimuladoresDemo() {
+function SimuladoresDemo({ evaluacionInicial }) {
   const { simuladores: simuladoresMaestro, quizzes: quizzesMaestro } = useMaterial();
   const [metaVisible, setMetaVisible] = useState(!META_OCULTA_POR_DEFECTO);
   // Meta que propone el propio alumno (#56).
@@ -93,7 +94,9 @@ function SimuladoresDemo() {
   const materias = useMemo(() => buildMateriasConProgreso(), []);
 
   // Quiz o simulador que el alumno está contestando en el demo, y sus estrellas (#57).
-  const [evaluacionActiva, setEvaluacionActiva] = useState(null);
+  const [evaluacionActiva, setEvaluacionActiva] = useState(
+    () => [...quizzesEjemplo, simuladorMuestra].find(e => e.id === evaluacionInicial) ?? null,
+  );
   const estrellas = useEstrellasDemo();
 
   const primero = simuladores[0];
