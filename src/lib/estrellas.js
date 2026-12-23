@@ -3,6 +3,9 @@
 // seguidos con al menos una estrella. Las reglas viven aquí, sin React, para
 // que el servidor pueda replicarlas igual cuando se calculen en la base.
 
+/** Días de práctica, no necesariamente seguidos, que llenan el tanque del cohete. */
+export const DIAS_COHETE = 7;
+
 const DIAS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
 /** Fecha del calendario local en formato AAAA-MM-DD. */
@@ -57,12 +60,39 @@ export function racha(registros, hoy) {
   return dias;
 }
 
-/** Total, racha y si ya ganó hoy: lo mismo que devuelve my_stars en la base. */
+/**
+ * Espacios llenos del tanque. Se queda lleno el día que se completa y al día
+ * siguiente empieza otra vez.
+ */
+export function tanque({ dias, ganadaHoy }) {
+  const llenos = dias % DIAS_COHETE;
+  return llenos === 0 && dias > 0 && ganadaHoy ? DIAS_COHETE : llenos;
+}
+
+/** ¿La estrella que acaba de ganar completó otros 7 días de práctica? */
+export function completaTanque(antes, despues) {
+  return despues.dias > antes.dias && despues.dias % DIAS_COHETE === 0;
+}
+
+/**
+ * Qué trae la estrella: el ovni en los quizzes; el cohete en los simuladores y,
+ * sea lo que sea, al completar 7 días de práctica.
+ * @returns {'ovni' | 'cohete'}
+ */
+export function quienTraeLaEstrella(tipo, antes, despues) {
+  return tipo === 'simulador' || completaTanque(antes, despues) ? 'cohete' : 'ovni';
+}
+
+/**
+ * Total, racha y si ya ganó hoy: lo mismo que devuelve my_stars en la base.
+ * `dias` son los días distintos con práctica; la base todavía no lo entrega.
+ */
 export function resumen(registros, hoy) {
   const hoyTexto = fechaLocal(hoy);
   return {
     total: registros.length,
     racha: racha(registros, hoy),
     ganadaHoy: registros.some(r => r.fecha === hoyTexto),
+    dias: estrellasPorDia(registros).size,
   };
 }

@@ -3,25 +3,29 @@ import EntregaEstrella from './EntregaEstrella';
 import Estrella from './Estrella';
 
 // Al terminar un quiz o simulador, la estrella sale de abajo, salta, gira y cae
-// en su lugar, como un premio de videojuego, con destellos cuadrados. Enseña
+// en su lugar, como un premio de videojuego, con destellos. Enseña
 // causa y efecto: terminaste → ganaste una. Con "reducir movimiento" se queda
-// quieta. Si llegan `antes` y `despues` (total y racha), la entrega una nave
-// directo en el contador de estrellas (EntregaEstrella).
+// quieta. Si llegan `antes` y `despues` (total y racha), la trae el ovni o
+// el cohete, según `medio` (EntregaEstrella).
 const DESTELLOS = Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4);
 
-export default function EstrellaGanada({ gano, total, tipo = 'quiz', antes, despues }) {
+export default function EstrellaGanada({ gano, incompleto = false, total, tipo = 'quiz', antes, despues, medio }) {
   const reducir = useReducedMotion();
 
   if (!gano) {
     return (
       <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 14, color: 'rgb(var(--c-ink) / 0.85)', fontSize: 16, maxWidth: 360 }}>
-        <Estrella size={40} />
-        <span>Ya ganaste la estrella de este {tipo} hoy. Mañana puedes ganar otra. Llevas {total}.</span>
+        <Estrella size={40} llena={!incompleto} />
+        <span>
+          {incompleto
+            ? `Esta vez no ganaste la estrella: faltaron preguntas por contestar. Vuelve a intentar este ${tipo} y contéstalas todas.`
+            : `Ya ganaste la estrella de este ${tipo} hoy. Mañana puedes ganar otra. Llevas ${total}.`}
+        </span>
       </div>
     );
   }
 
-  if (antes && despues) return <EntregaEstrella antes={antes} despues={despues} />;
+  if (antes && despues) return <EntregaEstrella antes={antes} despues={despues} medio={medio} />;
 
   return (
     <div role="status" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center' }}>
@@ -33,7 +37,7 @@ export default function EstrellaGanada({ gano, total, tipo = 'quiz', antes, desp
             initial={{ x: 0, y: 0, opacity: 0 }}
             animate={{ x: Math.cos(angulo) * 64, y: Math.sin(angulo) * 64, opacity: [0, 1, 1, 0] }}
             transition={{ duration: 0.8, delay: 0.75, ease: 'easeOut' }}
-            style={{ position: 'absolute', width: 8, height: 8, background: 'rgb(var(--c-gold-fill))' }}
+            style={{ position: 'absolute', width: 8, height: 8, borderRadius: 999, background: 'rgb(var(--c-gold-fill))' }}
           />
         ))}
         <motion.div

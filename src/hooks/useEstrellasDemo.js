@@ -6,8 +6,9 @@ import { fechaLocal, registrarEstrella, resumen } from '../lib/estrellas';
 const CLAVE = 'centum:estrellas-demo';
 
 // Días hacia atrás con estrellas de ejemplo: una racha de 3 días que llega a
-// ayer, para que el alumno la mantenga al terminar su primer quiz de hoy.
-const HISTORIAL_EJEMPLO = [[1, 2], [2, 1], [3, 2], [6, 1], [8, 3], [9, 1]];
+// ayer, para que el alumno la mantenga al terminar su primer quiz de hoy. Son 5
+// días de práctica: con el de hoy, el tanque del cohete queda a uno de llenarse.
+const HISTORIAL_EJEMPLO = [[1, 2], [2, 1], [3, 2], [6, 1], [8, 4]];
 
 function historialEjemplo(hoy) {
   return HISTORIAL_EJEMPLO.flatMap(([diasAtras, cuantas]) => {
@@ -43,7 +44,7 @@ export default function useEstrellasDemo() {
     const resultado = registrarEstrella(anteriores, evaluacionId, hoy);
     guardar(resultado.registros);
     setRegistros(resultado.registros);
-    // `antes` y `despues` dejan que la nave entregue la estrella en el contador.
+    // `antes` y `despues` dejan que el contador suba después del despegue.
     return {
       gano: resultado.gano,
       total: resultado.registros.length,

@@ -53,10 +53,12 @@ describe('QuizDemo', () => {
     renderizar({ onTerminar });
     await userEvent.click(screen.getByRole('button', { name: 'Terminar' }));
 
-    expect(screen.getByText('Te faltan 3 preguntas sin contestar.')).toBeInTheDocument();
+    expect(screen.getByText(/Te faltan 3 preguntas sin contestar/)).toBeInTheDocument();
     expect(onTerminar).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: 'Terminar de todos modos' }));
-    expect(onTerminar).toHaveBeenCalledWith('q1');
+    // Sin contestar todo no hay estrella: no se registra.
+    expect(onTerminar).not.toHaveBeenCalled();
+    expect(screen.getByText(/faltaron preguntas por contestar/i)).toBeInTheDocument();
   });
 
   test('al terminar muestra el resultado, la estrella y cuáles salieron bien y mal', async () => {
@@ -89,8 +91,11 @@ describe('QuizDemo', () => {
 
   test('si ya ganó la estrella de ese quiz hoy, lo dice', async () => {
     renderizar({ onTerminar: () => ({ gano: false, total: 13 }) });
+    for (const [i, p] of quiz.preguntas.entries()) {
+      await userEvent.click(screen.getByLabelText(p.opciones[0].texto));
+      if (i < quiz.preguntas.length - 1) await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+    }
     await userEvent.click(screen.getByRole('button', { name: 'Terminar' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Terminar de todos modos' }));
     expect(screen.getByText(/ya ganaste la estrella de este quiz hoy/i)).toBeInTheDocument();
   });
 });

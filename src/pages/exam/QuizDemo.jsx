@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
 import BotonPrimario from '../../components/rediseno/BotonPrimario';
 import BotonSecundario from '../../components/rediseno/BotonSecundario';
 import EstrellaGanada from '../../components/rediseno/EstrellaGanada';
 import { puntajeEstimado } from '../../config/rediseno';
+import { prepararAudio } from '../../lib/audio';
+import { quienTraeLaEstrella } from '../../lib/estrellas';
 
 // Quiz o simulador que se puede contestar en el modo demo, sin Supabase. A la
 // derecha, el panel de preguntas: lleva a cualquiera y marca cuáles van
@@ -112,7 +114,13 @@ export default function QuizDemo({ evaluacion, onTerminar, onSalir }) {
   const { preguntas } = evaluacion;
   const pregunta = preguntas[actual];
   const terminado = final !== null;
+  const resultado = useRef(null);
   const faltan = preguntas.filter(p => !respuestas[p.id]).length;
+
+  // En celular el botón queda lejos del resultado: se lleva la vista hasta él.
+  useEffect(() => {
+    if (terminado) resultado.current?.scrollIntoView?.({ block: 'center' });
+  }, [terminado]);
 
   function terminar(forzar = false) {
     if (faltan > 0 && !forzar) {
@@ -120,7 +128,13 @@ export default function QuizDemo({ evaluacion, onTerminar, onSalir }) {
       return;
     }
     const aciertos = preguntas.filter(p => respuestas[p.id] === p.correcta).length;
-    setFinal({ aciertos, estrella: onTerminar(evaluacion.id) });
+    // Solo gana la estrella quien contesta todo: si no, la racha no diría nada.
+    const estrella = faltan > 0 ? { gano: false, incompleto: true } : onTerminar(evaluacion.id);
+    const medio = estrella.gano && estrella.antes
+      ? quienTraeLaEstrella(evaluacion.tipo, estrella.antes, estrella.despues)
+      : undefined;
+    if (medio) prepararAudio();
+    setFinal({ aciertos, estrella: { ...estrella, medio } });
     setConfirmar(false);
     setActual(0);
   }
@@ -140,23 +154,23 @@ export default function QuizDemo({ evaluacion, onTerminar, onSalir }) {
       </div>
 
       {terminado && (
-        <section aria-label="Resultado" className="bloque" style={{ background: 'rgb(var(--c-navy))', borderRadius: 16, padding: '24px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '16px 48px' }}>
-          <EstrellaGanada
-            gano={final.estrella.gano}
-            total={final.estrella.total}
-            tipo={evaluacion.tipo}
-            antes={final.estrella.antes}
-            despues={final.estrella.despues}
-          />
+        <section
+          ref={resultado}
+          aria-label="Resultado"
+          data-origen-despegue
+          className="bloque"
+          style={{ background: 'rgb(var(--c-navy))', borderRadius: 16, padding: 24, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '24px 56px', overflow: 'hidden' }}
+        >
           <div style={{ textAlign: 'center' }}>
-            <p className="tabular-nums" style={{ margin: 0, fontSize: 22, fontWeight: 700, color: 'rgb(var(--c-ink))' }}>
+            <p className="tabular-nums font-display" style={{ margin: 0, fontSize: 'clamp(26px, 3.4vw, 38px)', fontWeight: 800, lineHeight: 1.15, letterSpacing: '-0.02em', color: 'rgb(var(--c-ink))' }}>
               {resumen(final.aciertos, preguntas.length, evaluacion.tipo)}
             </p>
             {evaluacion.tipo === 'simulador' && (
-              <p style={{ margin: '6px 0 0', fontSize: 14, color: 'rgb(var(--c-ink) / 0.7)' }}>{NOTA_ESTIMACION}</p>
+              <p style={{ margin: '8px 0 0', fontSize: 14, color: 'rgb(var(--c-ink) / 0.75)' }}>{NOTA_ESTIMACION}</p>
             )}
-            <p style={{ margin: '10px 0 0', fontSize: 15, color: 'rgb(var(--c-ink) / 0.8)' }}>Revisa cada pregunta en el panel.</p>
+            <p style={{ margin: '10px 0 0', fontSize: 15, color: 'rgb(var(--c-ink) / 0.8)' }}>Abajo puedes revisar cada pregunta.</p>
           </div>
+          <EstrellaGanada {...final.estrella} tipo={evaluacion.tipo} />
         </section>
       )}
 
@@ -199,7 +213,7 @@ export default function QuizDemo({ evaluacion, onTerminar, onSalir }) {
               {confirmar ? (
                 <>
                   <p role="alert" style={{ margin: 0, fontSize: 15, color: 'rgb(var(--c-ink))' }}>
-                    Te faltan {faltan} {faltan === 1 ? 'pregunta' : 'preguntas'} sin contestar.
+                    Te faltan {faltan} {faltan === 1 ? 'pregunta' : 'preguntas'} sin contestar. Contesta todo para ganar la estrella.
                   </p>
                   <BotonPrimario onClick={() => terminar(true)}>Terminar de todos modos</BotonPrimario>
                   <BotonSecundario onClick={() => setConfirmar(false)}>Seguir contestando</BotonSecundario>

@@ -36,8 +36,9 @@ describe('Simuladores y quizzes en modo demo', () => {
     await userEvent.click(screen.getByRole('button', { name: new RegExp(quiz.titulo) }));
     await contestarTodo(quiz);
 
-    // La nave entrega la estrella en el contador; el aviso sale cuando cae.
-    expect(await screen.findByText('¡Ganaste una estrella!', {}, { timeout: 5000 })).toBeInTheDocument();
+    // El resultado sale de inmediato; el ovni trae la estrella después.
+    expect(screen.getByRole('region', { name: 'Resultado' })).toHaveTextContent(/de 5 aciertos/);
+    expect(await screen.findByText('¡Ganaste una estrella!', {}, { timeout: 6000 })).toBeInTheDocument();
     expect(screen.getByText(`${quiz.preguntas.length} de ${quiz.preguntas.length} aciertos · 100 %`)).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Volver a Simuladores y quizzes' }));
