@@ -216,6 +216,15 @@ describe('operaciones del intento', () => {
     await expect(reviewAttempt('a1')).rejects.toThrow('Revisa tu conexión');
   });
 
+  test.each([
+    ['CA054', 'todavía no abre'],
+    ['CA055', 'ya cerró'],
+    ['CA056', 'no está asignada a tu grupo'],
+  ])('fuera de la ventana de su grupo no inicia (%s)', async (code, mensaje) => {
+    fake.respuestas.rpc.start_attempt = { data: null, error: { code } };
+    await expect(startAttempt('e1')).rejects.toThrow(mensaje);
+  });
+
   test('la revisión trae respuestas correctas y explicación', async () => {
     fake.respuestas.rpc.attempt_review = {
       data: [{ question_id: 'q1', selected_option_ids: null, correct_option_ids: ['o1'], is_correct: null, explanation: null }],

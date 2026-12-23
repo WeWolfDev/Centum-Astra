@@ -42,9 +42,12 @@ function TarjetaEvaluacion({ evaluacion, ocupado, onIniciar, onVerResultado }) {
           {description && <p className="m-0 mt-1 text-sm text-white/70">{description}</p>}
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-white/70">
             <Pastilla tono={kind === 'simulador' ? 'tipo-simulador' : 'tipo-quiz'}>{TIPOS_EVALUACION[kind]}</Pastilla>
-            <span className="inline-flex items-center gap-1">
-              <ListChecks size={14} aria-hidden="true" /> {questionCount} pregunta{questionCount === 1 ? '' : 's'}
-            </span>
+            {/* Antes de que abra, la base oculta las preguntas y el conteo llega en 0. */}
+            {questionCount > 0 && (
+              <span className="inline-flex items-center gap-1">
+                <ListChecks size={14} aria-hidden="true" /> {questionCount} pregunta{questionCount === 1 ? '' : 's'}
+              </span>
+            )}
             {timeLimitMinutes && (
               <span className="inline-flex items-center gap-1">
                 <Clock size={14} aria-hidden="true" /> {timeLimitMinutes} min

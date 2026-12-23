@@ -11,6 +11,9 @@ const ERRORES = {
   42501: 'Esta evaluación ya no está disponible para ti.',
   CA022: 'Esa respuesta no es válida para esta pregunta.',
   CA023: 'Este intento ya terminó.',
+  CA054: 'Esta evaluación todavía no abre. Revisa la fecha en tu calendario.',
+  CA055: 'Esta evaluación ya cerró.',
+  CA056: 'Esta evaluación no está asignada a tu grupo.',
 };
 
 function mensajeDeError(error) {

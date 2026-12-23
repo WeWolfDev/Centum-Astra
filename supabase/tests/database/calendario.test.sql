@@ -42,7 +42,7 @@ $$;
 create function pg_temp.enero() returns text[] language sql as $$
   select coalesce(array_agg(title order by n), '{}')
   from public.calendar_events_between('2027-01-01Z', '2027-02-01Z') with ordinality
-    as e (id, kind, title, description, starts_at, ends_at, audience, groups, can_edit, n)
+    as e (id, kind, title, description, starts_at, ends_at, audience, groups, can_edit, evaluation_id, attempt_count, n)
 $$;
 create function pg_temp.evento(titulo text) returns uuid language sql security definer as $$
   select id from public.calendar_events where title = titulo

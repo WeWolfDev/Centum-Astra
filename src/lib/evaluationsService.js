@@ -10,6 +10,9 @@ const MENSAJES = {
   42501: 'No tienes acceso a esta evaluación.',
   CA022: 'La respuesta no es válida para esta pregunta.',
   CA023: 'Esta evaluación ya terminó.',
+  CA054: 'Esta evaluación todavía no abre. Revisa la fecha en tu calendario.',
+  CA055: 'Esta evaluación ya cerró.',
+  CA056: 'Esta evaluación no está asignada a tu grupo.',
 };
 
 // El puntaje de 700 a 1300 es una estimación de práctica, no un resultado oficial.
