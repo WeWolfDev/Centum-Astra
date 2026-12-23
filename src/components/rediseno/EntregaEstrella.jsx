@@ -110,7 +110,8 @@ export default function EntregaEstrella({ antes, despues, medio = 'ovni' }) {
 
   useEffect(() => {
     if (!conCohete || reducir) return undefined;
-    descargarDespegue();
+    // Se adelanta la descarga; descargarDespegue ya resuelve sus propios errores.
+    void descargarDespegue();
     const espera = setTimeout(() => setEnVuelo(true), ESPERA_COHETE * 1000);
     return () => clearTimeout(espera);
   }, [conCohete, reducir]);
