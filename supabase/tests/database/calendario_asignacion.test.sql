@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(52);
+select plan(54);
 
 -- ── Datos de prueba ──────────────────────────────────────────────────────────
 -- 1 admin · 2 profesor de A1 y A2 · 3 profesor de A3 · 4 alumno de A1 ·
@@ -156,6 +156,15 @@ select throws_ok(
 select throws_ok(
   $$ select public.save_calendar_event('aviso', 'Disfraz', now(), 'grupos', p_group_ids => pg_temp.grupos(1), p_event_id => pg_temp.evento(1, 1)) $$,
   '23514', null, 'una asignación no se convierte en aviso'
+);
+select throws_ok(
+  $$ select public.save_calendar_event('quiz', null, now(), 'grupos', now() + interval '9 days',
+       p_group_ids => pg_temp.grupos(1, 2), p_event_id => pg_temp.evento(1, 1)) $$,
+  '23514', null, 'una asignación solo se cambia con assign_evaluation'
+);
+select is(
+  (select ends_at from public.calendar_events where id = pg_temp.evento(1, 1)),
+  now() + interval '2 days', 'el intento de cambiarla no mueve el cierre'
 );
 
 -- ── Antes de la apertura ─────────────────────────────────────────────────────
