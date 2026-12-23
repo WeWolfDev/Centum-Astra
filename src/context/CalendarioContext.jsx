@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useAuth } from './AuthContext';
-import { GRUPOS_EJEMPLO, eventosEjemplo } from '../data/eventosEjemplo';
+import { GRUPOS_EJEMPLO, TODOS_LOS_GRUPOS, eventosEjemplo } from '../data/eventosEjemplo';
 import { marcas, puedeVer } from '../lib/calendario';
 import { isSupabaseConfigured } from '../lib/supabaseClient';
 
@@ -28,6 +28,8 @@ export function CalendarioProvider({ children }) {
   const { user } = useAuth();
   const [eleccion, setEleccion] = useState(eleccionGuardada);
   const [pausas, setPausas] = useState(0);
+  // Viven en memoria: duran al cambiar de cuenta y se reinician al recargar.
+  const [eventos, setEventos] = useState(() => (isSupabaseConfigured ? [] : eventosEjemplo(new Date())));
 
   const cambiar = useCallback(siguiente => {
     setEleccion(siguiente);
@@ -49,15 +51,27 @@ export function CalendarioProvider({ children }) {
   const email = user?.email;
   // Profesores y administradores trabajan con tablas anchas: a ellos les empieza oculto.
   const abierto = eleccion ?? (rol === 'student' && window.innerWidth >= ANCHO_PARA_ABRIR);
-  const lista = useMemo(() => {
-    if (!disponible) return [];
-    const quien = { rol, grupos: GRUPOS_EJEMPLO[email] ?? [] };
-    return marcas(eventosEjemplo(new Date()).filter(e => puedeVer(e, quien)));
-  }, [disponible, rol, email]);
+  const quien = useMemo(
+    () => ({ rol, email, grupos: rol === 'admin' ? TODOS_LOS_GRUPOS : GRUPOS_EJEMPLO[email] ?? [] }),
+    [rol, email],
+  );
+  const lista = useMemo(
+    () => (disponible ? marcas(eventos.filter(e => puedeVer(e, quien))) : []),
+    [disponible, eventos, quien],
+  );
+
+  /** Crea el evento, o cambia el que tenga ese `id`. */
+  const guardar = useCallback((datos, id) => {
+    setEventos(actuales => (id
+      ? actuales.map(e => (e.id === id ? { ...e, ...datos } : e))
+      : [...actuales, { ...datos, id: `nuevo-${Date.now()}`, creadoPor: email }]));
+  }, [email]);
+
+  const eliminar = useCallback(id => setEventos(actuales => actuales.filter(e => e.id !== id)), []);
 
   const value = useMemo(
-    () => ({ disponible, pausado: pausas > 0, abierto: disponible && abierto && pausas === 0, cambiar, pausar, marcas: lista }),
-    [disponible, abierto, pausas, cambiar, pausar, lista],
+    () => ({ disponible, pausado: pausas > 0, abierto: disponible && abierto && pausas === 0, cambiar, pausar, marcas: lista, quien, guardar, eliminar }),
+    [disponible, abierto, pausas, cambiar, pausar, lista, quien, guardar, eliminar],
   );
 
   return <CalendarioContext.Provider value={value}>{children}</CalendarioContext.Provider>;

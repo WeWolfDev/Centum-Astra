@@ -7,6 +7,7 @@ import Marca from './Marca';
 
 const titlesByRole = {
   student: {
+    calendar:  'Calendario',
     dashboard: 'Inicio',
     modules:   'Módulos',
     videos:    'Videoteca',
@@ -15,11 +16,13 @@ const titlesByRole = {
     payments:  'Pagos',
   },
   teacher: {
+    calendar:  'Calendario',
     dashboard: 'Mis alumnos',
     modules:   'Material',
     exam:      'Quizzes',
   },
   admin: {
+    calendar:  'Calendario',
     dashboard: 'Cuentas',
     courses:   'Cursos',
     modules:   'Material',

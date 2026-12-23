@@ -1,0 +1,49 @@
+import { describe, expect, test } from 'vitest';
+import { camposDe, camposNuevos, errores, eventoDe } from './formularioEvento';
+
+const ahora = new Date(2026, 11, 22, 10, 0);
+const profesor = { rol: 'teacher', grupos: ['A1', 'A2'] };
+const completo = { ...camposNuevos(profesor, '2026-12-24'), titulo: ' Repaso ', hora: '17:00', grupos: ['A1'] };
+const revisar = (campos, esNuevo = true) => errores(campos, { ahora, esNuevo });
+
+const quiz = {
+  tipo: 'quiz', titulo: 'Biología', descripcion: '',
+  inicio: new Date(2026, 11, 20, 8), fin: new Date(2026, 11, 22, 23, 59), audiencia: { grupos: ['A1'] },
+};
+
+test('camposNuevos: el administrador empieza en todos y un solo grupo ya va elegido', () => {
+  expect(camposNuevos({ rol: 'admin', grupos: ['A1', 'A2'] })).toMatchObject({ para: 'todos', grupos: [] });
+  expect(camposNuevos({ rol: 'teacher', grupos: ['A3'] })).toMatchObject({ para: 'grupos', grupos: ['A3'] });
+});
+
+test('un evento pasa al formulario y regresa igual', () => {
+  expect(camposDe(quiz)).toMatchObject({ dia: '2026-12-20', hora: '08:00', diaFin: '2026-12-22', horaFin: '23:59' });
+  expect(eventoDe(camposDe(quiz))).toEqual(quiz);
+});
+
+test('eventoDe: un evento termina el mismo día y un aviso no termina', () => {
+  expect(eventoDe({ ...completo, tipo: 'evento', horaFin: '18:00' })).toMatchObject({ titulo: 'Repaso', fin: new Date(2026, 11, 24, 18) });
+  expect(eventoDe({ ...completo, horaFin: '18:00' }).fin).toBeUndefined();
+});
+
+describe('errores', () => {
+  test('uno completo no tiene', () => {
+    expect(revisar(completo)).toEqual({});
+  });
+
+  test('pide lo que falta', () => {
+    expect(Object.keys(revisar(camposNuevos(profesor)))).toEqual(['titulo', 'dia', 'hora', 'grupos']);
+    expect(Object.keys(revisar({ ...camposDe(quiz), diaFin: '', horaFin: '' }, false))).toEqual(['diaFin', 'horaFin']);
+  });
+
+  test('uno nuevo no puede ser en el pasado; editar uno pasado sí', () => {
+    expect(revisar({ ...completo, dia: '2026-12-21' })).toHaveProperty('dia', 'Esa fecha ya pasó.');
+    expect(revisar({ ...completo, dia: '2026-12-22', hora: '09:00' })).toHaveProperty('hora', 'Esa hora ya pasó.');
+    expect(revisar({ ...completo, dia: '2026-12-21' }, false)).toEqual({});
+  });
+
+  test('no puede terminar antes de empezar', () => {
+    expect(revisar({ ...completo, tipo: 'evento', horaFin: '16:00' })).toHaveProperty('horaFin');
+    expect(revisar({ ...camposDe(quiz), diaFin: '2026-12-19' }, false).horaFin).toMatch(/después de la apertura/);
+  });
+});

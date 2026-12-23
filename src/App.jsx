@@ -23,6 +23,7 @@ import MaestroQuizzes from './pages/exam/MaestroQuizzes';
 import PagosAdmin from './pages/admin/PagosAdmin';
 import PagosAlumno from './pages/student/PagosAlumno';
 import CentumNotes from './pages/student/CentumNotes';
+import Calendario from './pages/calendario/Calendario';
 import { estaAbierta } from './lib/calendario';
 
 function AppContent() {
@@ -66,6 +67,11 @@ function AppContent() {
     if (isMobile) cambiarCalendario(false);
   }
 
+  function verCalendarioCompleto() {
+    handleNavigation('calendar');
+    if (isMobile) cambiarCalendario(false);
+  }
+
   const [showLogin, setShowLogin] = useState(false);
 
   // Evita mostrar la landing un instante mientras se restaura la sesión de Supabase.
@@ -83,6 +89,8 @@ function AppContent() {
   }
 
   function renderSection() {
+    if (activeSection === 'calendar') return <Calendario compacto={isMobile} onAbrir={abrirDesdeCalendario} />;
+
     if (user.role === 'admin') {
       if (activeSection === 'dashboard') return <AdminDashboard view="overview" onNavigate={handleNavigation} />;
       if (activeSection === 'students')  return <AdminDashboard view="students" />;
@@ -169,6 +177,7 @@ function AppContent() {
                 pantallaCompleta={isMobile}
                 onOcultar={ocultarCalendario}
                 onAbrir={abrirDesdeCalendario}
+                onVerCompleto={verCalendarioCompleto}
               />
             )}
           </div>
