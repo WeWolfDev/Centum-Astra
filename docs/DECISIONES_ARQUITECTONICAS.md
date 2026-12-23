@@ -305,7 +305,7 @@ La elección del hosting del frontend y la verificación del proyecto/plan/regi�
 - [ ] Diseñar y probar políticas RLS y grants para todas las tablas y buckets expuestos.
 - [ ] Definir qué operaciones irán por APIs Supabase, Edge Functions y/o funciones SQL.
 - [ ] Confirmar Supabase Storage para PDFs e imágenes; establecer cuotas, análisis de archivos y recuperación.
-- [ ] Definir política de respaldos de PostgreSQL y exportación/restauración de objetos de Storage; probar restauración.
+- [x] Definir política de respaldos de PostgreSQL y exportación/restauración de objetos de Storage; probar restauración (`docs/RESPALDOS_Y_RECUPERACION.md`, simulacro local).
 - [ ] Si los enlaces de Drive serán privados por cuenta/grupo o accesibles por enlace, y cómo se administrará el alta/baja de permisos.
 - [ ] Requisitos de retención, respaldo, RPO/RTO y volumen concurrente esperado.
 - [ ] Necesidad de correo transaccional, reportes descargables y notificaciones.
@@ -335,7 +335,7 @@ La siguiente matriz evita marcar como resuelto un issue únicamente porque la ar
 | #33–#37 · Integración de frontend | Pendiente | Las pantallas principales todavía consumen mocks o estado en memoria. |
 | #38 · Ambientes | Parcial | La configuración local existe; faltan proyectos independientes de desarrollo, staging y producción. |
 | #39 · Migraciones | Parcial | Hay una migración inicial; falta el flujo de validación y promoción con Supabase CLI. |
-| #40 · Recuperación y monitoreo | Pendiente | Faltan plan, responsables, restauración probada y objetivos RPO/RTO. |
+| #40 · Recuperación y monitoreo | Parcial | Responsables, RPO/RTO, procedimientos separados de base y Storage, respuesta a incidentes y restauración probada en local en `docs/RESPALDOS_Y_RECUPERACION.md`. Falta que el cliente elija el plan de Supabase y programar el respaldo en producción (#92). |
 | #41 · Aceptación y lanzamiento | Bloqueado | Solo procede después de cerrar los issues técnicos y obtener aprobación en staging. |
 
 El primer entregable técnico no debe publicarse como producción hasta que #24 esté aprobado, las políticas RLS del dominio hayan sido probadas con los tres roles y #41 tenga evidencia de aceptación. Los cambios de autenticación deben conservarse aunque se pospongan los demás módulos, porque eliminan la validación de credenciales en el navegador y establecen la integración inicial con Supabase.

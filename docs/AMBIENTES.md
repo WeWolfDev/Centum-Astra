@@ -66,4 +66,4 @@ Cada PR publica una vista previa; `netlify.toml` define sus rutas internas. Los 
 ## Exclusivo de Producción
 
 - **Una sesión por usuario:** el cliente pidió impedir sesiones simultáneas. Supabase solo lo ofrece en plan Pro o superior, en **Authentication > Sessions**. Mientras no se active, una cuenta puede usarse en varios dispositivos.
-- **Respaldos:** confirma la retención del plan contratado (issue #40).
+- **Respaldos:** programa el respaldo propio de la base y de Storage y confirma la retención del plan contratado, según `docs/RESPALDOS_Y_RECUPERACION.md` (#40).

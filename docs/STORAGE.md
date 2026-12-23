@@ -103,26 +103,16 @@ npm run respaldo:storage -- /ruta/de/respaldos      # crea storage-<fecha>/
 Cada respaldo es una carpeta `storage-<fecha>/` con un subdirectorio por bucket
 y un `manifiesto.json` con ruta, tipo, tamaño y sha256 de cada archivo. Al
 terminar se borran los respaldos más antiguos y se conservan los últimos
-`RESPALDO_RETENER` (por omisión 14). El manifiesto se escribe al final: una
+`RESPALDO_RETENER` (por omisión 7: uno cada 3 días durante 3 semanas). El manifiesto se escribe al final: una
 carpeta sin `manifiesto.json` es un respaldo que falló, no cuenta para la poda y
 se puede borrar a mano después de revisar el log.
 
 ### Copia periódica
 
-El respaldo se programa en un equipo o servidor de confianza que guarde la clave
-secreta y la carpeta de respaldos cifradas. No se usa GitHub Actions: los
-artefactos quedarían en GitHub e incluyen términos firmados por adultos
-responsables de menores.
-
-Ejemplo de cron para correrlo diario a las 03:00 (`crontab -e`):
-
-```cron
-0 3 * * * cd /opt/centum-astra && . ./.respaldo.env && /usr/bin/node scripts/respaldo-storage.mjs respaldar /respaldos/centum-astra >> /var/log/centum-respaldo-storage.log 2>&1
-```
-
-`.respaldo.env` exporta `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`, con
-permisos `600` y fuera de Git. Conviene copiar la carpeta de respaldos a un
-segundo lugar (otro disco o un bucket de otro proveedor) y revisar el log cada semana.
+Se programa cada 3 días junto con el respaldo de la base, en un equipo de
+confianza y nunca en GitHub Actions: los respaldos incluyen términos firmados
+por adultos responsables de menores. Dónde corre, el cron, `.respaldo.env` y la
+revisión semanal están en `docs/RESPALDOS_Y_RECUPERACION.md`.
 
 ### Recuperar
 
@@ -141,4 +131,6 @@ La restauración no vuelve a llamar `confirm_material_file`: los avisos de
 reemplazo no se disparan y los alumnos siguen viendo el material como estaba.
 
 Simulacro probado en local (2026-11-21): respaldo de los tres buckets, borrado
-de un archivo, restauración 5 de 5 y contenido verificado.
+de un archivo, restauración 5 de 5 y contenido verificado. El simulacro de
+pérdida total, con la base y los cuatro buckets, es
+`scripts/simulacro-respaldos.sh` (ver `docs/RESPALDOS_Y_RECUPERACION.md`).

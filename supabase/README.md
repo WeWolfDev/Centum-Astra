@@ -70,4 +70,5 @@ supabase functions serve         # Sirve admin-users en local
 Un cambio de esquema o de políticas debe acompañarse de su prueba en
 `supabase/tests/database/`. Los ambientes remotos se describen en
 `docs/AMBIENTES.md`; los buckets, sus permisos y el respaldo de archivos, en
-`docs/STORAGE.md`.
+`docs/STORAGE.md`; los respaldos de la base, la restauración y la respuesta a
+incidentes, en `docs/RESPALDOS_Y_RECUPERACION.md`.
