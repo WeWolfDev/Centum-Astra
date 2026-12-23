@@ -116,6 +116,15 @@ describe('operaciones del intento', () => {
     await expect(submitAttempt('a1')).rejects.toThrow('No se pudo completar la acción');
   });
 
+  test.each([
+    ['CA054', 'todavía no abre'],
+    ['CA055', 'ya cerró'],
+    ['CA056', 'no está asignada a tu grupo'],
+  ])('fuera de la ventana de su grupo no inicia (%s)', async (code, mensaje) => {
+    fake.respuestas.rpc = { data: null, error: { code } };
+    await expect(startAttempt('e1')).rejects.toThrow(mensaje);
+  });
+
   test('carga la revisión del intento terminado', async () => {
     fake.respuestas.rpc.data = [
       {
