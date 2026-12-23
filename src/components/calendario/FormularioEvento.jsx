@@ -5,7 +5,7 @@ import Input from '../rediseno/Input';
 import Modal from '../rediseno/Modal';
 import { ICONOS } from './iconosEvento';
 import { TIPOS_EVENTO, esEvaluacion, textoIntentos } from '../../lib/calendario';
-import { LARGO_DESCRIPCION, LARGO_TITULO, camposDe, camposNuevos, errores, eventoDe, gruposDisponibles } from '../../lib/formularioEvento';
+import { LARGO_DESCRIPCION, LARGO_TITULO, camposDe, camposDeAsignacion, camposNuevos, errores, eventoDe, gruposDisponibles } from '../../lib/formularioEvento';
 
 const ETIQUETA = 'block mb-1.5 p-0 text-xs font-medium text-white/70 tracking-wide';
 
@@ -34,11 +34,7 @@ function Opcion({ tipo, nombre, marcada, onCambio, children }) {
 
 function Audiencia({ campos, cambiar, rol, grupos, error }) {
   const id = useId();
-  const opciones = [
-    ['todos', 'Todos'],
-    ...(esEvaluacion(campos) ? [] : [['profesores', 'Solo profesores']]),
-    ['grupos', 'Por grupo'],
-  ];
+  const opciones = [['todos', 'Todos'], ['profesores', 'Solo profesores'], ['grupos', 'Por grupo']];
   const ids = grupos.map(g => g.id);
   const todos = ids.every(id => campos.grupos.includes(id));
   const alternar = grupo => cambiar({
@@ -49,7 +45,7 @@ function Audiencia({ campos, cambiar, rol, grupos, error }) {
     <fieldset className="m-0 p-0 border-0 min-w-0" aria-describedby={error ? `${id}-error` : undefined}>
       <legend className={ETIQUETA}>¿Para quién?</legend>
       <div className="flex flex-col gap-2">
-        {rol === 'admin' && (
+        {rol === 'admin' && !esEvaluacion(campos) && (
           <div className="flex flex-wrap gap-2">
             {opciones.map(([valor, texto]) => (
               <Opcion key={valor} tipo="radio" nombre={`${id}-para`} marcada={campos.para === valor} onCambio={() => cambiar({ para: valor })}>
@@ -103,10 +99,14 @@ function Fechas({ campos, fallas, texto }) {
   );
 }
 
-// Crear o editar algo del calendario. De un quiz o simulador solo se cambian las
+// Crear o editar algo del calendario, o asignar una `evaluacion`. De un quiz o simulador solo se cambian las
 // fechas y los grupos: su contenido se edita en su sección.
-export default function FormularioEvento({ evento, dia, quien, onGuardar, onCerrar }) {
-  const [campos, setCampos] = useState(() => (evento ? camposDe(evento) : camposNuevos(quien, dia)));
+export default function FormularioEvento({ evento, evaluacion: porAsignar, dia, quien, onGuardar, onCerrar }) {
+  const grupos = gruposDisponibles({ evento, evaluacion: porAsignar }, quien.grupos);
+  const [campos, setCampos] = useState(() => {
+    if (evento) return camposDe(evento);
+    return porAsignar ? camposDeAsignacion(porAsignar, { rol: quien.rol, grupos }) : camposNuevos(quien, dia);
+  });
   const [fallas, setFallas] = useState({});
   const [guardando, setGuardando] = useState(false);
   const [errorGuardar, setErrorGuardar] = useState('');
@@ -114,8 +114,13 @@ export default function FormularioEvento({ evento, dia, quien, onGuardar, onCerr
   const primero = useRef(null);
   const idDescripcion = useId();
   const evaluacion = esEvaluacion(campos);
-  const grupos = gruposDisponibles(evento, quien.grupos);
   const intentos = evento ? textoIntentos(evento) : '';
+
+  const nombreTipo = TIPOS_EVENTO[campos.tipo].toLowerCase();
+  let titulo = 'Crear evento';
+  let accion = 'Crear evento';
+  if (evento) [titulo, accion] = [`Editar ${nombreTipo}`, 'Guardar cambios'];
+  if (porAsignar) [titulo, accion] = [`Asignar ${nombreTipo}`, 'Asignar'];
 
   const cambiar = cambios => setCampos(actuales => ({ ...actuales, ...cambios }));
   const texto = campo => e => cambiar({ [campo]: e.target.value });
@@ -143,7 +148,7 @@ export default function FormularioEvento({ evento, dia, quien, onGuardar, onCerr
     <Modal
       abierto
       onCerrar={onCerrar}
-      titulo={evento ? `Editar ${TIPOS_EVENTO[evento.tipo].toLowerCase()}` : 'Crear evento'}
+      titulo={titulo}
       cerrarAlClickScrim={false}
       initialFocusRef={primero}
     >
@@ -197,7 +202,7 @@ export default function FormularioEvento({ evento, dia, quien, onGuardar, onCerr
 
         <footer className="flex gap-2.5 flex-wrap justify-end">
           <Boton variant="secundario" onClick={onCerrar}>Cancelar</Boton>
-          <Boton type="submit" isLoading={guardando}>{evento ? 'Guardar cambios' : 'Crear evento'}</Boton>
+          <Boton type="submit" isLoading={guardando}>{accion}</Boton>
         </footer>
       </form>
     </Modal>

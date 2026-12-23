@@ -11,7 +11,7 @@ import AvisoDatosEjemplo from '../../components/rediseno/AvisoDatosEjemplo';
 import Boton from '../../components/rediseno/Boton';
 import DialogoConfirmacion from '../../components/rediseno/DialogoConfirmacion';
 import { useCalendario, usePausarCalendario } from '../../context/CalendarioContext';
-import { TIPOS_EVENTO, fechaCorta, fechaDeDia, nombreMes, textoAudiencia, textoIntentos } from '../../lib/calendario';
+import { TIPOS_EVENTO, esEvaluacion, fechaCorta, fechaDeDia, nombreMes, textoAudiencia, textoIntentos } from '../../lib/calendario';
 import { fechaLocal } from '../../lib/estrellas';
 
 const mismoMes = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
@@ -24,6 +24,25 @@ function listaDe({ marcas, elegido, mes, ahora }) {
   const delMes = marcas.filter(m => mismoMes(m.fecha, mes));
   if (!mismoMes(mes, ahora)) return { titulo: nombreMes(mes), visibles: delMes, vacio: 'No hay actividades este mes.' };
   return { titulo: 'Lo que sigue este mes', visibles: delMes.filter(m => m.hasta >= ahora), vacio: 'No queda nada este mes.' };
+}
+
+/** Qué pasa al eliminar. De una evaluación solo se quita la asignación. */
+function confirmacionDe(evento) {
+  const quienes = textoAudiencia(evento.audiencia);
+  if (esEvaluacion(evento)) {
+    return {
+      titulo: `¿Quitar este ${TIPOS_EVENTO[evento.tipo].toLowerCase()} del calendario?`,
+      mensaje: [
+        `${quienes}: ya no se podrá contestar “${evento.titulo}”, y lo que esté abierto se entrega.`,
+        textoIntentos(evento),
+        'Los resultados se conservan.',
+      ].filter(Boolean).join(' '),
+    };
+  }
+  return {
+    titulo: `¿Eliminar este ${TIPOS_EVENTO[evento.tipo].toLowerCase()}?`,
+    mensaje: `“${evento.titulo}” se quitará del calendario (${quienes}). No se puede deshacer.`,
+  };
 }
 
 function PieEvento({ evento, compacto, onEditar, onEliminar }) {
@@ -74,7 +93,7 @@ export default function Calendario({ compacto, onAbrir }) {
   // Si falla, el formulario sigue abierto y muestra el error.
   async function alGuardar(datos) {
     const { evento } = dialogo;
-    await guardar(datos, evento?.id);
+    await guardar({ ...datos, evaluacionId: evento?.evaluacionId }, evento?.id);
     setMes(datos.inicio);
     pedirMes(datos.inicio);
     setElegido(fechaLocal(datos.inicio));
@@ -148,12 +167,7 @@ export default function Calendario({ compacto, onAbrir }) {
       <DialogoConfirmacion
         abierto={Boolean(porEliminar)}
         tono="danger"
-        titulo={porEliminar ? `¿Eliminar este ${TIPOS_EVENTO[porEliminar.tipo].toLowerCase()}?` : ''}
-        mensaje={porEliminar && [
-          `“${porEliminar.titulo}” se quitará del calendario (${textoAudiencia(porEliminar.audiencia)}).`,
-          textoIntentos(porEliminar),
-          'No se puede deshacer.',
-        ].filter(Boolean).join(' ')}
+        {...(porEliminar ? confirmacionDe(porEliminar) : { titulo: '' })}
         textoConfirmar="Eliminar"
         onConfirmar={alEliminar}
         onCancelar={cerrar}

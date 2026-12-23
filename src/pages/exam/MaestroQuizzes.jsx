@@ -10,6 +10,7 @@ import { useMemo, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { mockModules } from '../../data/mockData';
 import { useMaterial } from '../../context/MaterialContext';
+import BotonAsignar from '../../components/calendario/BotonAsignar';
 import IconSubject from '../../components/rediseno/IconSubject';
 import Pastilla from '../../components/rediseno/Pastilla';
 import Pestanas from '../../components/rediseno/Pestanas';
@@ -57,6 +58,7 @@ function EvaluacionCreadaCard({ evaluacion, onEliminar }) {
           <span>{evaluacion.preguntas.length} pregunta{evaluacion.preguntas.length === 1 ? '' : 's'}</span>
         </div>
       </div>
+      <BotonAsignar evaluacion={{ id: evaluacion.id, tipo: evaluacion.tipo, titulo: evaluacion.tema }} />
       <button
         type="button"
         onClick={() => onEliminar(evaluacion.id)}

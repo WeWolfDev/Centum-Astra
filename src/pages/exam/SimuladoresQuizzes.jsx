@@ -74,9 +74,10 @@ function buildMateriasConProgreso() {
 
 // Con Supabase, el alumno resuelve las evaluaciones publicadas y ve sus
 // resultados reales (#36); sin él (modo demo), la pantalla de ejemplo.
-// `evaluacionInicial` abre una de las del demo, al llegar desde el calendario.
+// Al llegar desde el calendario, `evaluacionInicial` abre la del demo; con
+// cuentas reales solo la señala, porque iniciarla echa a andar el reloj.
 export default function SimuladoresQuizzes({ evaluacionInicial = null }) {
-  if (isSupabaseConfigured) return <SimuladoresAlumno />;
+  if (isSupabaseConfigured) return <SimuladoresAlumno evaluacionInicial={evaluacionInicial} />;
   return <SimuladoresDemo evaluacionInicial={evaluacionInicial} />;
 }
 

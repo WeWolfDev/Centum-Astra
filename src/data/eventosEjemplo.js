@@ -29,7 +29,7 @@ export function eventosEjemplo(hoy) {
     { id: 'quiz-biologia', tipo: 'quiz', titulo: biologia.titulo, inicio: en(-3, 8), fin: en(0, 23, 59), audiencia: { grupos: de('A1') }, evaluacionId: biologia.id, creadoPor: SOFIA, intentos: 3 },
     { id: 'aviso-profesores', tipo: 'aviso', titulo: 'Reunión de profesores', inicio: en(2, 17), audiencia: 'profesores', creadoPor: ADMIN },
     { id: 'quiz-geometria', tipo: 'quiz', titulo: geometria.titulo, inicio: en(3, 8), fin: en(6, 20), audiencia: { grupos: de('A1', 'A2') }, evaluacionId: geometria.id, creadoPor: SOFIA },
-    { id: 'simulador', tipo: 'simulador', titulo: 'EXANI-II completo', inicio: en(sabado, 8), fin: en(sabado, 12), audiencia: 'todos', evaluacionId: simuladorMuestra.id, creadoPor: ADMIN },
+    { id: 'simulador', tipo: 'simulador', titulo: 'EXANI-II completo', inicio: en(sabado, 8), fin: en(sabado, 12), audiencia: { grupos: TODOS_LOS_GRUPOS }, evaluacionId: simuladorMuestra.id, creadoPor: ADMIN },
     { id: 'evento-dudas', tipo: 'evento', titulo: 'Sesión de dudas', inicio: en(sabado + 2, 19), fin: en(sabado + 2, 20), audiencia: 'todos', creadoPor: ADMIN, descripcion: 'Trae tus preguntas del simulador.' },
     { id: 'quiz-redaccion', tipo: 'quiz', titulo: 'Coherencia y cohesión', inicio: en(5, 8), fin: en(9, 20), audiencia: { grupos: de('A3') }, creadoPor: CARLOS },
   ];

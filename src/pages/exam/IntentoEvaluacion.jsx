@@ -5,12 +5,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, ChevronLeft, ChevronRight, Clock, ExternalLink, WifiOff } from 'lucide-react';
 import { formatoReloj, loadAnswers, loadQuestions, saveAnswer, submitAttempt } from '../../lib/evaluacionesService';
+import { usePausarCalendario } from '../../context/CalendarioContext';
+import { fechaHora } from '../../lib/calendario';
 import { enlaceSeguro } from '../../lib/materialService';
 import Boton from '../../components/rediseno/Boton';
 import DialogoConfirmacion from '../../components/rediseno/DialogoConfirmacion';
 import EstadoVacio from '../../components/rediseno/EstadoVacio';
 
 const SEGUNDO = 1000;
+const ULTIMA_HORA = 60 * 60; // segundos
 const AVISOS_MINUTOS = [5, 1];
 
 // Cuenta hacia la hora de cierre del servidor; al llegar a cero avisa una vez.
@@ -32,8 +35,17 @@ function useSegundosRestantes(expiresAt, onVencido) {
   return restantes;
 }
 
-function Reloj({ restantes }) {
+// Sin límite de tiempo, el intento vence al cierre: se dice la fecha y la cuenta
+// regresiva empieza en la última hora.
+function Reloj({ restantes, expiresAt, conLimite }) {
   if (restantes == null) return null;
+  if (!conLimite && restantes > ULTIMA_HORA) {
+    return (
+      <p className="m-0 inline-flex items-center gap-2 text-sm font-semibold text-white">
+        <Clock size={18} aria-hidden="true" /> Cierra el {fechaHora(new Date(expiresAt))}
+      </p>
+    );
+  }
   const minutos = Math.ceil(restantes / 60);
   const urgente = restantes <= 60;
   return (
@@ -166,6 +178,9 @@ export default function IntentoEvaluacion({ evaluacion, intento, onTerminado, on
     }
   }, [intento.id, onTerminado]);
 
+  usePausarCalendario(); // durante un quiz o simulador distrae
+  const conLimite = Boolean(evaluacion.timeLimitMinutes);
+
   const alVencer = useCallback(() => void terminar('tiempo'), [terminar]);
   const restantes = useSegundosRestantes(intento.expiresAt, alVencer);
 
@@ -218,11 +233,11 @@ export default function IntentoEvaluacion({ evaluacion, intento, onTerminado, on
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <button type="button" onClick={onSalir} className="min-h-[32px] text-sm text-white/70 hover:text-white">
-            ← Salir{intento.expiresAt ? ' (el reloj sigue corriendo)' : ''}
+            ← Salir{conLimite ? ' (el reloj sigue corriendo)' : ''}
           </button>
           <h1 className="m-0 mt-1 font-display text-2xl font-bold text-white">{evaluacion.title}</h1>
         </div>
-        <Reloj restantes={restantes} />
+        <Reloj restantes={restantes} expiresAt={intento.expiresAt} conLimite={conLimite} />
       </header>
 
       {pendientes.size > 0 && (

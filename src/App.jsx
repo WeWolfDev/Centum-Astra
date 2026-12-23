@@ -61,7 +61,8 @@ function AppContent() {
 
   function abrirDesdeCalendario(evento) {
     handleNavigation('exam');
-    if (evento.evaluacionId && estaAbierta(evento, new Date())) {
+    // Con cuentas reales la sección solo la señala; en la demo se abre, si ya se puede.
+    if (evento.evaluacionId && (!calendario.esEjemplo || estaAbierta(evento, new Date()))) {
       setPedida(actual => ({ id: evento.evaluacionId, vez: actual.vez + 1 }));
     }
     if (isMobile) cambiarCalendario(false);

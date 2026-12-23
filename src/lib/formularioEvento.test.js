@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { camposDe, camposNuevos, errores, eventoDe, gruposDisponibles } from './formularioEvento';
+import { camposDe, camposDeAsignacion, camposNuevos, errores, eventoDe, gruposDisponibles } from './formularioEvento';
 
 const ahora = new Date(2026, 11, 22, 10, 0);
 const de = (...codigos) => codigos.map(codigo => ({ id: `id-${codigo}`, codigo }));
@@ -29,8 +29,17 @@ test('eventoDe: un evento termina el mismo día y un aviso no termina', () => {
 
 test('gruposDisponibles conserva un grupo del evento que ya no está activo', () => {
   const evento = { ...quiz, audiencia: { grupos: de('A1', 'Viejo') } };
-  expect(gruposDisponibles(evento, profesor.grupos).map(g => g.codigo)).toEqual(['A1', 'A2', 'Viejo']);
-  expect(gruposDisponibles(undefined, profesor.grupos)).toEqual(profesor.grupos);
+  expect(gruposDisponibles({ evento }, profesor.grupos).map(g => g.codigo)).toEqual(['A1', 'A2', 'Viejo']);
+  expect(gruposDisponibles({}, profesor.grupos)).toEqual(profesor.grupos);
+});
+
+test('una evaluación solo se asigna a grupos de su curso', () => {
+  const grupos = [{ id: '1', codigo: 'A1', cursoId: 'c1' }, { id: '2', codigo: 'B1', cursoId: 'c2' }, { id: '3', codigo: 'A2', cursoId: 'c1' }];
+  const codigos = lista => lista.map(g => g.codigo);
+  expect(codigos(gruposDisponibles({ evaluacion: { cursoId: 'c1' } }, grupos))).toEqual(['A1', 'A2']);
+  const evento = { ...quiz, audiencia: { grupos: [{ id: '3', codigo: 'A2' }] } };
+  expect(codigos(gruposDisponibles({ evento }, grupos))).toEqual(['A1', 'A2']);
+  expect(codigos(gruposDisponibles({ evento: { ...evento, tipo: 'aviso' } }, grupos))).toEqual(['A1', 'B1', 'A2']);
 });
 
 describe('errores', () => {
@@ -47,6 +56,16 @@ describe('errores', () => {
     expect(revisar({ ...completo, dia: '2026-12-21' })).toHaveProperty('dia', 'Esa fecha ya pasó.');
     expect(revisar({ ...completo, dia: '2026-12-22', hora: '09:00' })).toHaveProperty('hora', 'Esa hora ya pasó.');
     expect(revisar({ ...completo, dia: '2026-12-21' }, false)).toEqual({});
+  });
+
+  test('una asignación puede haber abierto ya, pero no estar cerrada', () => {
+    const asignacion = {
+      ...camposDeAsignacion({ tipo: 'quiz', titulo: 'Biología' }, { rol: 'admin', grupos: profesor.grupos }),
+      dia: '2026-12-21', hora: '08:00', diaFin: '2026-12-22', horaFin: '20:00', grupos: ['id-A1'],
+    };
+    expect(asignacion.para).toBe('grupos');
+    expect(revisar(asignacion)).toEqual({});
+    expect(revisar({ ...asignacion, horaFin: '09:00' })).toEqual({ horaFin: 'Ese cierre ya pasó.' });
   });
 
   test('no puede terminar antes de empezar', () => {

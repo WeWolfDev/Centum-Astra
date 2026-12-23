@@ -45,6 +45,9 @@ export function fechaCorta(fecha) {
   return `${dia}/${mes}/${anio}`;
 }
 
+/** "25/12/2026, 8:00 p.m." */
+export const fechaHora = fecha => `${fechaCorta(fecha)}, ${HORA.format(fecha)}`;
+
 /** Medianoche local de un día 'aaaa-mm-dd'. */
 export function fechaDeDia(dia) {
   const [anio, mes, numero] = dia.split('-').map(Number);
@@ -96,6 +99,12 @@ export function estaAbierta(evento, ahora) {
 }
 
 export const SEMANA = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+
+/** Lo que el alumno necesita saber de las fechas: "Abre el 25/12/2026, 8:00 a.m." */
+export function textoVentana(evento, ahora) {
+  if (ahora < evento.inicio) return `Abre el ${fechaHora(evento.inicio)}`;
+  return `${ahora < evento.fin ? 'Cierra' : 'Cerró'} el ${fechaHora(evento.fin)}`;
+}
 
 /** Días de un mes en semanas de lunes a domingo; `null` son los huecos. */
 export function cuadricula(anio, mes) {
