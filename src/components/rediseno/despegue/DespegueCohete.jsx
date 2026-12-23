@@ -112,6 +112,9 @@ export default function DespegueCohete({ medirOrigen, onFin }) {
     let separado = false;
 
     function cuadro(ahora) {
+      // Al desmontar, React suelta las refs antes de limpiar este efecto: puede
+      // colarse un cuadro sin escena.
+      if (!escena.current) return;
       const t = (ahora - inicio) / 1000;
       if (t >= FIN) {
         cerrar();
