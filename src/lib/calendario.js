@@ -1,8 +1,8 @@
-// Reglas del calendario (#136), sin React. La base replicará la visibilidad con
-// RLS (#135); aquí se usan con los eventos de ejemplo.
+// Reglas del calendario (#136), sin React. `puedeVer` y `puedeEditar` son solo
+// para los eventos de ejemplo: con cuentas reales decide la base (#135).
 //
-// Evento: { id, tipo, titulo, descripcion?, inicio, fin?, creadoPor,
-// audiencia: 'todos' | 'profesores' | { grupos: [] }, evaluacionId?, intentos? }
+// Evento: { id, tipo, titulo, descripcion?, inicio, fin?, editable,
+// audiencia: 'todos' | 'profesores' | { grupos: [{ id, codigo }] }, evaluacionId?, intentos? }
 import { fechaLocal } from './estrellas';
 
 export const TIPOS_EVENTO = { quiz: 'Quiz', simulador: 'Simulador', aviso: 'Aviso', evento: 'Evento' };
@@ -15,7 +15,7 @@ export function puedeVer(evento, { rol, grupos }) {
   const { audiencia } = evento;
   if (rol === 'admin' || audiencia === 'todos') return true;
   if (audiencia === 'profesores') return rol === 'teacher';
-  return audiencia.grupos.some(g => grupos.includes(g));
+  return audiencia.grupos.some(g => grupos.some(suyo => suyo.id === g.id));
 }
 
 /** El administrador cambia todo; el profesor, solo lo que creó; el alumno, nada. */
@@ -28,7 +28,7 @@ export function textoAudiencia(audiencia) {
   if (audiencia === 'todos') return 'Todos';
   if (audiencia === 'profesores') return 'Solo profesores';
   const { grupos } = audiencia;
-  return `${grupos.length === 1 ? 'Grupo' : 'Grupos'} ${new Intl.ListFormat('es-MX').format(grupos)}`;
+  return `${grupos.length === 1 ? 'Grupo' : 'Grupos'} ${new Intl.ListFormat('es-MX').format(grupos.map(g => g.codigo))}`;
 }
 
 /** Aviso antes de tocar una evaluación contestada, o '' si nadie la ha contestado. */

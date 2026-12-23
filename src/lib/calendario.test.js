@@ -1,13 +1,14 @@
 import { describe, expect, test } from 'vitest';
 import { cuadricula, detalleMarca, estaAbierta, fechaCorta, marcas, puedeEditar, puedeVer, textoAudiencia, textoIntentos } from './calendario';
 
+const de = (...codigos) => codigos.map(codigo => ({ id: codigo, codigo }));
 const ahora = new Date(2026, 11, 22, 10, 0); // martes 22 de diciembre
-const quiz = { id: 'q', tipo: 'quiz', titulo: 'Quiz', inicio: new Date(2026, 11, 20, 8), fin: new Date(2026, 11, 22, 20), audiencia: { grupos: ['A1'] } };
+const quiz = { id: 'q', tipo: 'quiz', titulo: 'Quiz', inicio: new Date(2026, 11, 20, 8), fin: new Date(2026, 11, 22, 20), audiencia: { grupos: de('A1') } };
 const aviso = { id: 'a', tipo: 'aviso', titulo: 'Aviso', inicio: new Date(2026, 11, 21, 19), audiencia: 'todos' };
 
 describe('puedeVer', () => {
-  const alumno = { rol: 'student', grupos: ['A1'] };
-  const profesor = { rol: 'teacher', grupos: ['A2'] };
+  const alumno = { rol: 'student', grupos: de('A1') };
+  const profesor = { rol: 'teacher', grupos: de('A2') };
   const admin = { rol: 'admin', grupos: [] };
   const paraProfesores = { ...aviso, audiencia: 'profesores' };
 
@@ -15,7 +16,7 @@ describe('puedeVer', () => {
     expect(puedeVer(quiz, alumno)).toBe(true);
     expect(puedeVer(aviso, alumno)).toBe(true);
     expect(puedeVer(paraProfesores, alumno)).toBe(false);
-    expect(puedeVer(quiz, { rol: 'student', grupos: ['A3'] })).toBe(false);
+    expect(puedeVer(quiz, { rol: 'student', grupos: de('A3') })).toBe(false);
   });
 
   test('el profesor ve lo de sus grupos, lo de profesores y lo de todos', () => {
@@ -81,8 +82,8 @@ test('puedeEditar: el administrador todo, el profesor lo suyo y el alumno nada',
 test('textos de audiencia e intentos', () => {
   expect(textoAudiencia('todos')).toBe('Todos');
   expect(textoAudiencia('profesores')).toBe('Solo profesores');
-  expect(textoAudiencia({ grupos: ['A1'] })).toBe('Grupo A1');
-  expect(textoAudiencia({ grupos: ['A1', 'A2'] })).toBe('Grupos A1 y A2');
+  expect(textoAudiencia({ grupos: de('A1') })).toBe('Grupo A1');
+  expect(textoAudiencia({ grupos: de('A1', 'A2') })).toBe('Grupos A1 y A2');
   expect(textoIntentos({})).toBe('');
   expect(textoIntentos({ intentos: 1 })).toBe('1 alumno ya lo contestó.');
   expect(textoIntentos({ intentos: 3 })).toBe('3 alumnos ya lo contestaron.');

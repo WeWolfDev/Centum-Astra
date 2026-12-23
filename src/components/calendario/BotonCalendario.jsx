@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { CalendarDays } from 'lucide-react';
 import { fechaLocal } from '../../lib/estrellas';
 import { useCalendario } from '../../context/CalendarioContext';
@@ -6,6 +7,10 @@ import { useCalendario } from '../../context/CalendarioContext';
 // cuántas actividades hay hoy.
 export default function BotonCalendario({ compacto }) {
   const calendario = useCalendario();
+  // La barra superior solo existe con la sesión lista y los términos aceptados:
+  // antes, la base no devolvería nada.
+  const activar = calendario?.activar;
+  useEffect(() => activar?.(), [activar]);
   if (!calendario?.disponible || calendario.pausado) return null;
 
   const { abierto, cambiar, marcas } = calendario;

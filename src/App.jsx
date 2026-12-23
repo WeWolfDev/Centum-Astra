@@ -89,7 +89,7 @@ function AppContent() {
   }
 
   function renderSection() {
-    if (activeSection === 'calendar') return <Calendario compacto={isMobile} onAbrir={abrirDesdeCalendario} />;
+    if (activeSection === 'calendar' && calendario.disponible) return <Calendario compacto={isMobile} onAbrir={abrirDesdeCalendario} />;
 
     if (user.role === 'admin') {
       if (activeSection === 'dashboard') return <AdminDashboard view="overview" onNavigate={handleNavigation} />;
@@ -173,7 +173,7 @@ function AppContent() {
             </main>
             {calendario.abierto && (
               <PanelCalendario
-                marcas={calendario.marcas}
+                calendario={calendario}
                 pantallaCompleta={isMobile}
                 onOcultar={ocultarCalendario}
                 onAbrir={abrirDesdeCalendario}
