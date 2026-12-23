@@ -2,12 +2,10 @@ import { useMemo, useState } from 'react';
 import { ArrowUp, ArrowDown, Flag } from 'lucide-react';
 
 import SimuladorBlock from '../../components/rediseno/SimuladorBlock';
-import QuizBlock from '../../components/rediseno/QuizBlock';
 import Pastilla from '../../components/rediseno/Pastilla';
 import { useMaterial } from '../../context/MaterialContext';
 import { useAuth } from '../../context/AuthContext';
 import BotonPrimario from '../../components/rediseno/BotonPrimario';
-import IconSubject from '../../components/rediseno/IconSubject';
 import { META_OCULTA_POR_DEFECTO, ESCALA_PUNTAJE } from '../../config/rediseno';
 import useMetaDemo from '../../hooks/useMetaDemo';
 import EditorMeta from '../../components/rediseno/EditorMeta';
@@ -16,14 +14,13 @@ import { resultadosParaGrafica } from '../../lib/examScoring';
 import { mockSimuladorPreguntas, mockModules } from '../../data/mockData';
 import { historialSimuladorEjemplo } from '../../data/simuladorEjemplo';
 import AvisoDatosEjemplo from '../../components/rediseno/AvisoDatosEjemplo';
-import { AREA_POR_ID } from '../../config/areas';
 import { isSupabaseConfigured } from '../../lib/supabaseClient';
 import SimuladoresAlumno from './SimuladoresAlumno';
 import QuizDemo from './QuizDemo';
 import ContadorEstrellas from '../../components/rediseno/ContadorEstrellas';
 import { resumen } from '../../lib/estrellas';
 import useEstrellasDemo from '../../hooks/useEstrellasDemo';
-import { quizzesEjemplo, simuladorMuestra } from '../../data/quizzesEjemplo';
+import { simuladorMuestra } from '../../data/quizzesEjemplo';
 
 // Nota de la decisión 1.10: no es un resultado oficial del EXANI-II.
 const NOTA_ESTIMACION = 'Estimación. No es resultado oficial del EXANI-II.';
@@ -40,38 +37,6 @@ function buildSimuladoresHistoricos(email) {
   return resultadosParaGrafica(items);
 }
 
-// TODO(rediseno): tabla real de StudentQuizResult. Mientras tanto, derivamos
-// quizzes recientes a partir de los subtopics de los módulos del alumno.
-function buildQuizzesRecientes() {
-  // Tomar un subtopic representativo de los primeros módulos.
-  const temas = [
-    { tema: 'Coherencia y cohesión',  moduloId: 3, aciertos: 27, total: 30 },
-    { tema: 'Biología celular',       moduloId: 4, aciertos: 26, total: 30 },
-    { tema: 'Geometría analítica',    moduloId: 1, aciertos: 25, total: 30 },
-  ];
-  return temas.map(t => ({
-    ...t,
-    modulo: mockModules.find(m => m.id === t.moduloId)?.title ?? '',
-  }));
-}
-
-// TODO(rediseno): tabla real de StudentQuizProgress por materia.
-// Mientras tanto, derivamos "quizzes hechos / totales" por módulo con el campo
-// progress del módulo (progress → hechos sobre un total pequeño).
-function buildMateriasConProgreso() {
-  return mockModules.map(m => {
-    const total = 4;
-    const hechos = Math.min(total, Math.round((m.progress / 100) * total));
-    return {
-      id: m.id,
-      titulo: m.title,
-      iconName: AREA_POR_ID[m.id]?.icono ?? 'math',
-      hechos,
-      total,
-    };
-  });
-}
-
 // Con Supabase, el alumno resuelve las evaluaciones publicadas y ve sus
 // resultados reales (#36); sin él (modo demo), la pantalla de ejemplo.
 // Al llegar desde el calendario, `evaluacionInicial` abre la del demo; con
@@ -82,7 +47,7 @@ export default function SimuladoresQuizzes({ evaluacionInicial = null }) {
 }
 
 function SimuladoresDemo({ evaluacionInicial }) {
-  const { simuladores: simuladoresMaestro, quizzes: quizzesMaestro } = useMaterial();
+  const { simuladores: simuladoresMaestro } = useMaterial();
   const [metaVisible, setMetaVisible] = useState(!META_OCULTA_POR_DEFECTO);
   // Meta que propone el propio alumno (#56).
   const { meta, guardar: guardarMeta } = useMetaDemo();
@@ -91,13 +56,9 @@ function SimuladoresDemo({ evaluacionInicial }) {
 
   const { user } = useAuth();
   const simuladores = useMemo(() => buildSimuladoresHistoricos(user?.email), [user?.email]);
-  const quizzesRecientes = useMemo(() => buildQuizzesRecientes(), []);
-  const materias = useMemo(() => buildMateriasConProgreso(), []);
 
-  // Quiz o simulador que el alumno está contestando en el demo, y sus estrellas (#57).
-  const [evaluacionActiva, setEvaluacionActiva] = useState(
-    () => [...quizzesEjemplo, simuladorMuestra].find(e => e.id === evaluacionInicial) ?? null,
-  );
+  // Simulador que el alumno está contestando en el demo, y sus estrellas (#57).
+  const [evaluacionActiva, setEvaluacionActiva] = useState(evaluacionInicial === simuladorMuestra.id ? simuladorMuestra : null);
   const estrellas = useEstrellasDemo();
 
   const primero = simuladores[0];
@@ -155,8 +116,10 @@ function SimuladoresDemo({ evaluacionInicial }) {
           color: 'rgb(var(--c-ink))',
         }}
       >
-        Simuladores y quizzes
+        Simuladores
       </h1>
+
+      <p className="m-0 -mt-5 text-sm text-white/70">Los quizzes están en cada área.</p>
 
       <AvisoDatosEjemplo>
         Tus resultados e historial de esta sección son de muestra hasta que los simuladores guarden tus intentos.
@@ -164,9 +127,8 @@ function SimuladoresDemo({ evaluacionInicial }) {
 
       <ContadorEstrellas {...resumen(estrellas.registros, new Date())} />
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 24 }}>
+      <div style={{ maxWidth: 860 }}>
         {/* ----- SIMULADOR EXANI-II (bloque azul sólido via SimuladorBlock) ----- */}
-        <div style={{ flex: '1.55 1 460px', minWidth: 0 }}>
         <SimuladorBlock
           titulo="Simulador EXANI-II"
           subtitulo={`${mockSimuladorPreguntas} preguntas · da puntaje estimado`}
@@ -470,233 +432,7 @@ function SimuladoresDemo({ evaluacionInicial }) {
             </div>
           )}
         </SimuladorBlock>
-        </div>
 
-        {/* ----- QUIZZES (bloque de contorno) ----- */}
-        <section
-          aria-label="Quizzes por tema"
-          style={{
-            flex: '1 1 320px',
-            minWidth: 0,
-            boxSizing: 'border-box',
-            padding: 28,
-            borderRadius: 18,
-            border: '1px solid rgb(var(--c-ink) / calc(0.13 * var(--borde-k)))',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 24,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <span
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: 48,
-                height: 48,
-                borderRadius: 12,
-                background: 'rgb(var(--c-info) / 0.14)',
-                flexShrink: 0,
-              }}
-            >
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="rgb(var(--c-info))" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 16h7" />
-              </svg>
-            </span>
-            <div>
-              <h2
-                style={{
-                  margin: 0,
-                  fontFamily: '"Bricolage Grotesque", sans-serif',
-                  fontWeight: 700,
-                  fontSize: 22,
-                  lineHeight: 1.2,
-                  letterSpacing: '-0.02em',
-                  color: 'rgb(var(--c-ink))',
-                }}
-              >
-                Quizzes por tema
-              </h2>
-              <div style={{ fontSize: 14, color: 'rgb(var(--c-ink) / 0.8)' }}>Solo cuentan aciertos</div>
-            </div>
-          </div>
-
-          {/* Materias */}
-          <div>
-            <h3
-              style={{
-                margin: '0 0 10px',
-                fontSize: 14,
-                fontWeight: 600,
-                color: 'rgb(var(--c-ink) / 0.9)',
-              }}
-            >
-              Elige una materia
-            </h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {materias.map(m => (
-                <a
-                  key={m.id}
-                  href="#"
-                  onClick={e => e.preventDefault()}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 12,
-                    minHeight: 56,
-                    padding: '0 12px',
-                    borderRadius: 12,
-                    background: 'rgb(var(--c-ink) / 0.05)',
-                    color: 'rgb(var(--c-ink))',
-                    textDecoration: 'none',
-                  }}
-                >
-                  <IconSubject name={m.iconName} size={22} color="rgb(var(--c-info))" />
-                  <span
-                    style={{
-                      flex: '1 1 auto',
-                      minWidth: 0,
-                      fontSize: 14,
-                      fontWeight: 600,
-                      lineHeight: 1.25,
-                    }}
-                  >
-                    {m.titulo}
-                  </span>
-                  <span
-                    role="img"
-                    aria-label={`${m.hechos} de ${m.total} quizzes hechos`}
-                    style={{ display: 'inline-flex', gap: 4, flexShrink: 0 }}
-                  >
-                    {Array.from({ length: m.total }).map((_, i) => {
-                      const done = i < m.hechos;
-                      return (
-                        <span
-                          key={i}
-                          style={{
-                            width: 12,
-                            height: 12,
-                            borderRadius: 4,
-                            background: done ? 'rgb(var(--c-info))' : 'transparent',
-                            boxSizing: 'border-box',
-                            border: done ? 'none' : '1.5px solid rgb(var(--c-ink) / calc(0.3 * var(--borde-k)))',
-                          }}
-                        />
-                      );
-                    })}
-                  </span>
-                </a>
-              ))}
-            </div>
-          </div>
-
-          {/* Quizzes que se pueden contestar en el demo: dan estrella al terminar */}
-          <div>
-            <h3
-              style={{
-                margin: '0 0 10px',
-                fontSize: 14,
-                fontWeight: 600,
-                color: 'rgb(var(--c-ink) / 0.9)',
-              }}
-            >
-              Practica ahora
-            </h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {quizzesEjemplo.map(q => (
-                <QuizBlock key={q.id} tema={q.titulo} onEntrar={() => setEvaluacionActiva(q)}>
-                  <div style={{ marginTop: 6, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 10px', fontSize: 13, color: 'rgb(var(--c-ink) / 0.7)' }}>
-                    <Pastilla tono="tipo-quiz">Quiz</Pastilla>
-                    <span>{q.materia} · {q.preguntas.length} preguntas · gana una estrella</span>
-                  </div>
-                </QuizBlock>
-              ))}
-            </div>
-          </div>
-
-          {/* Últimos resultados */}
-          <div>
-            <h3
-              style={{
-                margin: '0 0 10px',
-                fontSize: 14,
-                fontWeight: 600,
-                color: 'rgb(var(--c-ink) / 0.9)',
-              }}
-            >
-              Últimos resultados
-            </h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {quizzesRecientes.map(q => (
-                <QuizBlock
-                  key={q.tema}
-                  tema={q.tema}
-                  aciertos={q.aciertos}
-                  total={q.total}
-                >
-                  <div
-                    style={{
-                      marginTop: 10,
-                      height: 6,
-                      borderRadius: 999,
-                      background: 'rgb(var(--c-ink) / 0.1)',
-                      overflow: 'hidden',
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: `${Math.round((q.aciertos / q.total) * 100)}%`,
-                        height: '100%',
-                        borderRadius: 999,
-                        background: 'rgb(var(--c-info))',
-                      }}
-                    />
-                  </div>
-                </QuizBlock>
-              ))}
-            </div>
-          </div>
-
-          {quizzesMaestro.length > 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <h3
-                style={{
-                  margin: 0,
-                  fontFamily: '"Bricolage Grotesque", sans-serif',
-                  fontWeight: 700,
-                  fontSize: 18,
-                  color: 'rgb(var(--c-ink))',
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                Quizzes de tus profesores
-              </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {quizzesMaestro.map(q => {
-                  const materia = mockModules.find(m => m.id === q.moduleId);
-                  return (
-                    <QuizBlock
-                      key={q.id}
-                      tema={q.tema}
-                      aciertos={null}
-                      total={q.preguntas.length}
-                    >
-                      <div style={{ marginTop: 6, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 10px', fontSize: 13, color: 'rgb(var(--c-ink) / 0.65)' }}>
-                        <Pastilla tono="tipo-quiz">Quiz</Pastilla>
-                        <span>{materia?.title ?? 'Materia'}</span>
-                        <span>· {q.preguntas.length} pregunta{q.preguntas.length === 1 ? '' : 's'}</span>
-                        {/* TODO(rediseno): contestar un quiz del profesor sigue pendiente.
-                            Cuando se habilite, el resultado pasará por calcularResultado
-                            con tipo='quiz' y nunca entrará a la gráfica. */}
-                      </div>
-                    </QuizBlock>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </section>
       </div>
     </div>
   );

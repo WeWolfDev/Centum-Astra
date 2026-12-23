@@ -33,7 +33,7 @@
 - **Estado actual:** ❌ `SimuladoresQuizzes.jsx` muestra un `alert('TODO…')` y Pagos muestra un texto `TODO(rediseno)`.
 
 ### RNF-U-03 · Menú según el rol (Alta)
-- Cada rol ve **solo** las secciones que puede usar (alumno: Inicio, Módulos, Videoteca, Simuladores y quizzes; profesor: Mis alumnos, Material; admin: lo del profesor más Pagos, Permisos y Módulos).
+- Cada rol ve **solo** las secciones que puede usar (alumno: Inicio, Simuladores, Pagos y "Mis áreas", con las clases, videos, Centum Notes y quizzes de cada una; profesor: Mis alumnos, Material; admin: lo del profesor más Pagos, Permisos y Módulos).
 - No se muestran enlaces a secciones que no existen ("Sección en desarrollo") ni acciones que el rol no puede hacer.
 - **Estado actual:** ⚠️ hay combinaciones de rol y sección que caen en "Sección en desarrollo" con el enlace activo.
 
@@ -166,7 +166,7 @@ Reglas del HANDOFF que afectan la motivación del alumno:
 
 ### RNF-U-22 · Diseño responsivo (Alta)
 - Todas las pantallas funcionan **sin desplazamiento horizontal de la página** desde 360 px de ancho hasta escritorio.
-- Todas las pantallas se diseñan primero para computadora (uso principal de los tres roles) y se verifican en teléfono; las del alumno (Inicio, Módulos, Videoteca, Simuladores y quizzes, simulador en curso, calendario) deben ser **completamente usables** en teléfono, no solo visibles.
+- Todas las pantallas se diseñan primero para computadora (uso principal de los tres roles) y se verifican en teléfono; las del alumno (Inicio, áreas, Simuladores, simulador en curso, calendario) deben ser **completamente usables** en teléfono, no solo visibles.
 - Las tablas largas se convierten en tarjetas en teléfono o tienen scroll horizontal propio con la primera columna fija.
 - **Estado actual:** ⚠️ hay media queries manuales con `!important` y anchos fijos; 13 de 14 páginas no usan breakpoints de Tailwind.
 

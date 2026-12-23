@@ -84,7 +84,7 @@ function InicioEjemplo({ setActiveSection }) {
         maxHeight: 'calc(100vh - 4rem)',
       }}
     >
-      <HeaderSaludo nombre={nombreCorto} onContinuar={() => setActiveSection('modules')} />
+      <HeaderSaludo nombre={nombreCorto} onContinuar={() => setActiveSection('area', mockModules[0].id)} />
 
       <AvisoDatosEjemplo>
         Tu puntaje y su evolución todavía no salen de tus simuladores; se calcularán con tus resultados reales.
@@ -130,7 +130,7 @@ function InicioEjemplo({ setActiveSection }) {
       />
 
       <TuMaterial
-        onAbrirModulo={(id) => setActiveSection('modules', id)}
+        onAbrirModulo={(id) => setActiveSection('area', id)}
       />
     </div>
   );

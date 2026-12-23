@@ -12,6 +12,7 @@ export const quizzesEjemplo = [
     tipo: 'quiz',
     titulo: 'Biología celular',
     materia: 'Pre-medicina',
+    moduloId: 4,
     preguntas: [
       pregunta('bc1', '¿Qué organelo produce la mayor parte del ATP de la célula?', ['Ribosoma', 'Mitocondria', 'Aparato de Golgi', 'Lisosoma'], 1),
       pregunta('bc2', '¿Dónde está la mayor parte del ADN en una célula eucariota?', ['Membrana plasmática', 'Citoplasma', 'Núcleo', 'Vacuola'], 2),
@@ -24,7 +25,8 @@ export const quizzesEjemplo = [
     id: 'demo-geometria-analitica',
     tipo: 'quiz',
     titulo: 'Geometría analítica',
-    materia: 'Matemáticas',
+    materia: 'Pensamiento Matemático',
+    moduloId: 1,
     preguntas: [
       pregunta('ga1', '¿Cuál es la pendiente de la recta que pasa por (1, 2) y (3, 8)?', ['2', '3', '4', '6'], 1),
       pregunta('ga2', '¿Cuál es la distancia entre (0, 0) y (3, 4)?', ['4', '5', '6', '7'], 1),

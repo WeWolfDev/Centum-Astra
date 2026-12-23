@@ -1,5 +1,5 @@
-// Simuladores y quizzes del alumno con Supabase (#36): lista lo publicado para
-// él, inicia o retoma intentos y muestra los resultados que guarda el servidor.
+// Evaluaciones del alumno con Supabase (#36): los simuladores en su sección, y
+// los quizzes y cuestionarios en su área (`modulo`, #138). Lista lo publicado, inicia o retoma intentos y muestra los resultados que guarda el servidor.
 import { useCallback, useEffect, useId, useState } from 'react';
 import { CalendarDays, Clock, ListChecks } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -127,7 +127,7 @@ function Seccion({ titulo, evaluaciones, ventanaDe, ...props }) {
   );
 }
 
-function ListaEvaluaciones({ senalada, onAbrirIntento, onVerResultado }) {
+function ListaEvaluaciones({ modulo, senalada, onAbrirIntento, onVerResultado }) {
   const { user } = useAuth();
   // Apertura y cierre de cada evaluación asignada al grupo del alumno.
   const marcas = useCalendario()?.marcas ?? [];
@@ -179,9 +179,10 @@ function ListaEvaluaciones({ senalada, onAbrirIntento, onVerResultado }) {
     else setConfirmar(evaluacion);
   }
 
-  const { cargando, evaluaciones } = estado;
-  const simuladores = evaluaciones.filter(e => e.kind === 'simulador');
-  const otras = evaluaciones.filter(e => e.kind !== 'simulador');
+  const { cargando } = estado;
+  const evaluaciones = estado.evaluaciones.filter(e => (
+    modulo ? e.kind !== 'simulador' && e.moduleId === modulo.id : e.kind === 'simulador'
+  ));
   const propsTarjeta = { ventanaDe, ocupado: iniciando, onIniciar: pedirInicio, onVerResultado };
 
   return (
@@ -197,12 +198,11 @@ function ListaEvaluaciones({ senalada, onAbrirIntento, onVerResultado }) {
       )}
       {!cargando && !estado.error && evaluaciones.length === 0 && (
         <EstadoVacio
-          titulo="Sin evaluaciones por ahora"
-          descripcion="Cuando tus profesores publiquen simuladores, cuestionarios o quizzes de tus áreas, aparecerán aquí."
+          titulo={modulo ? 'Sin quizzes' : 'Sin simuladores por ahora'}
+          descripcion={modulo ? `${modulo.title} aún no tiene quizzes ni cuestionarios publicados.` : 'Cuando publiquen uno, aparecerá aquí.'}
         />
       )}
-      <Seccion titulo="Simuladores" evaluaciones={simuladores} {...propsTarjeta} />
-      <Seccion titulo="Cuestionarios y quizzes" evaluaciones={otras} {...propsTarjeta} />
+      <Seccion titulo={modulo ? 'Cuestionarios y quizzes' : 'Simulador EXANI-II'} evaluaciones={evaluaciones} {...propsTarjeta} />
       <DialogoConfirmacion
         abierto={Boolean(confirmar)}
         titulo={`Iniciar ${confirmar?.title ?? ''}`}
@@ -215,9 +215,13 @@ function ListaEvaluaciones({ senalada, onAbrirIntento, onVerResultado }) {
   );
 }
 
-export default function SimuladoresAlumno({ evaluacionInicial = null }) {
+export default function SimuladoresAlumno({ modulo = null, evaluacionInicial = null, onContestando }) {
   const [vista, setVista] = useState({ tipo: 'lista' });
-  const volver = useCallback(() => setVista({ tipo: 'lista' }), []);
+  function ver(siguiente) {
+    setVista(siguiente);
+    onContestando?.(siguiente.tipo !== 'lista');
+  }
+  const volver = () => ver({ tipo: 'lista' });
 
   let contenido;
   if (vista.tipo === 'intento') {
@@ -225,7 +229,7 @@ export default function SimuladoresAlumno({ evaluacionInicial = null }) {
       <IntentoEvaluacion
         evaluacion={vista.evaluacion}
         intento={vista.intento}
-        onTerminado={(intento, motivo) => setVista({ tipo: 'resultado', evaluacion: vista.evaluacion, intento, motivo })}
+        onTerminado={(intento, motivo) => ver({ tipo: 'resultado', evaluacion: vista.evaluacion, intento, motivo })}
         onSalir={volver}
       />
     );
@@ -236,21 +240,34 @@ export default function SimuladoresAlumno({ evaluacionInicial = null }) {
   } else {
     contenido = (
       <ListaEvaluaciones
+        modulo={modulo}
         senalada={evaluacionInicial}
-        onAbrirIntento={(evaluacion, intento) => setVista({ tipo: 'intento', evaluacion, intento })}
-        onVerResultado={(evaluacion, intento) => setVista({ tipo: 'resultado', evaluacion, intento, motivo: null })}
+        onAbrirIntento={(evaluacion, intento) => ver({ tipo: 'intento', evaluacion, intento })}
+        onVerResultado={(evaluacion, intento) => ver({ tipo: 'resultado', evaluacion, intento, motivo: null })}
       />
     );
   }
 
+  const lista = vista.tipo === 'lista';
+  if (modulo) {
+    return (
+      <div className="flex flex-col gap-7">
+        {lista && <EstrellasAlumno />}
+        {contenido}
+      </div>
+    );
+  }
   return (
     <div className={CONTENEDOR} style={ESTILO_CONTENEDOR}>
-      {vista.tipo === 'lista' && (
-        <h1 className="m-0 font-display font-bold text-white" style={{ fontSize: 'clamp(28px, 5vw, 36px)', letterSpacing: '-0.03em' }}>
-          Simuladores y quizzes
-        </h1>
+      {lista && (
+        <header>
+          <h1 className="m-0 font-display font-bold text-white" style={{ fontSize: 'clamp(28px, 5vw, 36px)', letterSpacing: '-0.03em' }}>
+            Simuladores
+          </h1>
+          <p className="m-0 mt-1.5 text-sm text-white/70">Los quizzes y cuestionarios están en cada área.</p>
+        </header>
       )}
-      {vista.tipo === 'lista' && <EstrellasAlumno />}
+      {lista && <EstrellasAlumno />}
       {contenido}
     </div>
   );

@@ -120,7 +120,7 @@ export default function ResultadoIntento({ evaluacion, intento, motivo, onVolver
         {!estado.cargando && !estado.error && <Revision preguntas={estado.preguntas} filas={estado.filas} />}
       </section>
 
-      <Boton variant="secundario" onClick={onVolver} className="self-start">Volver a simuladores y quizzes</Boton>
+      <Boton variant="secundario" onClick={onVolver} className="self-start">Volver</Boton>
     </div>
   );
 }

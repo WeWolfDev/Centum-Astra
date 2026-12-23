@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -10,8 +10,13 @@ vi.mock('../../context/AuthContext', () => ({
   useAuth: () => ({ user: usuario.current, logout: vi.fn() }),
 }));
 
+const areas = vi.hoisted(() => ({ current: null }));
+vi.mock('../../context/AreasContext', () => ({ useAreas: () => areas.current }));
+
 const { default: Sidebar } = await import('./Sidebar');
 
+const AREAS = [{ id: 'm1', title: 'Pensamiento matemático', curso: '' }, { id: 'm2', title: 'Pre-medicina', curso: '' }];
+beforeEach(() => { areas.current = { areas: AREAS, cargando: false, error: '', recargar: vi.fn() }; });
 afterEach(cleanup);
 
 function menuDe(role, props = {}) {
@@ -31,14 +36,31 @@ describe('Sidebar: menú por rol', () => {
     expect(menuDe('teacher')).toEqual(['Mis alumnos', 'Material', 'Quizzes']);
   });
 
-  test('el alumno ve inicio, módulos, videoteca, evaluaciones y pagos', () => {
-    expect(menuDe('student')).toEqual(['Inicio', 'Módulos', 'Videoteca', 'Centum Notes', 'Simuladores y quizzes', 'Pagos']);
+  test('el alumno ve inicio, simuladores, pagos y sus áreas', () => {
+    expect(menuDe('student')).toEqual(['Inicio', 'Simuladores', 'Pagos', 'Pensamiento matemático', 'Pre-medicina']);
   });
 
-  test('la sección activa se anuncia con aria-current, no solo con color', () => {
-    menuDe('student', { activeSection: 'videos' });
-    expect(screen.getByRole('button', { name: 'Videoteca' })).toHaveAttribute('aria-current', 'page');
+  test('un clic abre el área, y la actual se anuncia con aria-current, no solo con color', async () => {
+    const setActiveSection = vi.fn();
+    menuDe('student', { activeSection: 'area', activeModuleId: 'm2', setActiveSection });
+    expect(screen.getByRole('button', { name: 'Pre-medicina' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('button', { name: 'Inicio' })).not.toHaveAttribute('aria-current');
+    await userEvent.click(screen.getByRole('button', { name: 'Pensamiento matemático' }));
+    expect(setActiveSection).toHaveBeenCalledWith('area', 'm1');
+  });
+
+  test('con más de un curso dice de cuál es cada área; sin áreas o con error lo explica', async () => {
+    areas.current = { ...areas.current, areas: [{ ...AREAS[0], curso: 'Curso de verano' }] };
+    expect(menuDe('student')).toContain('Pensamiento matemáticoCurso de verano');
+    cleanup();
+    areas.current = { ...areas.current, areas: [] };
+    menuDe('student');
+    expect(screen.getByText('Tu grupo todavía no tiene áreas.')).toBeInTheDocument();
+    cleanup();
+    areas.current = { ...areas.current, error: 'x' };
+    menuDe('student');
+    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(areas.current.recargar).toHaveBeenCalled();
   });
 
   test('se navega con el teclado', async () => {

@@ -107,9 +107,9 @@ const { default: PublicNav } = await import('../components/layout/PublicNav');
 const { default: LandingPage } = await import('../pages/landing/LandingPage');
 const { default: StudentDashboard } = await import('../pages/student/StudentDashboard');
 const { default: TeacherDashboard } = await import('../pages/teacher/TeacherDashboard');
-const { default: Modulos } = await import('../pages/modules/Modulos');
+const { default: Area } = await import('../pages/areas/Area');
+const { AreasProvider } = await import('../context/AreasContext');
 const { default: Material } = await import('../pages/modules/Material');
-const { default: VideoLibrary } = await import('../pages/video/VideoLibrary');
 const { default: SimuladoresQuizzes } = await import('../pages/exam/SimuladoresQuizzes');
 const { default: MaestroQuizzes } = await import('../pages/exam/MaestroQuizzes');
 const { BandejaPagos } = await import('../pages/admin/PagosAdmin');
@@ -232,32 +232,19 @@ describe('pantallas migradas al tema no usan colores fijos', () => {
     expect(coloresFijos(container)).toEqual([]);
   });
 
-  test('Módulos del alumno con las clases abiertas', async () => {
+  test('un área del alumno, con sus cuatro pestañas', async () => {
     usuario.current = ALUMNO;
-    const { baseElement } = renderizar(<Modulos />);
+    const { baseElement } = renderizar(<AreasProvider><Area areaId={1} /></AreasProvider>);
+    expect(await screen.findByRole('heading', { name: 'Pensamiento Matemático', level: 1 })).toBeInTheDocument();
     await expandirClases();
-    expect(screen.getByRole('heading', { name: 'Módulos' })).toBeInTheDocument();
     expect(coloresFijos(baseElement)).toEqual([]);
+    for (const nombre of ['Videos', 'Centum Notes', 'Quizzes']) {
+      await userEvent.click(screen.getByRole('tab', { name: nombre }));
+      expect(coloresFijos(baseElement)).toEqual([]);
+    }
   });
 
-  test('Videoteca', () => {
-    usuario.current = ALUMNO;
-    const { baseElement } = renderizar(<VideoLibrary />);
-    expect(screen.getByRole('heading', { name: 'Videoteca' })).toBeInTheDocument();
-    expect(coloresFijos(baseElement)).toEqual([]);
-  });
-
-  test('Videoteca del personal con el modal para subir una sesión', async () => {
-    usuario.current = PROFESOR;
-    const { baseElement } = renderizar(<VideoLibrary />);
-    await userEvent.click(screen.getByRole('button', { name: /subir sesión/i }));
-    // El modal ya no pide duración: Drive no la informa (#29).
-    expect(screen.getByRole('dialog', { name: 'Subir sesión' })).toBeInTheDocument();
-    expect(screen.queryByText('Duración')).not.toBeInTheDocument();
-    expect(coloresFijos(baseElement)).toEqual([]);
-  });
-
-  test('Simuladores y quizzes del alumno', () => {
+  test('Simuladores del alumno', () => {
     usuario.current = ALUMNO;
     const { baseElement } = renderizar(<SimuladoresQuizzes />);
     expect(coloresFijos(baseElement)).toEqual([]);

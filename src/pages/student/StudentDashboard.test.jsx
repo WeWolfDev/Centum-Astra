@@ -69,9 +69,9 @@ describe('Tu material en Inicio', () => {
   test('con Supabase, las tarjetas son las áreas reales y abren la elegida', async () => {
     const setActiveSection = vi.fn();
     render(<StudentDashboard setActiveSection={setActiveSection} />);
-    await userEvent.setup().click(await screen.findByRole('button', { name: 'Abrir módulo Comprensión lectora' }));
-    expect(setActiveSection).toHaveBeenCalledWith('modules', 'm2');
-    expect(screen.queryByRole('button', { name: /Abrir módulo Premedicina/ })).not.toBeInTheDocument();
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Abrir Comprensión lectora' }));
+    expect(setActiveSection).toHaveBeenCalledWith('area', 'm2');
+    expect(screen.queryByRole('button', { name: /Abrir Premedicina/ })).not.toBeInTheDocument();
   });
 
   test('si no se pueden cargar las áreas, lo dice y permite reintentar', async () => {
@@ -79,7 +79,7 @@ describe('Tu material en Inicio', () => {
     render(<StudentDashboard setActiveSection={vi.fn()} />);
     expect(await screen.findByText('No pudimos cargar el material. Intenta de nuevo.')).toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Reintentar' }));
-    expect(await screen.findByRole('button', { name: 'Abrir módulo Pensamiento matemático' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Abrir Pensamiento matemático' })).toBeInTheDocument();
   });
 });
 
@@ -105,7 +105,7 @@ describe('Inicio con datos reales', () => {
     expect(screen.queryByText(/0 %/)).not.toBeInTheDocument();
     expect(screen.getByText('Todavía no terminas ninguna evaluación.')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Áreas a repasar' })).not.toBeInTheDocument();
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Iniciar simulador o quiz' }));
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Ir a simuladores' }));
     expect(setActiveSection).toHaveBeenCalledWith('exam');
   });
 
@@ -119,7 +119,7 @@ describe('Inicio con datos reales', () => {
     expect(filas[0]).toHaveTextContent('60 % en 1 quiz');
     expect(filas[1]).toHaveTextContent('Comprensión lectora');
     await userEvent.setup().click(areas.getByRole('button', { name: 'Repasar Pensamiento matemático' }));
-    expect(setActiveSection).toHaveBeenCalledWith('modules', 'm1');
+    expect(setActiveSection).toHaveBeenCalledWith('area', 'm1');
   });
 
   test('las últimas calificaciones van de la más reciente a la más antigua, con puntaje solo si lo tienen', async () => {
@@ -138,7 +138,7 @@ describe('Inicio con datos reales', () => {
     fake.getStudentStats.mockRejectedValueOnce(new Error('No pudimos cargar las estadísticas. Intenta de nuevo.'));
     render(<StudentDashboard setActiveSection={vi.fn()} />);
     expect(await screen.findByText('No pudimos cargar las estadísticas. Intenta de nuevo.')).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Abrir módulo Pensamiento matemático' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Abrir Pensamiento matemático' })).toBeInTheDocument();
     conResultados();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Reintentar' }));
     expect(await screen.findByText('75 %')).toBeInTheDocument();

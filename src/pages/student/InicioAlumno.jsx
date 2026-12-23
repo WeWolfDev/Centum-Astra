@@ -44,7 +44,6 @@ export default function InicioAlumno({ setActiveSection }) {
     <div className="scrollbar-hide bg-space-void p-4 md:p-10 flex flex-col gap-9 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 4rem)' }}>
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="m-0 font-display font-bold text-3xl md:text-4xl tracking-tight text-white">Hola, {nombreCorto}</h1>
-        <Boton variant="secundario" onClick={() => setActiveSection('modules')}>Ir a mis módulos</Boton>
       </header>
 
       <EstrellasAlumno />
@@ -57,7 +56,7 @@ export default function InicioAlumno({ setActiveSection }) {
           <AreasARepasar
             porModulo={resultados.datos.porModulo}
             modulos={modulos}
-            onAbrirModulo={id => setActiveSection('modules', id)}
+            onAbrirModulo={id => setActiveSection('area', id)}
           />
           <UltimasCalificaciones
             calificaciones={resultados.datos.calificaciones}
@@ -72,7 +71,7 @@ export default function InicioAlumno({ setActiveSection }) {
         {!material.cargando && !material.error && modulos.length === 0 && (
           <p className="m-0 text-sm text-white/60">Tu grupo todavía no tiene áreas habilitadas.</p>
         )}
-        {modulos.length > 0 && <TarjetasAreas modulos={modulos} onAbrirModulo={id => setActiveSection('modules', id)} />}
+        {modulos.length > 0 && <TarjetasAreas modulos={modulos} onAbrirModulo={id => setActiveSection('area', id)} />}
       </section>
     </div>
   );
@@ -154,14 +153,14 @@ function UltimasCalificaciones({ calificaciones, onIrAEvaluaciones }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="inicio-calificaciones" className="m-0 font-display font-bold text-xl text-white tracking-tight">Tus últimas calificaciones</h2>
         {ultimas.length > 0 && (
-          <Boton size="sm" variant="ghost" onClick={onIrAEvaluaciones}>Ver simuladores y quizzes</Boton>
+          <Boton size="sm" variant="ghost" onClick={onIrAEvaluaciones}>Ver simuladores</Boton>
         )}
       </div>
       {ultimas.length === 0 ? (
         <EstadoVacio
           titulo="Todavía no terminas ninguna evaluación."
-          descripcion="Tus calificaciones aparecerán aquí."
-          accion={<Boton onClick={onIrAEvaluaciones}>Iniciar simulador o quiz</Boton>}
+          descripcion="Tus calificaciones aparecerán aquí. Los quizzes están en cada área."
+          accion={<Boton onClick={onIrAEvaluaciones}>Ir a simuladores</Boton>}
         />
       ) : (
         <ul className="list-none m-0 p-0 flex flex-col gap-2">

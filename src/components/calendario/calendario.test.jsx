@@ -89,10 +89,11 @@ describe('panel del calendario', { timeout: 15000 }, () => {
     expect(panel()).toBeInTheDocument();
   });
 
-  test('uno que todavía no abre lleva a la sección sin empezarlo', async () => {
+  test('uno que todavía no abre lleva a los quizzes de su área sin empezarlo', async () => {
     await entrarComo('Alumno');
     await userEvent.click(within(panel()).getAllByRole('button', { name: /Quiz: Geometría analítica/ })[0]);
-    expect(await screen.findByRole('heading', { name: 'Simuladores y quizzes', level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Pensamiento Matemático', level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Quizzes' })).toHaveAttribute('aria-selected', 'true');
     expect(panel()).toBeInTheDocument();
   });
 
