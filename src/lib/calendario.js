@@ -1,11 +1,14 @@
 // Reglas del calendario (#136), sin React. La base replicará la visibilidad con
 // RLS (#135); aquí se usan con los eventos de ejemplo.
 //
-// Evento: { id, tipo: 'quiz' | 'simulador' | 'aviso', titulo, inicio, fin?,
-// audiencia: 'todos' | 'profesores' | { grupos: [] }, evaluacionId? }
+// Evento: { id, tipo, titulo, descripcion?, inicio, fin?, creadoPor,
+// audiencia: 'todos' | 'profesores' | { grupos: [] }, evaluacionId?, intentos? }
 import { fechaLocal } from './estrellas';
 
-export const TIPOS_EVENTO = { quiz: 'Quiz', simulador: 'Simulador', aviso: 'Aviso' };
+export const TIPOS_EVENTO = { quiz: 'Quiz', simulador: 'Simulador', aviso: 'Aviso', evento: 'Evento' };
+
+/** Un quiz o simulador abre y cierra, y tiene una sección a la que ir. */
+export const esEvaluacion = ({ tipo }) => tipo === 'quiz' || tipo === 'simulador';
 
 /** ¿Le toca este evento a la persona? `grupos` son los que tiene o en los que está. */
 export function puedeVer(evento, { rol, grupos }) {
@@ -15,12 +18,49 @@ export function puedeVer(evento, { rol, grupos }) {
   return audiencia.grupos.some(g => grupos.includes(g));
 }
 
+/** El administrador cambia todo; el profesor, solo lo que creó; el alumno, nada. */
+export function puedeEditar(evento, { rol, email }) {
+  return rol === 'admin' || (rol === 'teacher' && evento.creadoPor === email);
+}
+
+/** "Todos", "Solo profesores" o "Grupos A1 y A2". */
+export function textoAudiencia(audiencia) {
+  if (audiencia === 'todos') return 'Todos';
+  if (audiencia === 'profesores') return 'Solo profesores';
+  const { grupos } = audiencia;
+  return `${grupos.length === 1 ? 'Grupo' : 'Grupos'} ${new Intl.ListFormat('es-MX').format(grupos)}`;
+}
+
+/** Aviso antes de tocar una evaluación contestada, o '' si nadie la ha contestado. */
+export function textoIntentos({ intentos = 0 }) {
+  if (!intentos) return '';
+  return intentos === 1 ? '1 alumno ya lo contestó.' : `${intentos} alumnos ya lo contestaron.`;
+}
+
 const HORA = new Intl.DateTimeFormat('es-MX', { hour: 'numeric', minute: '2-digit', hour12: true });
 
 /** Fecha en dd/mm/aaaa, igual en toda la app (RNF-U-13). */
 export function fechaCorta(fecha) {
   const [anio, mes, dia] = fechaLocal(fecha).split('-');
   return `${dia}/${mes}/${anio}`;
+}
+
+/** Medianoche local de un día 'aaaa-mm-dd'. */
+export function fechaDeDia(dia) {
+  const [anio, mes, numero] = dia.split('-').map(Number);
+  return new Date(anio, mes - 1, numero);
+}
+
+/** "Diciembre 2026" */
+export function nombreMes(fecha) {
+  const texto = fecha.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }).replace(' de ', ' ');
+  return texto[0].toUpperCase() + texto.slice(1);
+}
+
+/** Nombre de un día para lector de pantalla: "22 de diciembre, 1 actividad". */
+export function nombreDia(fecha, cuantas) {
+  const nombre = fecha.toLocaleDateString('es-MX', { day: 'numeric', month: 'long' });
+  return cuantas ? `${nombre}, ${cuantas} ${cuantas === 1 ? 'actividad' : 'actividades'}` : nombre;
 }
 
 /**
@@ -54,6 +94,8 @@ export function detalleMarca({ momento, fecha, hasta, dia }, ahora) {
 export function estaAbierta(evento, ahora) {
   return evento.inicio <= ahora && (!evento.fin || ahora < evento.fin);
 }
+
+export const SEMANA = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
 /** Días de un mes en semanas de lunes a domingo; `null` son los huecos. */
 export function cuadricula(anio, mes) {

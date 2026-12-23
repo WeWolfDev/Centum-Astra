@@ -172,6 +172,7 @@ Reglas:
 - Sidebar en `canvas-raised`. Ítem activo con fondo `surface-subtle`, texto `ink` y una barra dorada de 2 px a la izquierda.
 - Header sólido en `canvas` con borde inferior `hairline`. Ahí vive el botón de modo claro u oscuro.
 - El calendario es un panel de 340 px al lado de la página, nunca encima: al abrirlo, el contenido se acomoda. Se oculta con el botón de la barra superior, recuerda la elección y no aparece durante un quiz o simulador. En celular ocupa toda la pantalla.
+- El calendario completo es una página: el mes en una `tarjeta` y al lado lo del día elegido. El simulador va en `bloque`, el quiz con contorno, y avisos y eventos en gris; todos llevan icono. En celular el mes usa puntos.
 
 ### Gráficas
 - Línea y puntos en `accent` (dorado en oscuro y dentro de un bloque, azul en claro).

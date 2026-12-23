@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { cuadricula, detalleMarca, estaAbierta, fechaCorta, marcas, puedeVer } from './calendario';
+import { cuadricula, detalleMarca, estaAbierta, fechaCorta, marcas, puedeEditar, puedeVer, textoAudiencia, textoIntentos } from './calendario';
 
 const ahora = new Date(2026, 11, 22, 10, 0); // martes 22 de diciembre
 const quiz = { id: 'q', tipo: 'quiz', titulo: 'Quiz', inicio: new Date(2026, 11, 20, 8), fin: new Date(2026, 11, 22, 20), audiencia: { grupos: ['A1'] } };
@@ -68,4 +68,22 @@ test('cuadricula empieza en lunes', () => {
   expect(diciembre[1].getDate()).toBe(1);
   expect(diciembre.filter(Boolean)).toHaveLength(31);
   expect(cuadricula(2027, 1)[0].getDate()).toBe(1); // febrero de 2027 empieza en lunes
+});
+
+test('puedeEditar: el administrador todo, el profesor lo suyo y el alumno nada', () => {
+  const suyo = { ...quiz, creadoPor: 'sofia' };
+  expect(puedeEditar(suyo, { rol: 'admin', email: 'x' })).toBe(true);
+  expect(puedeEditar(suyo, { rol: 'teacher', email: 'sofia' })).toBe(true);
+  expect(puedeEditar(suyo, { rol: 'teacher', email: 'carlos' })).toBe(false);
+  expect(puedeEditar(suyo, { rol: 'student', email: 'sofia' })).toBe(false);
+});
+
+test('textos de audiencia e intentos', () => {
+  expect(textoAudiencia('todos')).toBe('Todos');
+  expect(textoAudiencia('profesores')).toBe('Solo profesores');
+  expect(textoAudiencia({ grupos: ['A1'] })).toBe('Grupo A1');
+  expect(textoAudiencia({ grupos: ['A1', 'A2'] })).toBe('Grupos A1 y A2');
+  expect(textoIntentos({})).toBe('');
+  expect(textoIntentos({ intentos: 1 })).toBe('1 alumno ya lo contestó.');
+  expect(textoIntentos({ intentos: 3 })).toBe('3 alumnos ya lo contestaron.');
 });
