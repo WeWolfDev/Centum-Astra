@@ -26,6 +26,11 @@ export function camposNuevos({ rol, grupos }, dia = '') {
   };
 }
 
+/** Campos para asignar un quiz o simulador, siempre por grupos. */
+export function camposDeAsignacion({ tipo, titulo }, quien) {
+  return { ...camposNuevos(quien), tipo, titulo, para: 'grupos' };
+}
+
 export function camposDe({ tipo, titulo, descripcion = '', inicio, fin, audiencia }) {
   const porGrupos = typeof audiencia === 'object';
   return {
@@ -43,9 +48,15 @@ function finDe(campos) {
   return momento(esEvaluacion(campos) ? campos.diaFin : campos.dia, campos.horaFin);
 }
 
-/** Grupos que se pueden marcar: los de la persona y los que el evento ya tenga. */
-export function gruposDisponibles(evento, propios) {
+/**
+ * Grupos que se pueden marcar: los de la persona y los que el evento ya tenga.
+ * Una evaluación solo se asigna a grupos de su curso.
+ */
+export function gruposDisponibles({ evento, evaluacion }, todos) {
   const previos = typeof evento?.audiencia === 'object' ? evento.audiencia.grupos : [];
+  const deEvaluacion = Boolean(evaluacion) || (Boolean(evento) && esEvaluacion(evento));
+  const curso = evaluacion?.cursoId ?? todos.find(g => previos.some(p => p.id === g.id))?.cursoId;
+  const propios = deEvaluacion && curso ? todos.filter(g => g.cursoId === curso) : todos;
   return [...propios, ...previos.filter(g => !propios.some(p => p.id === g.id))];
 }
 
@@ -60,7 +71,7 @@ export function eventoDe(campos, disponibles) {
   };
 }
 
-/** Errores por campo; vacío si se puede guardar. Uno nuevo no puede ser en el pasado. */
+/** Errores por campo; vacío si se puede guardar. Uno nuevo no puede haber pasado. */
 export function errores(campos, { ahora, esNuevo }) {
   const lista = {};
   const evaluacion = esEvaluacion(campos);
@@ -70,12 +81,14 @@ export function errores(campos, { ahora, esNuevo }) {
   if (!campos.titulo.trim()) lista.titulo = 'Escribe un título.';
   if (!campos.dia) lista.dia = 'Elige la fecha.';
   if (!campos.hora) lista.hora = 'Elige la hora.';
-  if (esNuevo && inicio && inicio < ahora) {
+  // Una evaluación puede haber abierto ya; lo que no puede es estar cerrada.
+  if (esNuevo && !evaluacion && inicio && inicio < ahora) {
     if (campos.dia < fechaLocal(ahora)) lista.dia = 'Esa fecha ya pasó.';
     else lista.hora = 'Esa hora ya pasó.';
   }
   if (evaluacion && !campos.diaFin) lista.diaFin = 'Elige la fecha de cierre.';
   if (evaluacion && !campos.horaFin) lista.horaFin = 'Elige la hora de cierre.';
+  if (esNuevo && evaluacion && fin && fin <= ahora) lista.horaFin = 'Ese cierre ya pasó.';
   if (inicio && fin && fin <= inicio) {
     lista.horaFin = evaluacion ? 'El cierre debe ser después de la apertura.' : 'Debe terminar después de empezar.';
   }

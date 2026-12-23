@@ -18,6 +18,7 @@ import {
 } from '../../lib/evaluacionesGestionService';
 import { TIPOS_EVALUACION } from '../../lib/evaluacionesService';
 import { Aviso } from '../../components/rediseno/Aviso';
+import BotonAsignar from '../../components/calendario/BotonAsignar';
 import Boton from '../../components/rediseno/Boton';
 import DialogoConfirmacion from '../../components/rediseno/DialogoConfirmacion';
 import EstadoCarga from '../../components/rediseno/EstadoCarga';
@@ -220,6 +221,11 @@ export default function EditorEvaluacion({ evaluacionId, modulos, tipos, onVolve
           )}
           {editable && evaluacion.status === 'draft' && (
             <Boton size="sm" variant="primario" onClick={() => abrir('publicar')}>Publicar</Boton>
+          )}
+          {evaluacion.status === 'published' && (
+            <BotonAsignar
+              evaluacion={{ id: evaluacion.id, tipo: evaluacion.kind, titulo: evaluacion.title, cursoId: evaluacion.courseId }}
+            />
           )}
           {esAdmin && evaluacion.status !== 'archived' && (
             <Boton size="sm" variant="secundario" onClick={() => abrir('archivar')}>Archivar</Boton>

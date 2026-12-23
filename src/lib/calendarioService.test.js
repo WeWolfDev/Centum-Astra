@@ -15,6 +15,7 @@ const hasta = new Date('2027-01-01T06:00:00Z');
 const fila = {
   id: 'e1', kind: 'evento', title: 'Repaso', description: null, audience: 'grupos', can_edit: true,
   starts_at: '2026-12-24T23:00:00+00:00', ends_at: '2026-12-25T00:00:00+00:00', groups: [{ id: 'g1', code: 'A1' }],
+  evaluation_id: null, attempt_count: null,
 };
 const responder = (data, code) => fake.respuestas.push({ data, error: code ? { code } : null });
 
@@ -28,7 +29,7 @@ test('listEvents pide el rango y traduce las filas', async () => {
   const [evento, aviso] = await listEvents(desde, hasta);
   expect(fake.supabase.rpc).toHaveBeenCalledWith('calendar_events_between', { p_from: desde.toISOString(), p_to: hasta.toISOString() });
   expect(evento).toEqual({
-    id: 'e1', tipo: 'evento', titulo: 'Repaso', descripcion: '', editable: true,
+    id: 'e1', tipo: 'evento', titulo: 'Repaso', descripcion: '', editable: true, evaluacionId: undefined, intentos: 0,
     inicio: new Date('2026-12-24T23:00:00Z'), fin: new Date('2026-12-25T00:00:00Z'),
     audiencia: { grupos: [{ id: 'g1', codigo: 'A1' }] },
   });
@@ -63,6 +64,21 @@ test('saveEvent manda los grupos solo si la audiencia es por grupos', async () =
   });
   await saveEvent({ ...datos, fin: undefined, audiencia: 'todos' });
   expect(fake.supabase.rpc.mock.lastCall[1]).toMatchObject({ p_audience: 'todos', p_group_ids: [], p_ends_at: null, p_event_id: null });
+});
+
+test('un quiz o simulador se asigna, con su evaluación y sus grupos', async () => {
+  const datos = { tipo: 'quiz', titulo: 'Biología', descripcion: '', evaluacionId: 'ev1', inicio: desde, fin: hasta, audiencia: { grupos: [{ id: 'g1', codigo: 'A1' }] } };
+  await saveEvent(datos, 'e1');
+  expect(fake.supabase.rpc).toHaveBeenLastCalledWith('assign_evaluation', {
+    p_evaluation_id: 'ev1', p_group_ids: ['g1'], p_opens_at: desde.toISOString(), p_closes_at: hasta.toISOString(), p_event_id: 'e1',
+  });
+  responder(null, 'CA057');
+  await expect(saveEvent(datos)).rejects.toThrow('ya tiene esta evaluación');
+  responder(null, 'CA058');
+  await expect(saveEvent(datos)).rejects.toThrow('no puede abrir esta evaluación');
+
+  responder([{ ...fila, kind: 'quiz', evaluation_id: 'ev1', attempt_count: 3 }]);
+  expect((await listEvents(desde, hasta))[0]).toMatchObject({ tipo: 'quiz', evaluacionId: 'ev1', intentos: 3 });
 });
 
 test('los errores de la base se explican', async () => {

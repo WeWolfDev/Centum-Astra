@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { cuadricula, detalleMarca, estaAbierta, fechaCorta, marcas, puedeEditar, puedeVer, textoAudiencia, textoIntentos } from './calendario';
+import { cuadricula, detalleMarca, estaAbierta, fechaCorta, marcas, puedeEditar, puedeVer, textoAudiencia, textoIntentos, textoVentana } from './calendario';
 
 const de = (...codigos) => codigos.map(codigo => ({ id: codigo, codigo }));
 const ahora = new Date(2026, 11, 22, 10, 0); // martes 22 de diciembre
@@ -87,4 +87,10 @@ test('textos de audiencia e intentos', () => {
   expect(textoIntentos({})).toBe('');
   expect(textoIntentos({ intentos: 1 })).toBe('1 alumno ya lo contestó.');
   expect(textoIntentos({ intentos: 3 })).toBe('3 alumnos ya lo contestaron.');
+});
+
+test('textoVentana dice cuándo abre, cierra o cerró', () => {
+  expect(textoVentana(quiz, new Date(2026, 11, 19))).toMatch(/^Abre el 20\/12\/2026, 8:00/);
+  expect(textoVentana(quiz, ahora)).toMatch(/^Cierra el 22\/12\/2026, 8:00/);
+  expect(textoVentana(quiz, new Date(2026, 11, 23))).toMatch(/^Cerró el 22\/12\/2026/);
 });

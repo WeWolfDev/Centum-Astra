@@ -1,8 +1,10 @@
 // Simuladores y quizzes del alumno con Supabase (#36): lista lo publicado para
 // él, inicia o retoma intentos y muestra los resultados que guarda el servidor.
 import { useCallback, useEffect, useId, useState } from 'react';
-import { Clock, ListChecks } from 'lucide-react';
+import { CalendarDays, Clock, ListChecks } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useCalendario } from '../../context/CalendarioContext';
+import { estaAbierta, fechaHora, textoVentana } from '../../lib/calendario';
 import { listMyEvaluations, startAttempt, TIPOS_EVALUACION, tienePuntaje } from '../../lib/evaluacionesService';
 import Boton from '../../components/rediseno/Boton';
 import DialogoConfirmacion from '../../components/rediseno/DialogoConfirmacion';
@@ -28,14 +30,29 @@ function resumenResultado(intento, kind) {
   return partes.join(' · ');
 }
 
-function TarjetaEvaluacion({ evaluacion, ocupado, onIniciar, onVerResultado }) {
+const MINUTO = 60 * 1000;
+const idTarjeta = id => `evaluacion-${id}`;
+
+/** Cuánto tiempo hay para un simulador: su límite, o menos si cierra antes. */
+function tiempoDisponible({ timeLimitMinutes }, ventana) {
+  if (ventana && ventana.fin - new Date() < timeLimitMinutes * MINUTO) {
+    return `Tienes hasta que cierre, el ${fechaHora(ventana.fin)}`;
+  }
+  return `Tienes ${timeLimitMinutes} minutos.`;
+}
+
+function TarjetaEvaluacion({ evaluacion, ventana, ocupado, onIniciar, onVerResultado }) {
   const { kind, title, description, questionCount, timeLimitMinutes, enCurso, terminados } = evaluacion;
   const mejor = terminados.find(i => i.isBest) ?? null;
   const ultimo = terminados[0] ?? null;
   const accion = enCurso ? 'Continuar' : terminados.length ? 'Volver a intentar' : 'Iniciar';
 
   return (
-    <li className="flex flex-col gap-3 rounded-2xl bg-white/5 border border-white/10 p-5">
+    <li
+      id={idTarjeta(evaluacion.id)}
+      tabIndex={-1}
+      className="flex flex-col gap-3 rounded-2xl bg-white/5 border border-white/10 p-5 focus:outline focus:outline-2 focus:outline-gold-bright"
+    >
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex-1 min-w-[180px]">
           <h3 className="m-0 text-base font-semibold text-white">{title}</h3>
@@ -51,6 +68,11 @@ function TarjetaEvaluacion({ evaluacion, ocupado, onIniciar, onVerResultado }) {
             {timeLimitMinutes && (
               <span className="inline-flex items-center gap-1">
                 <Clock size={14} aria-hidden="true" /> {timeLimitMinutes} min
+              </span>
+            )}
+            {ventana && (
+              <span className="inline-flex items-center gap-1 font-semibold text-white">
+                <CalendarDays size={14} aria-hidden="true" /> {textoVentana(ventana, new Date())}
               </span>
             )}
           </div>
@@ -92,21 +114,24 @@ function TarjetaEvaluacion({ evaluacion, ocupado, onIniciar, onVerResultado }) {
   );
 }
 
-function Seccion({ titulo, evaluaciones, ...props }) {
+function Seccion({ titulo, evaluaciones, ventanaDe, ...props }) {
   const id = useId();
   if (!evaluaciones.length) return null;
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
       <h2 id={id} className="m-0 font-display text-xl font-bold text-white">{titulo}</h2>
       <ul className="m-0 p-0 list-none flex flex-col gap-3">
-        {evaluaciones.map(e => <TarjetaEvaluacion key={e.id} evaluacion={e} {...props} />)}
+        {evaluaciones.map(e => <TarjetaEvaluacion key={e.id} evaluacion={e} ventana={ventanaDe(e.id)} {...props} />)}
       </ul>
     </section>
   );
 }
 
-function ListaEvaluaciones({ onAbrirIntento, onVerResultado }) {
+function ListaEvaluaciones({ senalada, onAbrirIntento, onVerResultado }) {
   const { user } = useAuth();
+  // Apertura y cierre de cada evaluación asignada al grupo del alumno.
+  const marcas = useCalendario()?.marcas ?? [];
+  const ventanaDe = id => marcas.find(m => m.evento.evaluacionId === id)?.evento;
   const [estado, setEstado] = useState({ cargando: true, error: '', evaluaciones: [] });
   const [confirmar, setConfirmar] = useState(null);
   const [iniciando, setIniciando] = useState(false);
@@ -125,6 +150,11 @@ function ListaEvaluaciones({ onAbrirIntento, onVerResultado }) {
     void cargar();
   }, [cargar]);
 
+  const listas = !estado.cargando && !estado.error;
+  useEffect(() => {
+    if (listas && senalada) document.getElementById(idTarjeta(senalada))?.focus();
+  }, [listas, senalada]);
+
   async function iniciar(evaluacion) {
     setConfirmar(null);
     setError('');
@@ -139,6 +169,12 @@ function ListaEvaluaciones({ onAbrirIntento, onVerResultado }) {
 
   // Un simulador nuevo avisa que el reloj no se detiene; retomar no pregunta.
   function pedirInicio(evaluacion) {
+    const ventana = ventanaDe(evaluacion.id);
+    const ahora = new Date();
+    if (!evaluacion.enCurso && ventana && !estaAbierta(ventana, ahora)) {
+      setError(`${evaluacion.title}: ${textoVentana(ventana, ahora).toLowerCase()}`);
+      return;
+    }
     if (evaluacion.enCurso || !evaluacion.timeLimitMinutes) void iniciar(evaluacion);
     else setConfirmar(evaluacion);
   }
@@ -146,7 +182,7 @@ function ListaEvaluaciones({ onAbrirIntento, onVerResultado }) {
   const { cargando, evaluaciones } = estado;
   const simuladores = evaluaciones.filter(e => e.kind === 'simulador');
   const otras = evaluaciones.filter(e => e.kind !== 'simulador');
-  const propsTarjeta = { ocupado: iniciando, onIniciar: pedirInicio, onVerResultado };
+  const propsTarjeta = { ventanaDe, ocupado: iniciando, onIniciar: pedirInicio, onVerResultado };
 
   return (
     <>
@@ -170,7 +206,7 @@ function ListaEvaluaciones({ onAbrirIntento, onVerResultado }) {
       <DialogoConfirmacion
         abierto={Boolean(confirmar)}
         titulo={`Iniciar ${confirmar?.title ?? ''}`}
-        mensaje={`Tienes ${confirmar?.timeLimitMinutes} minutos. El reloj no se detiene aunque cierres la página o pierdas la conexión; si vuelves a tiempo, continúas donde ibas.`}
+        mensaje={confirmar && `${tiempoDisponible(confirmar, ventanaDe(confirmar.id))} El reloj no se detiene aunque cierres la página o pierdas la conexión; si vuelves a tiempo, continúas donde ibas.`}
         textoConfirmar="Iniciar ahora"
         onConfirmar={() => iniciar(confirmar)}
         onCancelar={() => setConfirmar(null)}
@@ -179,7 +215,7 @@ function ListaEvaluaciones({ onAbrirIntento, onVerResultado }) {
   );
 }
 
-export default function SimuladoresAlumno() {
+export default function SimuladoresAlumno({ evaluacionInicial = null }) {
   const [vista, setVista] = useState({ tipo: 'lista' });
   const volver = useCallback(() => setVista({ tipo: 'lista' }), []);
 
@@ -200,6 +236,7 @@ export default function SimuladoresAlumno() {
   } else {
     contenido = (
       <ListaEvaluaciones
+        senalada={evaluacionInicial}
         onAbrirIntento={(evaluacion, intento) => setVista({ tipo: 'intento', evaluacion, intento })}
         onVerResultado={(evaluacion, intento) => setVista({ tipo: 'resultado', evaluacion, intento, motivo: null })}
       />
