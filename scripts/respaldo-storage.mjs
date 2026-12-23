@@ -6,13 +6,14 @@
 //   node scripts/respaldo-storage.mjs restaurar <carpeta-de-un-respaldo>
 //
 // Variables: SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY (clave secreta; nunca en
-// VITE_* ni en Git). Opcional: RESPALDO_RETENER (por omisión 14 respaldos).
+// VITE_* ni en Git). Opcional: RESPALDO_RETENER (por omisión 7 respaldos: uno
+// cada 3 días durante 3 semanas, #40).
 import { createHash } from 'node:crypto';
 import { access, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 
-const BUCKETS = ['materiales', 'reactivos', 'terminos'];
+const BUCKETS = ['materiales', 'reactivos', 'terminos', 'modulos'];
 const PAGINA = 1000;
 
 function cliente() {
@@ -60,7 +61,7 @@ async function respaldar(destinoBase) {
   await mkdir(destino, { recursive: true });
   await writeFile(join(destino, 'manifiesto.json'), JSON.stringify(manifiesto, null, 2));
   console.log(`Respaldo completo: ${manifiesto.objetos.length} archivos en ${destino}`);
-  await podar(destinoBase, Number(process.env.RESPALDO_RETENER ?? 14));
+  await podar(destinoBase, Number(process.env.RESPALDO_RETENER ?? 7));
 }
 
 const completo = carpeta => access(join(carpeta, 'manifiesto.json')).then(() => true, () => false);

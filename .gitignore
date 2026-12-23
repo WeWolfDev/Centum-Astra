@@ -27,6 +27,9 @@ dist-ssr
 # Test coverage
 coverage/
 
+# Credenciales del respaldo (docs/RESPALDOS_Y_RECUPERACION.md)
+.respaldo.env
+
 # Cloudflare
 .wrangler/
 

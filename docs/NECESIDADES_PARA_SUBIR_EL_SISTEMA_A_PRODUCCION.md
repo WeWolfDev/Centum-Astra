@@ -87,7 +87,7 @@ Resolver y documentar antes de cerrar el diseño de datos y los flujos:
 - [ ] Definir acceso, proveedor y experiencia de reproducción de video; medir progreso solo si se necesita y se informa al usuario.
 - [ ] Implementar visibilidad de clases y recursos por curso/grupo/alumno en servidor.
 - [ ] Mostrar estados de carga, éxito y error basados en respuestas reales; actualmente varios modales solo guardan metadatos localmente.
-- [x] Definir respaldos y recuperación de objetos por separado de PostgreSQL: las copias de la base no sustituyen las copias de archivos almacenados en Storage. Procedimiento en `docs/STORAGE.md`; falta programarlo en el servidor de producción.
+- [x] Definir respaldos y recuperación de objetos por separado de PostgreSQL: las copias de la base no sustituyen las copias de archivos almacenados en Storage. Procedimientos en `docs/STORAGE.md` y `docs/RESPALDOS_Y_RECUPERACION.md`; falta programarlos en el equipo de respaldo de producción.
 
 ## 7. Evaluaciones y resultados — bloqueante para publicar exámenes reales
 
@@ -125,7 +125,7 @@ Resolver y documentar antes de cerrar el diseño de datos y los flujos:
 - [ ] Determinar obligaciones aplicables de protección de datos y consumo según jurisdicción, incluyendo el tratamiento de datos de menores si aplica; obtener revisión legal competente.
 - [ ] Minimizar datos recopilados y limitar su acceso y retención.
 - [ ] No incluir contraseñas, tokens, datos de pago ni información personal innecesaria en logs, analítica o reportes de errores.
-- [ ] Definir gestión de incidentes: responsables, canal de contacto, contención, investigación y comunicación.
+- [x] Definir gestión de incidentes: responsables, canal de contacto, contención, investigación y comunicación (`docs/RESPALDOS_Y_RECUPERACION.md`).
 
 ## 10. Infraestructura y despliegues
 
@@ -145,10 +145,10 @@ Resolver y documentar antes de cerrar el diseño de datos y los flujos:
 
 ## 11. Respaldo, observabilidad y soporte
 
-- [ ] Definir objetivos de recuperación (RPO/RTO), frecuencia de respaldo y retención para PostgreSQL y archivos de Storage.
-- [ ] Cifrar respaldos y probar restauración en un ambiente aislado antes del lanzamiento y periódicamente después.
+- [x] Definir objetivos de recuperación (RPO/RTO), frecuencia de respaldo y retención para PostgreSQL y archivos de Storage (`docs/RESPALDOS_Y_RECUPERACION.md`).
+- [ ] Cifrar respaldos y probar restauración en un ambiente aislado antes del lanzamiento y periódicamente después. Probada en un stack local aislado con `scripts/simulacro-respaldos.sh`; falta repetirla antes del lanzamiento (#41) y cifrar el disco del equipo de respaldo.
 - [ ] Revisar el plan Supabase elegido para confirmar frecuencia/retención de backups y opciones de recuperación (incluido PITR si se necesita); no depender de una función sin confirmar su disponibilidad y costo.
-- [ ] Programar/exportar respaldos externos cuando los objetivos de recuperación lo requieran y probar la restauración de la base y de los objetos de Storage por separado.
+- [ ] Programar/exportar respaldos externos cuando los objetivos de recuperación lo requieran y probar la restauración de la base y de los objetos de Storage por separado. Scripts y prueba listos (`scripts/respaldo-db.mjs`, `scripts/respaldo-storage.mjs`); falta programarlos en producción.
 - [ ] Registrar errores del frontend/backend y eventos críticos con identificadores de correlación, sin incluir secretos ni datos personales innecesarios.
 - [ ] Monitorear disponibilidad, latencia, errores de API, fallas de pago/webhook, carga de archivos y errores de examen.
 - [ ] Configurar alertas con responsables y umbrales acordados; probar que llegan y que existe un procedimiento de atención.
