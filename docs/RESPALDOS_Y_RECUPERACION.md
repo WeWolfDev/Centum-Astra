@@ -2,7 +2,7 @@
 
 Procedimientos de operación de Centum Astra (issue #40). Las decisiones salen de
 `docs/RESPUESTAS_Y_PREGUNTAS_PENDIENTES_CLIENTE.md`, secciones 1.9 y 1.10. Se usan
-solo las capacidades de Supabase, Netlify y los scripts del repo hasta que el
+solo las capacidades de Supabase, Cloudflare y los scripts del repo hasta que el
 equipo elija otras herramientas.
 
 ## Decisiones
@@ -69,7 +69,7 @@ sus tutores.
   proveedor), también cifrada.
 - Requiere Node, la CLI de Supabase, Docker (para `db dump`) y, para restaurar, `psql`.
 
-`.respaldo.env` (permisos `600`, fuera de Git) exporta:
+`.respaldo.env` (permisos `600`, ignorado por Git) exporta:
 
 ```bash
 export SUPABASE_URL=https://<proyecto>.supabase.co
@@ -126,9 +126,12 @@ destino ya tiene las tablas.
    Detalles en `docs/STORAGE.md`, sección *Recuperar*.
 4. Publicar lo que no está en la base: `supabase config push` y
    `supabase functions deploy admin-users`.
-5. Si cambió el proyecto, poner en Netlify su `VITE_SUPABASE_URL` y su
-   `VITE_SUPABASE_ANON_KEY` y volver a desplegar. Las sesiones abiertas se
-   pierden; las contraseñas se conservan.
+5. Si cambió el proyecto, poner su `VITE_SUPABASE_URL` y su
+   `VITE_SUPABASE_ANON_KEY` en Cloudflare, en **Workers & Pages > centum-astra >
+   Settings > Build variables and secrets**, y volver a compilar y desplegar:
+   Vite las lee al compilar. No usar **Rollback** después: las versiones
+   anteriores apuntan al proyecto viejo. Las sesiones abiertas se pierden; las
+   contraseñas se conservan.
 6. Comprobar con una cuenta de cada rol: entrar, abrir un material, iniciar un quiz.
 7. Avisar a los usuarios qué periodo se perdió (desde la fecha del respaldo).
 
@@ -176,7 +179,7 @@ administrador y al del responsable técnico.
 | Caídas de Supabase | [status.supabase.com](https://status.supabase.com) | Suscribirse por correo |
 | Errores de Auth, base, Storage y funciones | Panel de Supabase: **Logs** y **Reports** | Revisión diaria en semanas de simuladores y semanal el resto |
 | Cuotas (base, Storage, egreso) | **Organization > Usage** | Correos de uso de Supabase al acercarse al límite |
-| Despliegues | Netlify: **Deploys** | Notificación por correo de deploy fallido |
+| Despliegues de producción | Cloudflare: **Workers & Pages > centum-astra > Deployments > View build history** | Revisión después de cada merge a `main` |
 | Respaldo propio | Log del cron | Revisión de cada lunes |
 
 **Pendiente:** un chequeo externo de disponibilidad del sitio (por ejemplo, cada
@@ -203,7 +206,8 @@ Cualquier falla durante un simulador o un examen es crítica.
    GitHub.
 2. **Contener.** Limitar el daño antes de investigar (ver la tabla siguiente).
 3. **Diagnosticar.** Revisar status.supabase.com, los Logs de Supabase y el
-   último deploy de Netlify.
+   último despliegue en Cloudflare (**Workers & Pages > centum-astra >
+   Deployments**). Netlify solo tiene las vistas previas de los PR.
 4. **Recuperar.** Rollback, corrección o restauración, esta última con la
    autorización del administrador.
 5. **Comunicar.** El administrador avisa a alumnos y maestros qué pasó, qué
@@ -215,7 +219,7 @@ Cualquier falla durante un simulador o un examen es crítica.
 
 | Caso | Contener | Recuperar |
 | --- | --- | --- |
-| Deploy rompió el sitio | Netlify: **Deploys**, publicar el último deploy bueno | Corregir en una rama y desplegar de nuevo |
+| Deploy rompió el sitio | Cloudflare: **Workers & Pages > centum-astra > Deployments**, menú de tres puntos de la última versión buena, **Rollback** ([guía](https://developers.cloudflare.com/workers/configuration/versions-and-deployments/rollbacks/)). No mergear nada más a `main` hasta corregir: cada cambio vuelve a desplegar | Corregir o revertir en una rama; al mergear a `main`, Cloudflare despliega de nuevo |
 | Autenticación (nadie entra, no llegan correos) | Revisar status.supabase.com y Logs de Auth; confirmar SMTP y Site URL | Corregir la configuración con `supabase config push`; si el proveedor SMTP falló, cambiarlo en **Authentication > SMTP** |
 | Permisos (alguien ve o edita lo que no debe) | Desactivar la cuenta involucrada; si es una política RLS, aplicar una migración que la cierre | Migración con prueba en `supabase/tests/`; revisar `audit_logs` para saber qué se vio o cambió |
 | Carga de archivos | Revisar Logs de Storage y la cuota | Archivos borrados o dañados: restaurar Storage. Huérfanos: consulta en `docs/STORAGE.md` |

@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'node',
-    include: ['src/**/*.test.{js,jsx}', 'supabase/functions/**/*.test.ts', 'scripts/recordatorio/**/*.test.mjs', 'scripts/migraciones/**/*.test.mjs'],
+    include: ['src/**/*.test.{js,jsx}', 'supabase/functions/**/*.test.ts', 'scripts/*.test.mjs', 'scripts/recordatorio/**/*.test.mjs', 'scripts/migraciones/**/*.test.mjs'],
     coverage: {
       provider: 'v8',
       // lcov lo lee SonarCloud desde CI

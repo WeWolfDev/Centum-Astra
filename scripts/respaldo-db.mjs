@@ -9,7 +9,7 @@
 // nunca en VITE_* ni en Git). Opcional: RESPALDO_RETENER (por omisión 7
 // respaldos: uno cada 3 días durante 3 semanas). Requiere la CLI de Supabase y
 // Docker para respaldar, y psql para restaurar.
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { access, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -36,7 +36,33 @@ const PARTES = [
 function conexion() {
   const url = process.env.SUPABASE_DB_URL;
   if (!url) throw new Error('Falta SUPABASE_DB_URL.');
-  return url;
+  try {
+    const partes = new URL(url);
+    const clave = decodeURIComponent(partes.password);
+    if (!clave) throw new Error('sin contraseña');
+    const claveEnUrl = partes.password;
+    partes.password = '';
+    return { url, urlSinClave: partes.href, clave, claveEnUrl };
+  } catch {
+    // Sin el error original: podría repetir parte de la contraseña.
+    throw new Error('SUPABASE_DB_URL no es válida: revisa que incluya la contraseña y que esté codificada para URL.');
+  }
+}
+
+// La salida del cron queda en un log. El error de execFileSync incluye el
+// comando completo, con la contraseña, así que aquí se lanza uno propio; y lo
+// que el programa escribe en stderr se muestra con la contraseña tachada.
+function ejecutar(programa, argumentos, { url, clave, claveEnUrl }, paso, env = {}) {
+  const { status, signal, error, stderr } = spawnSync(programa, argumentos, {
+    stdio: ['ignore', 'ignore', 'pipe'],
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+    env: { ...process.env, ...env },
+  });
+  const limpio = [url, claveEnUrl, clave].reduce((texto, secreto) => texto.replaceAll(secreto, '***'), stderr ?? '');
+  if (limpio) process.stderr.write(limpio);
+  if (error) throw new Error(`No se pudo ejecutar ${programa} (${paso}): ${error.code}.`);
+  if (status !== 0) throw new Error(`${programa} falló (${paso}): ${signal ? `señal ${signal}` : `código ${status}`}.`);
 }
 
 const sha256 = datos => createHash('sha256').update(datos).digest('hex');
@@ -48,15 +74,15 @@ const sinClave = url => {
 };
 
 async function respaldar(destinoBase) {
-  const url = conexion();
+  const db = conexion();
   const sello = new Date().toISOString().replace(/[:.]/g, '-');
   const destino = join(destinoBase, `db-${sello}`);
   await mkdir(destino, { recursive: true });
-  const manifiesto = { creado: new Date().toISOString(), origen: sinClave(url), archivos: [] };
+  const manifiesto = { creado: new Date().toISOString(), origen: sinClave(db.url), archivos: [] };
 
   for (const { archivo, banderas } of PARTES) {
     const ruta = join(destino, archivo);
-    execFileSync('supabase', ['db', 'dump', '--db-url', url, '--file', ruta, ...banderas], { stdio: ['ignore', 'ignore', 'inherit'] });
+    ejecutar('supabase', ['db', 'dump', '--db-url', db.url, '--file', ruta, ...banderas], db, archivo);
     const datos = await readFile(ruta);
     manifiesto.archivos.push({ archivo, bytes: datos.length, sha256: sha256(datos) });
   }
@@ -95,15 +121,17 @@ const QUITAR_PERMISOS_POR_OMISION = ['TABLES', 'SEQUENCES', 'FUNCTIONS']
 // transacción: si la base destino ya tiene el esquema, o algo falla, no queda
 // nada a medias.
 async function restaurar(origen) {
-  const url = conexion();
+  const db = conexion();
+  // psql recibe la contraseña por el entorno, no como argumento.
+  const env = { PGPASSWORD: db.clave };
   const manifiesto = JSON.parse(await readFile(join(origen, 'manifiesto.json'), 'utf8'));
   for (const { archivo, sha256: esperado } of manifiesto.archivos) {
     if (sha256(await readFile(join(origen, archivo))) !== esperado) {
       throw new Error(`Archivo dañado en el respaldo: ${archivo}. No se restauró nada.`);
     }
   }
-  execFileSync('psql', ['--quiet', '--file', join(origen, 'roles.sql'), '--dbname', url], { stdio: ['ignore', 'ignore', 'inherit'] });
-  execFileSync('psql', [
+  ejecutar('psql', ['--quiet', '--file', join(origen, 'roles.sql'), '--dbname', db.urlSinClave], db, 'roles.sql', env);
+  ejecutar('psql', [
     '--single-transaction', '--variable', 'ON_ERROR_STOP=1', '--quiet',
     '--command', QUITAR_PERMISOS_POR_OMISION,
     '--file', join(origen, 'schema.sql'),
@@ -111,8 +139,8 @@ async function restaurar(origen) {
     '--command', 'SET session_replication_role = replica',
     '--file', join(origen, 'data.sql'),
     '--file', join(origen, 'historial-datos.sql'),
-    '--dbname', url,
-  ], { stdio: ['ignore', 'ignore', 'inherit'] });
+    '--dbname', db.urlSinClave,
+  ], db, 'esquema y datos', env);
   console.log(`Base restaurada desde ${origen} (origen: ${manifiesto.origen}).`);
 }
 
