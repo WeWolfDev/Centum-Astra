@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { fechaLocal, racha, registrarEstrella, resumen, semana } from './estrellas';
+import { fechaLocal, quienTraeLaEstrella, racha, registrarEstrella, resumen, semana, tanque } from './estrellas';
 
 const hoy = new Date(2026, 10, 27); // viernes 27 de noviembre
 
@@ -68,9 +68,39 @@ test('fechaLocal usa el día del calendario local', () => {
 });
 
 describe('resumen', () => {
-  test('da total, racha y si ya ganó hoy, como my_stars', () => {
+  test('da total, racha, si ya ganó hoy y los días con práctica', () => {
     const registros = ['2026-11-26', '2026-11-27', '2026-11-27'].map((fecha, i) => ({ evaluacionId: `q${i}`, fecha }));
-    expect(resumen(registros, hoy)).toEqual({ total: 3, racha: 2, ganadaHoy: true });
-    expect(resumen([], hoy)).toEqual({ total: 0, racha: 0, ganadaHoy: false });
+    expect(resumen(registros, hoy)).toEqual({ total: 3, racha: 2, ganadaHoy: true, dias: 2 });
+    expect(resumen([], hoy)).toEqual({ total: 0, racha: 0, ganadaHoy: false, dias: 0 });
+  });
+});
+
+describe('tanque del cohete', () => {
+  test('se llena con los días de práctica, aunque no sean seguidos', () => {
+    const registros = ['2026-11-02', '2026-11-10', '2026-11-10', '2026-11-27'].map((fecha, i) => ({ evaluacionId: `q${i}`, fecha }));
+    expect(tanque(resumen(registros, hoy))).toBe(3);
+  });
+
+  test('queda lleno el día 7 y al día siguiente empieza de nuevo', () => {
+    expect(tanque({ dias: 7, ganadaHoy: true })).toBe(7);
+    expect(tanque({ dias: 7, ganadaHoy: false })).toBe(0);
+    expect(tanque({ dias: 8, ganadaHoy: true })).toBe(1);
+    expect(tanque({ dias: 0, ganadaHoy: false })).toBe(0);
+  });
+});
+
+describe('quién trae la estrella', () => {
+  const dia = (antes, despues) => [{ dias: antes }, { dias: despues }];
+
+  test('el ovni en quizzes y cuestionarios; el cohete en simuladores', () => {
+    expect(quienTraeLaEstrella('quiz', ...dia(2, 3))).toBe('ovni');
+    expect(quienTraeLaEstrella('cuestionario', ...dia(2, 3))).toBe('ovni');
+    expect(quienTraeLaEstrella('simulador', ...dia(2, 3))).toBe('cohete');
+  });
+
+  test('el cohete en lo que sea al completar 7, 14… días, solo la primera vez del día', () => {
+    expect(quienTraeLaEstrella('quiz', ...dia(6, 7))).toBe('cohete');
+    expect(quienTraeLaEstrella('quiz', ...dia(13, 14))).toBe('cohete');
+    expect(quienTraeLaEstrella('quiz', ...dia(7, 7))).toBe('ovni');
   });
 });

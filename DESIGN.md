@@ -77,6 +77,8 @@ El sitio empieza siempre en Marfil, sin seguir la preferencia del sistema. El bo
 - Cifras grandes en Bricolage Grotesque con números tabulares.
 - Sin vidrio (`backdrop-filter`), sin brillos ni halos, sin grano y sin degradados en texto ni en botones.
 - La estrella significa una sola cosa: un quiz o simulador terminado (#57). Va en relleno `gold-fill` (componente `Estrella`) y no se usa como decoración en ningún otro lugar.
+- La estrella la trae el ovni en los quizzes, sin tapar el resultado, y el cohete en los simuladores o al juntar 7 días de práctica. El resultado siempre se muestra primero. El cohete es la única animación a pantalla completa, se puede saltar y ninguna aparece con "reducir movimiento".
+- El ovni, el cohete y la estrella son dibujos propios del mismo estilo: contorno grueso, sombra en dos tonos y los colores del logo.
 
 ## Marca
 

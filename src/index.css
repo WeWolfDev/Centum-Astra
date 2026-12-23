@@ -472,3 +472,23 @@
   .quiz-layout { grid-template-columns: 1fr; }
   .quiz-panel { position: static; order: -1; }
 }
+
+/* Despegue del cohete al ganar una estrella (DespegueCohete) */
+.despegue-texto {
+  left: 50%;
+  top: 11vh;
+  translate: -50% 0;
+  color: #0c1829;
+  font-size: 17vh;
+  line-height: 1;
+  animation: despegue-numero 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.despegue-texto-largo { font-size: min(9vh, 13vw); top: 16vh; }
+@media (min-width: 768px) {
+  .despegue-texto { left: 21%; top: 42%; translate: -50% -50%; font-size: min(46vh, 26vw); }
+  .despegue-texto-largo { font-size: min(11vh, 6.4vw); top: 42%; }
+}
+.despegue-estrella { animation: despegue-numero 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes despegue-numero {
+  from { opacity: 0; scale: 0.6; }
+}
