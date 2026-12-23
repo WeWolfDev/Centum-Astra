@@ -44,6 +44,9 @@ const QUIZ = {
   timeLimitMinutes: null, moduleId: 'm1', enCurso: null, terminados: [],
 };
 
+// Los quizzes se ven en su área (#138).
+const AREA = { id: 'm1', title: 'Pensamiento matemático' };
+
 const PREGUNTAS = [
   { id: 'q1', position: 0, prompt: '¿Cuánto es 2 + 2?', mediaKind: null, mediaUrl: null, options: [{ id: 'o1', body: '4' }, { id: 'o2', body: '5' }] },
   { id: 'q2', position: 1, prompt: 'Capital de México', mediaKind: 'video_link', mediaUrl: 'https://drive.google.com/v', options: [{ id: 'o3', body: 'CDMX' }, { id: 'o4', body: 'Mérida' }] },
@@ -71,22 +74,28 @@ afterEach(() => {
 });
 
 describe('lista de evaluaciones', () => {
-  test('separa simuladores de quizzes y muestra tiempo y preguntas', async () => {
+  test('la sección muestra los simuladores, y el área sus quizzes', async () => {
+    fake.listMyEvaluations.mockResolvedValue([SIMULADOR, QUIZ, { ...QUIZ, id: 'e3', title: 'De otra área', moduleId: 'm2' }]);
     render(<SimuladoresAlumno />);
-
-    const simuladores = await screen.findByRole('region', { name: 'Simuladores' });
-    expect(within(simuladores).getByText('Simulador EXANI 1')).toBeInTheDocument();
-    expect(within(simuladores).getByText('90 min')).toBeInTheDocument();
-    const quizzes = screen.getByRole('region', { name: 'Cuestionarios y quizzes' });
-    expect(within(quizzes).getByText('Repaso')).toBeInTheDocument();
-    expect(screen.queryByText('Próximamente')).not.toBeInTheDocument();
+    expect(await screen.findByText('Simulador EXANI 1')).toBeInTheDocument();
+    expect(screen.getByText('90 min')).toBeInTheDocument();
+    expect(screen.queryByText('Quiz de fracciones')).not.toBeInTheDocument();
     expect(fake.listMyEvaluations).toHaveBeenCalledWith('alumno');
+
+    cleanup();
+    render(<SimuladoresAlumno modulo={AREA} />);
+    expect(await screen.findByText('Quiz de fracciones')).toBeInTheDocument();
+    expect(screen.queryByText('Simulador EXANI 1')).not.toBeInTheDocument();
+    expect(screen.queryByText('De otra área')).not.toBeInTheDocument();
   });
 
   test('sin evaluaciones publicadas lo explica', async () => {
     fake.listMyEvaluations.mockResolvedValue([]);
     render(<SimuladoresAlumno />);
-    expect(await screen.findByText('Sin evaluaciones por ahora')).toBeInTheDocument();
+    expect(await screen.findByText('Sin simuladores por ahora')).toBeInTheDocument();
+    cleanup();
+    render(<SimuladoresAlumno modulo={AREA} />);
+    expect(await screen.findByText(/Pensamiento matemático aún no tiene quizzes/)).toBeInTheDocument();
   });
 
   test('si falla la carga permite reintentar', async () => {
@@ -116,7 +125,7 @@ describe('lista de evaluaciones', () => {
 
   test('un quiz muestra aciertos y porcentaje, sin puntos', async () => {
     fake.listMyEvaluations.mockResolvedValue([{ ...QUIZ, terminados: [terminado({ correctCount: 3, totalQuestions: 4, percent: 75, score: null })] }]);
-    render(<SimuladoresAlumno />);
+    render(<SimuladoresAlumno modulo={AREA} />);
 
     expect(await screen.findByText('3 de 4 aciertos · 75 %')).toBeInTheDocument();
     expect(screen.queryByText(/puntos/)).not.toBeInTheDocument();
@@ -141,7 +150,7 @@ describe('iniciar y retomar', () => {
   test('un quiz inicia sin confirmar y sin reloj', async () => {
     const user = userEvent.setup();
     fake.startAttempt.mockResolvedValue(intento({ evaluationId: 'e2', expiresAt: null }));
-    render(<SimuladoresAlumno />);
+    render(<SimuladoresAlumno modulo={AREA} />);
 
     await user.click(await screen.findByRole('button', { name: 'Iniciar: Quiz de fracciones' }));
 
@@ -180,7 +189,7 @@ describe('iniciar y retomar', () => {
   test('si el servidor rechaza el inicio lo dice', async () => {
     const user = userEvent.setup();
     fake.startAttempt.mockRejectedValue(new Error('Esta evaluación ya no está disponible para ti.'));
-    render(<SimuladoresAlumno />);
+    render(<SimuladoresAlumno modulo={AREA} />);
 
     await user.click(await screen.findByRole('button', { name: 'Iniciar: Quiz de fracciones' }));
 
@@ -245,8 +254,8 @@ describe('contestar y entregar', () => {
     expect(screen.getByText('Respuesta correcta')).toBeInTheDocument();
     expect(screen.getByText('Incorrecta')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Volver a simuladores y quizzes' }));
-    expect(await screen.findByRole('heading', { name: 'Simuladores y quizzes' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Volver' }));
+    expect(await screen.findByRole('heading', { name: 'Simuladores', level: 1 })).toBeInTheDocument();
   });
 
   test('si la entrega falla, deja reintentar', async () => {
@@ -293,7 +302,7 @@ describe('tiempo', () => {
   test('ver un resultado anterior vencido explica que se cerró por tiempo', async () => {
     const user = userEvent.setup();
     fake.listMyEvaluations.mockResolvedValue([{ ...QUIZ, terminados: [terminado({ status: 'expired', score: null })] }]);
-    render(<SimuladoresAlumno />);
+    render(<SimuladoresAlumno modulo={AREA} />);
 
     await user.click(await screen.findByRole('button', { name: 'Ver respuestas de Quiz de fracciones' }));
 

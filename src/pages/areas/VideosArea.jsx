@@ -1,4 +1,4 @@
-// Videoteca con los videos de Drive del curso (#29). El catálogo solo trae lo
+// Videos de Drive de un área (#29, #138). El catálogo solo trae lo
 // que la RLS deja ver; el enlace se pide al abrir y la apertura queda
 // registrada. Drive no informa vistas ni duración, así que no se muestran.
 import { useCallback, useMemo, useState } from 'react';
@@ -13,7 +13,6 @@ import EstadoCarga from '../../components/rediseno/EstadoCarga';
 import EstadoVacio from '../../components/rediseno/EstadoVacio';
 import IconSubject from '../../components/rediseno/IconSubject';
 import Modal from '../../components/rediseno/Modal';
-import Pastilla from '../../components/rediseno/Pastilla';
 import useAbrirArchivo from '../../hooks/useAbrirArchivo';
 import useCarga from '../../hooks/useCarga';
 
@@ -97,10 +96,7 @@ function TarjetaVideo({ video, onVer, onReportar }) {
         </span>
       </button>
       <h2 className="m-0 mt-3 font-display text-[17px] font-semibold leading-snug" style={{ color: TINTA }}>{video.title}</h2>
-      <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[13px]" style={{ color: TINTA_SUAVE }}>
-        <Pastilla tono="neutral">{video.moduleTitle}</Pastilla>
-        <span>{video.sessionTitle}</span>
-      </div>
+      <p className="m-0 mt-1.5 text-[13px]" style={{ color: TINTA_SUAVE }}>{video.sessionTitle}</p>
       <div className="mt-2">
         <Boton size="sm" variant="ghost" onClick={() => onReportar(video)} aria-label={`Reportar problema con ${video.title}`}>
           <Flag size={14} aria-hidden="true" /> Reportar problema
@@ -110,10 +106,9 @@ function TarjetaVideo({ video, onVer, onReportar }) {
   );
 }
 
-export default function VideotecaAlumno() {
+export default function VideosArea({ modulo }) {
   const { user } = useAuth();
   const { cargando, error, datos, recargar } = useCarga(listVideoCatalog);
-  const [materia, setMateria] = useState('todas');
   const [busqueda, setBusqueda] = useState('');
   const [aviso, setAviso] = useState(null);
   const [reporte, setReporte] = useState(null);
@@ -121,18 +116,11 @@ export default function VideotecaAlumno() {
   const [errorReporte, setErrorReporte] = useState('');
   const video = useAbrirArchivo({ obtenerUrl: openVideo, onError: mensaje => setAviso({ tipo: 'error', mensaje }) });
 
-  const videos = useMemo(() => datos ?? [], [datos]);
-  const materias = useMemo(
-    () => [...new Map(videos.map(v => [v.moduleId, { id: v.moduleId, title: v.moduleTitle }])).values()],
-    [videos],
-  );
+  const videos = useMemo(() => (datos ?? []).filter(v => v.moduleId === modulo.id), [datos, modulo.id]);
   const filtrados = useMemo(() => {
     const q = normalizar(busqueda.trim());
-    return videos.filter(v =>
-      (materia === 'todas' || v.moduleId === materia)
-      && (!q || [v.title, v.sessionTitle, v.moduleTitle].some(t => normalizar(t).includes(q))),
-    );
-  }, [videos, materia, busqueda]);
+    return videos.filter(v => !q || [v.title, v.sessionTitle].some(t => normalizar(t).includes(q)));
+  }, [videos, busqueda]);
 
   const cerrarReporte = useCallback(() => {
     if (!guardando) setReporte(null);
@@ -163,13 +151,28 @@ export default function VideotecaAlumno() {
     }
   }
 
+  if (cargando || error) return <EstadoCarga cargando={cargando} error={error} onReintentar={recargar} />;
+  if (videos.length === 0) {
+    return <EstadoVacio titulo="Sin videos" descripcion={`${modulo.title} aún no tiene videos publicados.`} />;
+  }
+
   return (
-    <div
-      className="scrollbar-hide bg-space-void flex flex-col gap-7 overflow-y-auto"
-      style={{ maxHeight: 'calc(100vh - 4rem)', padding: 'clamp(20px, 4vw, 40px) clamp(16px, 4vw, 48px)' }}
-    >
-      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-        <h1 className="m-0 font-display text-4xl font-bold tracking-tight" style={{ color: TINTA }}>Videoteca</h1>
+    <div className="flex flex-col gap-6">
+      <div className="flex items-start gap-3 rounded-xl border border-info/30 bg-info/10 px-4 py-3 text-sm" style={{ color: TINTA }}>
+        <Info size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-info" />
+        <p className="m-0">
+          Los videos se abren en Google Drive, en otra pestaña. Drive te pedirá entrar con el correo registrado en tu
+          curso. Si un video no carga o te pide permiso, repórtalo.
+        </p>
+      </div>
+
+      {aviso && <Aviso tipo={aviso.tipo} mensaje={aviso.mensaje} onCerrar={() => setAviso(null)} />}
+      {video.enlace && <AvisoEnlaceArchivo {...video.enlace} onCerrar={video.cerrarEnlace} />}
+
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <p className="m-0 text-sm" style={{ color: 'rgb(var(--c-ink) / 0.8)' }}>
+          {filtrados.length} {filtrados.length === 1 ? 'video' : 'videos'}
+        </p>
         <label
           className="flex min-h-[48px] min-w-[220px] flex-[0_1_320px] items-center gap-2.5 rounded-full px-4"
           style={{ border: '1px solid rgb(var(--c-ink) / calc(0.2 * var(--borde-k)))', background: 'rgb(var(--c-navy) / 0.5)' }}
@@ -185,57 +188,12 @@ export default function VideotecaAlumno() {
             style={{ color: 'rgb(var(--c-ink) / 0.9)' }}
           />
         </label>
-      </header>
-
-      <div className="flex items-start gap-3 rounded-xl border border-info/30 bg-info/10 px-4 py-3 text-sm" style={{ color: TINTA }}>
-        <Info size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-info" />
-        <p className="m-0">
-          Los videos se abren en Google Drive, en otra pestaña. Drive te pedirá entrar con el correo registrado en tu
-          curso. Si un video no carga o te pide permiso, repórtalo.
-        </p>
       </div>
-
-      {aviso && <Aviso tipo={aviso.tipo} mensaje={aviso.mensaje} onCerrar={() => setAviso(null)} />}
-      {video.enlace && <AvisoEnlaceArchivo {...video.enlace} onCerrar={video.cerrarEnlace} />}
-
-      <EstadoCarga cargando={cargando} error={error} onReintentar={recargar} />
-      {!cargando && !error && videos.length === 0 && (
-        <EstadoVacio titulo="Sin videos" descripcion="Todavía no hay videos publicados en tus áreas." />
-      )}
-
-      {!cargando && !error && videos.length > 0 && (
-        <>
-          <div role="group" aria-label="Filtrar por materia" className="flex flex-wrap gap-2">
-            {[{ id: 'todas', title: 'Todas' }, ...materias].map(m => {
-              const activa = materia === m.id;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  aria-pressed={activa}
-                  onClick={() => setMateria(m.id)}
-                  className="inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold"
-                  style={{
-                    border: `1.5px solid ${activa ? 'rgb(var(--c-gold-bright))' : 'rgb(var(--c-ink) / 0.13)'}`,
-                    background: activa ? 'rgb(var(--c-gold-bright) / 0.1)' : 'rgb(var(--c-ink) / 0.04)',
-                    color: activa ? TINTA : 'rgb(var(--c-ink) / 0.8)',
-                  }}
-                >
-                  {m.title}
-                </button>
-              );
-            })}
-          </div>
-          <p className="m-0 text-sm" style={{ color: 'rgb(var(--c-ink) / 0.8)' }}>
-            {filtrados.length} {filtrados.length === 1 ? 'video' : 'videos'}
-          </p>
-          <div className="grid gap-x-6 gap-y-7" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}>
-            {filtrados.map(v => <TarjetaVideo key={v.id} video={v} onVer={abrir} onReportar={abrirReporte} />)}
-          </div>
-          {filtrados.length === 0 && (
-            <p className="m-0 py-12 text-center text-[15px]" style={{ color: TINTA_SUAVE }}>No se encontraron videos con esos filtros.</p>
-          )}
-        </>
+      <div className="grid gap-x-6 gap-y-7" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}>
+        {filtrados.map(v => <TarjetaVideo key={v.id} video={v} onVer={abrir} onReportar={abrirReporte} />)}
+      </div>
+      {filtrados.length === 0 && (
+        <p className="m-0 py-12 text-center text-[15px]" style={{ color: TINTA_SUAVE }}>Ningún video coincide con tu búsqueda.</p>
       )}
 
       {reporte && (

@@ -10,6 +10,7 @@ vi.mock('../../context/AuthContext', () => ({ useAuth: () => ({ user: { email: '
 vi.mock('../../context/MaterialContext', () => ({ useMaterial: () => ({ simuladores: [], quizzes: [] }) }));
 
 const { default: SimuladoresQuizzes } = await import('./SimuladoresQuizzes');
+const { default: QuizzesEjemplo } = await import('../areas/QuizzesEjemplo');
 
 beforeEach(() => window.localStorage.clear());
 afterEach(cleanup);
@@ -27,13 +28,13 @@ async function contestarTodo(quiz) {
   }
 }
 
-describe('Simuladores y quizzes en modo demo', () => {
+describe('Simuladores y quizzes de área en modo demo', () => {
   test('contestar un quiz de práctica da una estrella que se suma a la colección', { timeout: 10000 }, async () => {
-    render(<SimuladoresQuizzes />);
-    const antes = totalEstrellas();
     const quiz = quizzesEjemplo[0];
+    render(<QuizzesEjemplo modulo={{ id: quiz.moduloId, title: quiz.materia }} />);
+    const antes = totalEstrellas();
 
-    await userEvent.click(screen.getByRole('button', { name: new RegExp(quiz.titulo) }));
+    await userEvent.click(screen.getByRole('button', { name: new RegExp(`^${quiz.titulo}`) }));
     await contestarTodo(quiz);
 
     // El resultado sale de inmediato; el ovni trae la estrella después.
@@ -41,7 +42,7 @@ describe('Simuladores y quizzes en modo demo', () => {
     expect(await screen.findByText('¡Ganaste una estrella!', {}, { timeout: 6000 })).toBeInTheDocument();
     expect(screen.getByText(`${quiz.preguntas.length} de ${quiz.preguntas.length} aciertos · 100 %`)).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Volver a Simuladores y quizzes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Volver' }));
     expect(totalEstrellas()).toBe(antes + 1);
   });
 

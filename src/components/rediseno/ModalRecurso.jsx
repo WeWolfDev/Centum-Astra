@@ -334,7 +334,7 @@ export default function ModalRecurso({
                   style={{ width: 18, height: 18, accentColor: 'rgb(var(--c-gold-bright))' }}
                 />
                 <span style={{ fontSize: 14, color: 'rgb(var(--c-ink) / 0.9)' }}>
-                  Publicar también en la Videoteca general
+                  Mostrar también en la pestaña Videos del área
                 </span>
               </label>
             </>

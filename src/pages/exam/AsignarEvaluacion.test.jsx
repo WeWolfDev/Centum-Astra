@@ -22,6 +22,7 @@ const QUIZ = {
   id: 'e2', kind: 'quiz', title: 'Fracciones', description: '', questionCount: 1,
   timeLimitMinutes: null, moduleId: 'm1', enCurso: null, terminados: [],
 };
+const AREA = { id: 'm1', title: 'Matemáticas' };
 const conVentana = (inicio, fin) => {
   calendario.valor = { marcas: [{ evento: { evaluacionId: 'e2', inicio, fin } }] };
 };
@@ -83,7 +84,7 @@ describe('asignar', () => {
 describe('el alumno', () => {
   test('ve cuándo abre y no la inicia antes', async () => {
     conVentana(en(24), en(48));
-    render(<SimuladoresAlumno />);
+    render(<SimuladoresAlumno modulo={AREA} />);
     expect(await screen.findByText(/^Abre el/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Iniciar: Fracciones' }));
     expect(screen.getByRole('alert')).toHaveTextContent(/Fracciones: abre el/);
@@ -93,7 +94,7 @@ describe('el alumno', () => {
   test('sin límite de tiempo ve la fecha de cierre, no una cuenta de días, y el calendario se oculta', async () => {
     conVentana(en(-1), en(48));
     fake.startAttempt.mockResolvedValue({ id: 'a1', evaluationId: 'e2', status: 'in_progress', expiresAt: en(48).toISOString() });
-    render(<SimuladoresAlumno />);
+    render(<SimuladoresAlumno modulo={AREA} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Iniciar: Fracciones' }));
     expect(await screen.findByText(/^Cierra el/)).toBeInTheDocument();
     expect(screen.queryByRole('timer')).not.toBeInTheDocument();
@@ -103,7 +104,7 @@ describe('el alumno', () => {
   test('en la última hora aparece el reloj', async () => {
     conVentana(en(-1), en(0.5));
     fake.startAttempt.mockResolvedValue({ id: 'a1', evaluationId: 'e2', status: 'in_progress', expiresAt: en(0.5).toISOString() });
-    render(<SimuladoresAlumno />);
+    render(<SimuladoresAlumno modulo={AREA} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Iniciar: Fracciones' }));
     expect(await screen.findByRole('timer')).toBeInTheDocument();
   });
@@ -118,7 +119,7 @@ describe('el alumno', () => {
 
   test('al llegar desde el calendario se señala la suya', async () => {
     conVentana(en(-1), en(48));
-    render(<SimuladoresAlumno evaluacionInicial="e2" />);
+    render(<SimuladoresAlumno modulo={AREA} evaluacionInicial="e2" />);
     await waitFor(() => expect(document.activeElement).toHaveTextContent('Fracciones'));
   });
 });

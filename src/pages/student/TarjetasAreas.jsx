@@ -1,7 +1,7 @@
 import TarjetaArea from '../../components/rediseno/TarjetaArea';
 import { areaDeModulo } from '../../config/areas';
 
-// Tarjetas de "Tu material" en Inicio; cada una abre su módulo.
+// Tarjetas de "Tu material" en Inicio; cada una abre su área.
 export default function TarjetasAreas({ modulos, onAbrirModulo }) {
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
@@ -15,7 +15,7 @@ export default function TarjetasAreas({ modulos, onAbrirModulo }) {
             imagen={mod.imageUrl ?? area?.imagen}
             intensidadTinte={area?.intensidadTinte ?? 'media'}
             onClick={() => onAbrirModulo(mod.id)}
-            ariaLabel={`Abrir módulo ${mod.title}`}
+            ariaLabel={`Abrir ${mod.title}`}
           />
         );
       })}

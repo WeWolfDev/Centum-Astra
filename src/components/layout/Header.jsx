@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { Menu } from 'lucide-react';
+import { useAreas } from '../../context/AreasContext';
 import { useAuth } from '../../context/AuthContext';
 import BotonCalendario from '../calendario/BotonCalendario';
 import BotonTema from '../rediseno/BotonTema';
@@ -9,10 +10,7 @@ const titlesByRole = {
   student: {
     calendar:  'Calendario',
     dashboard: 'Inicio',
-    modules:   'Módulos',
-    videos:    'Videoteca',
-    notes:     'Centum Notes',
-    exam:      'Simuladores y quizzes',
+    exam:      'Simuladores',
     payments:  'Pagos',
   },
   teacher: {
@@ -32,9 +30,11 @@ const titlesByRole = {
   },
 };
 
-export default function Header({ activeSection, onMenuToggle, isMobile }) {
+export default function Header({ activeSection, activeModuleId, onMenuToggle, isMobile }) {
   const { user } = useAuth();
   const firstName = user?.name?.split(' ')[0] || '';
+  const { areas } = useAreas();
+  const area = activeSection === 'area' ? areas.find(a => a.id === activeModuleId) : null;
   const titles = titlesByRole[user?.role] || titlesByRole.student;
 
   return (
@@ -89,7 +89,7 @@ export default function Header({ activeSection, onMenuToggle, isMobile }) {
             letterSpacing: '-0.01em',
             overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
           }}>
-            {titles[activeSection] || 'Panel'}
+            {area?.title ?? titles[activeSection] ?? 'Panel'}
           </span>
         )}
       </div>

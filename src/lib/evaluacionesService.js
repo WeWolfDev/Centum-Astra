@@ -118,6 +118,13 @@ async function cerrarVencido(fila) {
   return error || !data ? fila : data;
 }
 
+/** Área de una evaluación, para llegar a ella desde el calendario. Un simulador puede no tener. */
+export async function getEvaluationModule(evaluationId) {
+  const { data, error } = await supabase.from('evaluations').select('module_id').eq('id', evaluationId).maybeSingle();
+  if (error) throw new Error(LOAD_ERROR);
+  return data?.module_id ?? null;
+}
+
 /** Inicia un intento o retoma el que sigue en curso. El vencimiento lo fija el servidor. */
 export async function startAttempt(evaluationId) {
   return toIntento(await llamar('start_attempt', { p_evaluation_id: evaluationId }));

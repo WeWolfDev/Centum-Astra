@@ -1,25 +1,18 @@
-// Módulos del alumno (rediseño). Implementa `mockups/Alumno-Modulos.dc.html`.
-// Con Supabase configurado muestra el material real (MaterialAlumno, #82);
-// sin él, los datos de ejemplo de abajo.
+// Clases de un área en el modo demo (con cuentas reales, ClasesArea).
 // Reglas del HANDOFF:
 //  - El alumno NO descarga PDFs: PdfCard con canDownload={false}.
 //  - No hay porcentaje de avance por módulo. Sí hay estado por clase.
 //  - Quizzes por tema con aciertos/total (nunca puntaje estimado).
 import { useMemo, useState } from 'react';
 import { Lock, ChevronDown } from 'lucide-react';
-import { mockModules, mockSessionsByModule, mockVideos } from '../../data/mockData';
-import AvisoDatosEjemplo from '../../components/rediseno/AvisoDatosEjemplo';
+import { mockSessionsByModule, mockVideos } from '../../data/mockData';
 import { useAuth } from '../../context/AuthContext';
-import { isSupabaseConfigured } from '../../lib/supabaseClient';
-import MaterialAlumno from './MaterialAlumno';
 import { useMaterial } from '../../context/MaterialContext';
 import { puedeDescargarPdf } from '../../config/rediseno';
 import Pastilla from '../../components/rediseno/Pastilla';
 import PdfCard from '../../components/rediseno/PdfCard';
 import VideoCard from '../../components/rediseno/VideoCard';
 import QuizBlock from '../../components/rediseno/QuizBlock';
-import Pestanas from '../../components/rediseno/Pestanas';
-import SelectorAreas from '../../components/rediseno/SelectorAreas';
 
 // TODO(rediseno): tomar el maestro real por módulo. Mientras tanto, texto neutro.
 const TEACHER_BY_MODULE_ID = {
@@ -288,10 +281,7 @@ function ClassRow({ session, index, status, canDownload, videos, pdfsExtra, vide
   );
 }
 
-// Contenido del tab-panel por área. Se monta sólo cuando la pestaña está
-// activa (Pestanas.Panel ya renderiza children únicamente si valor === activo),
-// por lo que los hooks internos se ejecutan sólo para el módulo visible.
-function ContenidoDeArea({ mod }) {
+export default function ClasesEjemplo({ modulo: mod, onVerQuizzes }) {
   const { user } = useAuth();
   const canDownload = puedeDescargarPdf(user?.role);
   const { clasesExtraPorModulo, pdfsExtraPorSesion, videosExtraPorSesion } = useMaterial();
@@ -324,37 +314,10 @@ function ContenidoDeArea({ mod }) {
     // Reproductor pendiente.
   }
 
-  // TODO(rediseno): entrada al quiz por tema (aciertos/total). Lo cablea alumno-simuladores.
-  function handleEntrarQuiz(_session, _quiz) {
-    // Entrada pendiente.
-  }
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-      {/* Encabezado del módulo seleccionado */}
+      {/* Quién publica y condiciones de uso */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            gap: '12px 24px',
-          }}
-        >
-          <h2
-            style={{
-              margin: 0,
-              fontFamily: '"Bricolage Grotesque", sans-serif',
-              fontWeight: 700,
-              fontSize: 26,
-              lineHeight: 1.15,
-              letterSpacing: '-0.02em',
-              color: 'rgb(var(--c-ink))',
-            }}
-          >
-            {mod.title}
-          </h2>
-        </div>
         <div
           style={{
             display: 'flex',
@@ -400,7 +363,7 @@ function ContenidoDeArea({ mod }) {
               videosExtra={videosExtraPorSesion[session.id] || []}
               onVerPdf={handleVerPdf}
               onVerVideo={handleVerVideo}
-              onEntrarQuiz={handleEntrarQuiz}
+              onEntrarQuiz={onVerQuizzes}
             />
           ))
         ) : (
@@ -413,74 +376,10 @@ function ContenidoDeArea({ mod }) {
               fontSize: 14,
             }}
           >
-            Este módulo aún no tiene clases publicadas.
+            Esta área aún no tiene clases publicadas.
           </p>
         )}
       </div>
-    </div>
-  );
-}
-
-export default function Modulos({ defaultModuleId = null }) {
-  if (isSupabaseConfigured) return <MaterialAlumno defaultModuleId={defaultModuleId} />;
-  return <ModulosEjemplo defaultModuleId={defaultModuleId} />;
-}
-
-function ModulosEjemplo({ defaultModuleId }) {
-  const [selectedId, setSelectedId] = useState(() => {
-    if (defaultModuleId && mockModules.some(m => m.id === defaultModuleId)) {
-      return defaultModuleId;
-    }
-    return mockModules[0]?.id ?? null;
-  });
-
-  return (
-    <div
-      className="scrollbar-hide bg-space-void"
-      style={{
-        padding: 'clamp(20px, 4vw, 40px) clamp(16px, 4vw, 48px)',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 28,
-        color: 'rgb(var(--c-ink) / 0.8)',
-        fontFamily: '"Plus Jakarta Sans", sans-serif',
-        maxHeight: 'calc(100vh - 4rem)',
-        overflowY: 'auto',
-        minHeight: '100%',
-      }}
-    >
-      <h1
-        style={{
-          margin: 0,
-          fontFamily: '"Bricolage Grotesque", sans-serif',
-          fontWeight: 700,
-          fontSize: 36,
-          lineHeight: 1.1,
-          letterSpacing: '-0.03em',
-          color: 'rgb(var(--c-ink))',
-        }}
-      >
-        Módulos
-      </h1>
-
-      <AvisoDatosEjemplo>
-        Las clases, videos y documentos de esta sección son de muestra hasta que se conecte el material del curso.
-      </AvisoDatosEjemplo>
-
-      <Pestanas
-        valor={selectedId}
-        onCambio={setSelectedId}
-        aria-label="Materias"
-      >
-        <div className="flex flex-col gap-7">
-          <SelectorAreas modulos={mockModules} />
-          {mockModules.map(mod => (
-            <Pestanas.Panel key={mod.id} valor={mod.id}>
-              <ContenidoDeArea mod={mod} />
-            </Pestanas.Panel>
-          ))}
-        </div>
-      </Pestanas>
     </div>
   );
 }

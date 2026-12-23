@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
-  Home, FolderOpen, Video, GraduationCap,
-  Users, CreditCard, LogOut, X, BookOpen, NotebookPen,
+  Home, FolderOpen, GraduationCap,
+  Users, CreditCard, LogOut, X, BookOpen,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import Marca from './Marca';
+import MenuAreas from './MenuAreas';
 
 // Menú por rol según la matriz de permisos aprobada
 // (docs/RESPUESTAS_Y_PREGUNTAS_PENDIENTES_CLIENTE.md, "Permisos por rol").
-// El maestro no crea simuladores ni ve pagos.
+// El maestro no crea simuladores ni ve pagos. Las clases, videos, Centum Notes y
+// quizzes del alumno están en "Mis áreas" (MenuAreas, #138).
 const adminNav = [
   { id: 'dashboard', label: 'Cuentas',                 Icon: Users },
   { id: 'courses',   label: 'Cursos',                  Icon: BookOpen },
@@ -26,10 +28,7 @@ const teacherNav = [
 
 const studentNav = [
   { id: 'dashboard', label: 'Inicio',                  Icon: Home },
-  { id: 'modules',   label: 'Módulos',                 Icon: FolderOpen },
-  { id: 'videos',    label: 'Videoteca',               Icon: Video },
-  { id: 'notes',     label: 'Centum Notes',            Icon: NotebookPen },
-  { id: 'exam',      label: 'Simuladores y quizzes',   Icon: GraduationCap },
+  { id: 'exam',      label: 'Simuladores',             Icon: GraduationCap },
   { id: 'payments',  label: 'Pagos',                   Icon: CreditCard },
 ];
 
@@ -37,7 +36,7 @@ const navByRole = { admin: adminNav, teacher: teacherNav, student: studentNav };
 
 const roleLabel = { admin: 'Administrador', teacher: 'Profesor', student: 'Alumno' };
 
-export default function Sidebar({ activeSection, setActiveSection, isOpen, onClose, isMobile }) {
+export default function Sidebar({ activeSection, activeModuleId, setActiveSection, isOpen, onClose, isMobile }) {
   const { user, logout } = useAuth();
   const [logoutHover, setLogoutHover] = useState(false);
   const nav = navByRole[user.role] || studentNav;
@@ -122,6 +121,12 @@ export default function Sidebar({ activeSection, setActiveSection, isOpen, onClo
             </button>
           );
         })}
+        {user.role === 'student' && (
+          <MenuAreas
+            activa={activeSection === 'area' ? activeModuleId : null}
+            onAbrir={id => setActiveSection('area', id)}
+          />
+        )}
       </nav>
 
       {/* Logout */}

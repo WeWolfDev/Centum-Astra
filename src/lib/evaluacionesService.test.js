@@ -7,6 +7,7 @@ const fake = vi.hoisted(() => {
     const chain = {
       eq: (c, v) => { calls.filtros.push([c, v]); return chain; },
       order: () => chain,
+      maybeSingle: () => Promise.resolve(respuesta()),
       then: (ok, ko) => Promise.resolve(respuesta()).then(ok, ko),
     };
     return chain;
@@ -24,6 +25,7 @@ const fake = vi.hoisted(() => {
 vi.mock('./supabaseClient', () => ({ supabase: { from: fake.from, rpc: fake.rpc } }));
 
 import {
+  getEvaluationModule,
   listMyEvaluations,
   loadAnswers,
   loadQuestions,
@@ -234,4 +236,14 @@ describe('operaciones del intento', () => {
       { questionId: 'q1', selected: [], correct: ['o1'], isCorrect: false, explanation: '' },
     ]);
   });
+});
+
+test('getEvaluationModule dice de qué área es, o null si no tiene', async () => {
+  fake.respuestas.tablas.evaluations = { data: { module_id: 'm1' }, error: null };
+  expect(await getEvaluationModule('e1')).toBe('m1');
+  expect(fake.calls.filtros).toContainEqual(['id', 'e1']);
+  fake.respuestas.tablas.evaluations = { data: null, error: null };
+  expect(await getEvaluationModule('e1')).toBeNull();
+  fake.respuestas.tablas.evaluations = { data: null, error: { code: 'x' } };
+  await expect(getEvaluationModule('e1')).rejects.toThrow();
 });

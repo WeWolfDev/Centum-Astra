@@ -152,7 +152,7 @@ export default function QuizDemo({ evaluacion, onTerminar, onSalir }) {
           {evaluacion.titulo}
         </h1>
         <BotonSecundario onClick={onSalir}>
-          <ArrowLeft size={16} aria-hidden="true" /> {terminado ? 'Volver a Simuladores y quizzes' : 'Salir'}
+          <ArrowLeft size={16} aria-hidden="true" /> {terminado ? 'Volver' : 'Salir'}
         </BotonSecundario>
       </div>
 
