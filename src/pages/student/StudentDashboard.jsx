@@ -108,7 +108,7 @@ function InicioEjemplo({ setActiveSection }) {
             onEditarMeta={() => setEditandoMeta(true)}
           />
         </div>
-        <div style={{ flex: '0 0 auto', marginLeft: 'auto', maxWidth: '100%' }}>
+        <div style={{ flex: '0 0 auto', maxWidth: '100%' }}>
           <ContadorEstrellas {...resumen(estrellas, new Date())} />
         </div>
       </div>

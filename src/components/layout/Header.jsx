@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Menu } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import BotonCalendario from '../calendario/BotonCalendario';
 import BotonTema from '../rediseno/BotonTema';
 import Marca from './Marca';
 
@@ -37,7 +38,7 @@ export default function Header({ activeSection, onMenuToggle, isMobile }) {
     <motion.header
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.4, ease: 'ease' }}
+      transition={{ duration: 0.4, ease: 'easeOut' }}
       style={{
         height: 52,
         display: 'flex',
@@ -98,6 +99,7 @@ export default function Header({ activeSection, onMenuToggle, isMobile }) {
           </span>
         )}
 
+        <BotonCalendario compacto={isMobile} />
         <BotonTema />
 
         {/* Welcome chip */}

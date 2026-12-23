@@ -4,6 +4,7 @@ import BotonPrimario from '../../components/rediseno/BotonPrimario';
 import BotonSecundario from '../../components/rediseno/BotonSecundario';
 import EstrellaGanada from '../../components/rediseno/EstrellaGanada';
 import { puntajeEstimado } from '../../config/rediseno';
+import { usePausarCalendario } from '../../context/CalendarioContext';
 import { prepararAudio } from '../../lib/audio';
 import { quienTraeLaEstrella } from '../../lib/estrellas';
 
@@ -115,6 +116,8 @@ export default function QuizDemo({ evaluacion, onTerminar, onSalir }) {
   const pregunta = preguntas[actual];
   const terminado = final !== null;
   const resultado = useRef(null);
+  // También al ver el resultado: que el panel vuelva movería la página a media animación.
+  usePausarCalendario();
   const faltan = preguntas.filter(p => !respuestas[p.id]).length;
 
   // En celular el botón queda lejos del resultado: se lleva la vista hasta él.
