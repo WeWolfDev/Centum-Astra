@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useAuth } from './AuthContext';
-import { GRUPOS_EJEMPLO, TODOS_LOS_GRUPOS, eventosEjemplo } from '../data/eventosEjemplo';
-import { marcas, puedeVer } from '../lib/calendario';
+import { useEventosCalendario } from '../hooks/useEventosCalendario';
+import { marcas } from '../lib/calendario';
 import { isSupabaseConfigured } from '../lib/supabaseClient';
 
 const CLAVE = 'centum-astra:calendario';
@@ -22,14 +22,13 @@ function eleccionGuardada() {
 
 const CalendarioContext = createContext(null);
 
-// Estado del panel del calendario: si está abierto y qué le toca ver a cada
-// quien. Solo existe en el modo demo hasta que haya eventos en la base (#135).
+// Eventos del calendario y estado del panel, para toda la app.
 export function CalendarioProvider({ children }) {
   const { user } = useAuth();
   const [eleccion, setEleccion] = useState(eleccionGuardada);
   const [pausas, setPausas] = useState(0);
-  // Viven en memoria: duran al cambiar de cuenta y se reinician al recargar.
-  const [eventos, setEventos] = useState(() => (isSupabaseConfigured ? [] : eventosEjemplo(new Date())));
+  const [activo, setActivo] = useState(false);
+  const { disponible, eventos, grupos, cargando, error, recargar, pedirMes, guardar, eliminar } = useEventosCalendario(user, activo);
 
   const cambiar = useCallback(siguiente => {
     setEleccion(siguiente);
@@ -46,32 +45,25 @@ export function CalendarioProvider({ children }) {
     return () => setPausas(n => n - 1);
   }, []);
 
-  const disponible = !isSupabaseConfigured && Boolean(user);
+  /** Empieza a traer eventos; lo llama la barra superior, ya con los términos aceptados. */
+  const activar = useCallback(() => {
+    setActivo(true);
+    return () => setActivo(false);
+  }, []);
+
   const rol = user?.role;
-  const email = user?.email;
   // Profesores y administradores trabajan con tablas anchas: a ellos les empieza oculto.
   const abierto = eleccion ?? (rol === 'student' && window.innerWidth >= ANCHO_PARA_ABRIR);
-  const quien = useMemo(
-    () => ({ rol, email, grupos: rol === 'admin' ? TODOS_LOS_GRUPOS : GRUPOS_EJEMPLO[email] ?? [] }),
-    [rol, email],
-  );
-  const lista = useMemo(
-    () => (disponible ? marcas(eventos.filter(e => puedeVer(e, quien))) : []),
-    [disponible, eventos, quien],
-  );
-
-  /** Crea el evento, o cambia el que tenga ese `id`. */
-  const guardar = useCallback((datos, id) => {
-    setEventos(actuales => (id
-      ? actuales.map(e => (e.id === id ? { ...e, ...datos } : e))
-      : [...actuales, { ...datos, id: `nuevo-${Date.now()}`, creadoPor: email }]));
-  }, [email]);
-
-  const eliminar = useCallback(id => setEventos(actuales => actuales.filter(e => e.id !== id)), []);
+  const lista = useMemo(() => marcas(eventos), [eventos]);
+  const quien = useMemo(() => ({ rol, grupos }), [rol, grupos]);
 
   const value = useMemo(
-    () => ({ disponible, pausado: pausas > 0, abierto: disponible && abierto && pausas === 0, cambiar, pausar, marcas: lista, quien, guardar, eliminar }),
-    [disponible, abierto, pausas, cambiar, pausar, lista, quien, guardar, eliminar],
+    () => ({
+      disponible, esEjemplo: !isSupabaseConfigured, cargando, error, recargar, pedirMes,
+      pausado: pausas > 0, abierto: disponible && abierto && pausas === 0, cambiar, pausar, activar,
+      marcas: lista, quien, guardar, eliminar,
+    }),
+    [disponible, cargando, error, recargar, pedirMes, abierto, pausas, cambiar, pausar, activar, lista, quien, guardar, eliminar],
   );
 
   return <CalendarioContext.Provider value={value}>{children}</CalendarioContext.Provider>;

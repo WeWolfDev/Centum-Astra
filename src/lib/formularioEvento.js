@@ -16,13 +16,13 @@ function momento(dia, hora) {
   return new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate(), horas, minutos);
 }
 
-/** Campos de un evento nuevo. Con un solo grupo, ya va elegido. */
+/** Campos de un evento nuevo; `grupos` guarda sus ids. Con un solo grupo, ya va elegido. */
 export function camposNuevos({ rol, grupos }, dia = '') {
   return {
     tipo: 'aviso', titulo: '', descripcion: '',
     dia, hora: '', diaFin: '', horaFin: '',
     para: rol === 'admin' ? 'todos' : 'grupos',
-    grupos: grupos.length === 1 ? grupos : [],
+    grupos: grupos.length === 1 ? [grupos[0].id] : [],
   };
 }
 
@@ -33,7 +33,7 @@ export function camposDe({ tipo, titulo, descripcion = '', inicio, fin, audienci
     dia: fechaLocal(inicio), hora: horaDe(inicio),
     diaFin: fin ? fechaLocal(fin) : '', horaFin: fin ? horaDe(fin) : '',
     para: porGrupos ? 'grupos' : audiencia,
-    grupos: porGrupos ? audiencia.grupos : [],
+    grupos: porGrupos ? audiencia.grupos.map(g => g.id) : [],
   };
 }
 
@@ -43,14 +43,20 @@ function finDe(campos) {
   return momento(esEvaluacion(campos) ? campos.diaFin : campos.dia, campos.horaFin);
 }
 
-export function eventoDe(campos) {
+/** Grupos que se pueden marcar: los de la persona y los que el evento ya tenga. */
+export function gruposDisponibles(evento, propios) {
+  const previos = typeof evento?.audiencia === 'object' ? evento.audiencia.grupos : [];
+  return [...propios, ...previos.filter(g => !propios.some(p => p.id === g.id))];
+}
+
+export function eventoDe(campos, disponibles) {
   return {
     tipo: campos.tipo,
     titulo: campos.titulo.trim(),
     descripcion: campos.descripcion.trim(),
     inicio: momento(campos.dia, campos.hora),
     fin: finDe(campos) ?? undefined,
-    audiencia: campos.para === 'grupos' ? { grupos: campos.grupos } : campos.para,
+    audiencia: campos.para === 'grupos' ? { grupos: disponibles.filter(g => campos.grupos.includes(g.id)) } : campos.para,
   };
 }
 

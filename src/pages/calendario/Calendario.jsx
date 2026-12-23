@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import CabeceraMes from '../../components/calendario/CabeceraMes';
+import EstadoLista from '../../components/calendario/EstadoLista';
 import FormularioEvento from '../../components/calendario/FormularioEvento';
 import ListaMarcas from '../../components/calendario/ListaMarcas';
 import MesCalendario from '../../components/calendario/MesCalendario';
@@ -10,7 +11,7 @@ import AvisoDatosEjemplo from '../../components/rediseno/AvisoDatosEjemplo';
 import Boton from '../../components/rediseno/Boton';
 import DialogoConfirmacion from '../../components/rediseno/DialogoConfirmacion';
 import { useCalendario, usePausarCalendario } from '../../context/CalendarioContext';
-import { TIPOS_EVENTO, fechaCorta, fechaDeDia, nombreMes, puedeEditar, textoAudiencia, textoIntentos } from '../../lib/calendario';
+import { TIPOS_EVENTO, fechaCorta, fechaDeDia, nombreMes, textoAudiencia, textoIntentos } from '../../lib/calendario';
 import { fechaLocal } from '../../lib/estrellas';
 
 const mismoMes = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
@@ -25,13 +26,13 @@ function listaDe({ marcas, elegido, mes, ahora }) {
   return { titulo: 'Lo que sigue este mes', visibles: delMes.filter(m => m.hasta >= ahora), vacio: 'No queda nada este mes.' };
 }
 
-function PieEvento({ evento, editable, compacto, onEditar, onEliminar }) {
+function PieEvento({ evento, compacto, onEditar, onEliminar }) {
   const size = compacto ? 'md' : 'sm'; // en celular, del tamaño de un dedo
   const nombre = `${TIPOS_EVENTO[evento.tipo].toLowerCase()} ${evento.titulo}`;
   return (
     <div className="flex items-center justify-between gap-2 flex-wrap pl-8 pb-3">
       <span className="text-[13px] text-white/75">Para: {textoAudiencia(evento.audiencia)}</span>
-      {editable && (
+      {evento.editable && (
         <span className="flex gap-1.5">
           <Boton size={size} variant="secundario" aria-label={`Editar ${nombre}`} onClick={onEditar}>Editar</Boton>
           <Boton size={size} variant="ghost" aria-label={`Eliminar ${nombre}`} onClick={onEliminar}>Eliminar</Boton>
@@ -45,7 +46,7 @@ function PieEvento({ evento, editable, compacto, onEditar, onEliminar }) {
 // El administrador y el profesor crean, editan y eliminan desde aquí.
 export default function Calendario({ compacto, onAbrir }) {
   usePausarCalendario(); // el panel mostraría lo mismo dos veces
-  const { marcas, quien, guardar, eliminar } = useCalendario();
+  const { marcas, quien, esEjemplo, cargando, error, recargar, pedirMes, guardar, eliminar } = useCalendario();
   const { mostrar } = useAviso();
   const [ahora] = useState(() => new Date());
   const [mes, setMes] = useState(ahora);
@@ -60,6 +61,7 @@ export default function Calendario({ compacto, onAbrir }) {
 
   function cambiarMes(nuevo) {
     setMes(nuevo);
+    pedirMes(nuevo);
     setElegido(null);
   }
 
@@ -69,20 +71,26 @@ export default function Calendario({ compacto, onAbrir }) {
     if (dia) lista.current?.scrollIntoView?.({ block: 'nearest' });
   }
 
-  function alGuardar(datos) {
+  // Si falla, el formulario sigue abierto y muestra el error.
+  async function alGuardar(datos) {
     const { evento } = dialogo;
-    guardar(datos, evento?.id);
+    await guardar(datos, evento?.id);
     setMes(datos.inicio);
+    pedirMes(datos.inicio);
     setElegido(fechaLocal(datos.inicio));
     cerrar();
     mostrar({ tipo: 'exito', mensaje: evento ? 'Cambios guardados.' : `${TIPOS_EVENTO[datos.tipo]} creado.` });
   }
 
-  function alEliminar() {
+  async function alEliminar() {
     const { evento } = dialogo;
-    eliminar(evento.id);
     cerrar();
-    mostrar({ tipo: 'exito', mensaje: `${TIPOS_EVENTO[evento.tipo]} eliminado.` });
+    try {
+      await eliminar(evento.id);
+      mostrar({ tipo: 'exito', mensaje: `${TIPOS_EVENTO[evento.tipo]} eliminado.` });
+    } catch (e) {
+      mostrar({ tipo: 'error', mensaje: e.message });
+    }
   }
 
   const porEliminar = dialogo?.accion === 'eliminar' ? dialogo.evento : null;
@@ -98,9 +106,11 @@ export default function Calendario({ compacto, onAbrir }) {
         )}
       </header>
 
-      <AvisoDatosEjemplo>
-        Estas fechas no son reales.{administra && ' Lo que crees o cambies se borra al recargar la página.'}
-      </AvisoDatosEjemplo>
+      {esEjemplo && (
+        <AvisoDatosEjemplo>
+          Estas fechas no son reales.{administra && ' Lo que crees o cambies se borra al recargar la página.'}
+        </AvisoDatosEjemplo>
+      )}
 
       <div className="flex flex-col xl:flex-row gap-6 xl:gap-8 xl:items-start">
         <section aria-label="Mes" className="flex-1 min-w-0 flex flex-col gap-3">
@@ -113,7 +123,7 @@ export default function Calendario({ compacto, onAbrir }) {
 
         <section ref={lista} aria-labelledby="calendario-dia" className="xl:w-[320px] shrink-0 xl:pt-3">
           <h2 id="calendario-dia" aria-live="polite" className="m-0 mb-1 text-base font-bold text-white">{titulo}</h2>
-          {visibles.length > 0 ? (
+          {visibles.length > 0 && (
             <ListaMarcas
               marcas={visibles}
               ahora={ahora}
@@ -122,13 +132,13 @@ export default function Calendario({ compacto, onAbrir }) {
                 <PieEvento
                   evento={evento}
                   compacto={compacto}
-                  editable={puedeEditar(evento, quien)}
                   onEditar={() => setDialogo({ accion: 'formulario', evento })}
                   onEliminar={() => setDialogo({ accion: 'eliminar', evento })}
                 />
               ) : undefined}
             />
-          ) : <p className="m-0 mt-2 text-sm text-white/75">{vacio}</p>}
+          )}
+          <EstadoLista error={error} cargando={cargando} onReintentar={recargar} vacio={visibles.length === 0 && vacio} />
         </section>
       </div>
 

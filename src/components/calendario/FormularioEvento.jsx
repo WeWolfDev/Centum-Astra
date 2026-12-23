@@ -5,7 +5,7 @@ import Input from '../rediseno/Input';
 import Modal from '../rediseno/Modal';
 import { ICONOS } from './iconosEvento';
 import { TIPOS_EVENTO, esEvaluacion, textoIntentos } from '../../lib/calendario';
-import { LARGO_DESCRIPCION, LARGO_TITULO, camposDe, camposNuevos, errores, eventoDe } from '../../lib/formularioEvento';
+import { LARGO_DESCRIPCION, LARGO_TITULO, camposDe, camposNuevos, errores, eventoDe, gruposDisponibles } from '../../lib/formularioEvento';
 
 const ETIQUETA = 'block mb-1.5 p-0 text-xs font-medium text-white/70 tracking-wide';
 
@@ -32,23 +32,24 @@ function Opcion({ tipo, nombre, marcada, onCambio, children }) {
   );
 }
 
-function Audiencia({ campos, cambiar, quien, error }) {
+function Audiencia({ campos, cambiar, rol, grupos, error }) {
   const id = useId();
   const opciones = [
     ['todos', 'Todos'],
     ...(esEvaluacion(campos) ? [] : [['profesores', 'Solo profesores']]),
     ['grupos', 'Por grupo'],
   ];
-  const todos = quien.grupos.every(g => campos.grupos.includes(g));
+  const ids = grupos.map(g => g.id);
+  const todos = ids.every(id => campos.grupos.includes(id));
   const alternar = grupo => cambiar({
-    grupos: quien.grupos.filter(g => (g === grupo ? !campos.grupos.includes(g) : campos.grupos.includes(g))),
+    grupos: ids.filter(g => (g === grupo ? !campos.grupos.includes(g) : campos.grupos.includes(g))),
   });
 
   return (
     <fieldset className="m-0 p-0 border-0 min-w-0" aria-describedby={error ? `${id}-error` : undefined}>
       <legend className={ETIQUETA}>¿Para quién?</legend>
       <div className="flex flex-col gap-2">
-        {quien.rol === 'admin' && (
+        {rol === 'admin' && (
           <div className="flex flex-wrap gap-2">
             {opciones.map(([valor, texto]) => (
               <Opcion key={valor} tipo="radio" nombre={`${id}-para`} marcada={campos.para === valor} onCambio={() => cambiar({ para: valor })}>
@@ -59,12 +60,17 @@ function Audiencia({ campos, cambiar, quien, error }) {
         )}
         {campos.para === 'grupos' && (
           <div className="flex flex-wrap gap-2">
-            {quien.rol === 'admin' && (
-              <Opcion tipo="checkbox" marcada={todos} onCambio={() => cambiar({ grupos: todos ? [] : quien.grupos })}>Todos los grupos</Opcion>
+            {rol === 'admin' && grupos.length > 1 && (
+              <Opcion tipo="checkbox" marcada={todos} onCambio={() => cambiar({ grupos: todos ? [] : ids })}>Todos los grupos</Opcion>
             )}
-            {quien.grupos.map(g => (
-              <Opcion key={g} tipo="checkbox" marcada={campos.grupos.includes(g)} onCambio={() => alternar(g)}>Grupo {g}</Opcion>
+            {grupos.map(g => (
+              <Opcion key={g.id} tipo="checkbox" marcada={campos.grupos.includes(g.id)} onCambio={() => alternar(g.id)}>Grupo {g.codigo}</Opcion>
             ))}
+            {grupos.length === 0 && (
+              <p className="m-0 text-sm text-white/75">
+                {rol === 'admin' ? 'Todavía no hay grupos activos.' : 'Todavía no tienes grupos asignados.'}
+              </p>
+            )}
           </div>
         )}
       </div>
@@ -102,21 +108,31 @@ function Fechas({ campos, fallas, texto }) {
 export default function FormularioEvento({ evento, dia, quien, onGuardar, onCerrar }) {
   const [campos, setCampos] = useState(() => (evento ? camposDe(evento) : camposNuevos(quien, dia)));
   const [fallas, setFallas] = useState({});
+  const [guardando, setGuardando] = useState(false);
+  const [errorGuardar, setErrorGuardar] = useState('');
   const formulario = useRef(null);
   const primero = useRef(null);
   const idDescripcion = useId();
   const evaluacion = esEvaluacion(campos);
+  const grupos = gruposDisponibles(evento, quien.grupos);
   const intentos = evento ? textoIntentos(evento) : '';
 
   const cambiar = cambios => setCampos(actuales => ({ ...actuales, ...cambios }));
   const texto = campo => e => cambiar({ [campo]: e.target.value });
 
-  function guardar(e) {
+  async function guardar(e) {
     e.preventDefault();
     const encontradas = errores(campos, { ahora: new Date(), esNuevo: !evento });
     setFallas(encontradas);
     if (Object.keys(encontradas).length === 0) {
-      onGuardar(eventoDe(campos));
+      setErrorGuardar('');
+      setGuardando(true);
+      try {
+        await onGuardar(eventoDe(campos, grupos)); // si se guarda, cierra este formulario
+      } catch (error) {
+        setErrorGuardar(error.message);
+        setGuardando(false);
+      }
       return;
     }
     // Lleva a lo primero que falta, ya marcado.
@@ -161,7 +177,7 @@ export default function FormularioEvento({ evento, dia, quien, onGuardar, onCerr
         )}
 
         <Fechas campos={campos} fallas={fallas} texto={texto} />
-        <Audiencia campos={campos} cambiar={cambiar} quien={quien} error={fallas.grupos} />
+        <Audiencia campos={campos} cambiar={cambiar} rol={quien.rol} grupos={grupos} error={fallas.grupos} />
 
         {!evaluacion && (
           <div>
@@ -177,9 +193,11 @@ export default function FormularioEvento({ evento, dia, quien, onGuardar, onCerr
           </div>
         )}
 
+        {errorGuardar && <p role="alert" className="m-0 text-sm text-peligro">{errorGuardar}</p>}
+
         <footer className="flex gap-2.5 flex-wrap justify-end">
           <Boton variant="secundario" onClick={onCerrar}>Cancelar</Boton>
-          <Boton type="submit">{evento ? 'Guardar cambios' : 'Crear evento'}</Boton>
+          <Boton type="submit" isLoading={guardando}>{evento ? 'Guardar cambios' : 'Crear evento'}</Boton>
         </footer>
       </form>
     </Modal>
