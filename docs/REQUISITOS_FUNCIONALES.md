@@ -105,7 +105,7 @@ Los requisitos de esta fase se contrastaron con los componentes montados en `App
 
 ### RF-12 · Sitio público, cursos y prueba de muestra
 
-- La página pública presenta la propuesta de preparación EXANI-II y el plan de acceso completo. Los testimonios y las cifras promocionales se retiraron en #37 hasta tener datos verificados y autorizados por el cliente.
+- La página pública presenta la propuesta de preparación EXANI-II y el plan de acceso completo. Los testimonios y las cifras promocionales se retiraron en #37 hasta tener datos verificados y autorizados por el cliente. Los testimonios vuelven con frases de entrevistas entregadas por Centum y con permiso de los alumnos; los puntajes siguen fuera hasta confirmarlos.
 - La navegación pública permite abrir un selector de cursos y probar una muestra de preguntas para Pensamiento Matemático, Redacción Indirecta, Comprensión Lectora o Pre-medicina.
 - Cada prueba de muestra permite responder reactivos, muestra retroalimentación y explicación, controla un tiempo y presenta un resultado al terminar o agotarse el tiempo.
 - El botón principal de la página desplaza a la sección de registro; los accesos de inicio de sesión abren la pantalla de login.

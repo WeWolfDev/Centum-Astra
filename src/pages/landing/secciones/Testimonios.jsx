@@ -26,6 +26,9 @@ function Tarjeta({ testimonio }) {
           <p className="m-0 text-white/65 text-[13px]">
             {testimonio.carrera}{testimonio.universidad ? ` · ${testimonio.universidad}` : ''}
           </p>
+          {testimonio.logro && (
+            <p className="m-0 mt-0.5 text-gold-bright font-semibold text-[13px]">{testimonio.logro}</p>
+          )}
         </div>
       </div>
     </li>
