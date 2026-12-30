@@ -42,4 +42,11 @@ export const testimonios = [
     universidad: 'UADY',
     texto: 'Sentí que con lo que me enseñaron estaba más que preparada.',
   },
+  {
+    id: 6,
+    nombre: 'Emiliano',
+    carrera: 'Medicina',
+    universidad: 'UADY',
+    texto: 'Ustedes sí explicaban y se interesaban en verdad por sus estudiantes.',
+  },
 ];
