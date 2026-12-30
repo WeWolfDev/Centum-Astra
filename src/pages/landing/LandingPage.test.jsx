@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { testimonios } from '../../data/testimonios';
 
 const contacto = vi.hoisted(() => ({ canal: null }));
 
@@ -45,9 +46,23 @@ async function llenarFormulario() {
 }
 
 describe('LandingPage', () => {
-  test('no muestra testimonios ni cifras promocionales sin verificar', () => {
+  test('muestra los testimonios autorizados y enlaza a ellos', () => {
     renderizar();
-    expect(screen.queryByText(/testimonios|quienes ya se prepararon|^ejemplo$/i)).not.toBeInTheDocument();
+    const tarjetas = within(screen.getByRole('list', { name: 'Testimonios' })).getAllByRole('listitem');
+    expect(tarjetas).toHaveLength(testimonios.length);
+    expect(screen.getByRole('link', { name: /quienes ya se prepararon/i })).toHaveAttribute('href', '#testimonios');
+  });
+
+  test('los testimonios llevan carrera y universidad, y no dan puntajes', () => {
+    for (const t of testimonios) {
+      expect(t).toMatchObject({ nombre: expect.any(String), carrera: expect.any(String), universidad: expect.any(String), texto: expect.any(String) });
+      expect(JSON.stringify(t)).not.toMatch(/puntos|puntaje|\b1,?\d{3}\b/i);
+    }
+  });
+
+  test('no muestra cifras promocionales sin verificar', () => {
+    renderizar();
+    expect(screen.queryByText(/^ejemplo$/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/tasa de aprobación/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/alumnos admitidos/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/1,200/)).not.toBeInTheDocument();

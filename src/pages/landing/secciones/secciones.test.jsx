@@ -31,6 +31,13 @@ describe('Testimonios', () => {
     expect(tarjeta).toHaveTextContent('Medicina');
   });
 
+  test('muestra el lugar de admisión solo si el testimonio lo trae', () => {
+    render(<Testimonios testimonios={[ANDREA, { ...ANDREA, id: 2, logro: 'Lugar 8 de admisión' }]} />);
+    const [sinLogro, conLogro] = within(screen.getByRole('list', { name: 'Testimonios' })).getAllByRole('listitem');
+    expect(sinLogro).not.toHaveTextContent('Lugar');
+    expect(conLogro).toHaveTextContent('Lugar 8 de admisión');
+  });
+
   test('se recorre con botones, además de deslizar', () => {
     render(<Testimonios testimonios={[ANDREA]} />);
     expect(screen.getByRole('button', { name: 'Testimonio anterior' })).toBeInTheDocument();
